@@ -6,7 +6,8 @@ import { Trash } from 'lucide-react';
 import React from 'react';
 
 export const createPaymentColumns = (
-  onDelete: (item: ISupplyPayment) => void
+  onDelete: (item: ISupplyPayment) => void,
+  canModify: boolean = false,
 ): ColumnDef<ISupplyPayment>[] => [
   {
     id: 'supplier',
@@ -36,20 +37,22 @@ export const createPaymentColumns = (
     header: 'Cash',
     cell: ({ row }) => <div>{row.original.cash?.toFixed(2)}</div>,
   },
-  {
-    id: 'delete',
-    header: 'Delete',
-    cell: ({ row }) => (
-      <div className="flex justify-center">
-        <ConfirmDialog
-          onConfirm={() => onDelete(row.original)}
-          text="Delete Order"
-          title="Delete Order"
-          description="Are you sure you want to delete order?"
-        >
-          <Trash size={20} />
-        </ConfirmDialog>
-      </div>
-    ),
-  },
+  ...(canModify ? [
+    {
+      id: 'delete',
+      header: 'Delete',
+      cell: ({ row }: { row: any }) => (
+        <div className="flex justify-center">
+          <ConfirmDialog
+            onConfirm={() => onDelete(row.original)}
+            text="Delete Order"
+            title="Delete Order"
+            description="Are you sure you want to delete order?"
+          >
+            <Trash size={20} />
+          </ConfirmDialog>
+        </div>
+      ),
+    } as ColumnDef<ISupplyPayment>,
+  ] : []),
 ];

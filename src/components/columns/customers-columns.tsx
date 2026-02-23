@@ -4,7 +4,7 @@ import { Eye, Pen } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 
-export const customerColumns: ColumnDef<ICustomer>[] = [
+export const createCustomerColumns = (canModify: boolean = false): ColumnDef<ICustomer>[] => [
   {
     header: 'Full Name',
     accessorKey: 'name',
@@ -25,17 +25,19 @@ export const customerColumns: ColumnDef<ICustomer>[] = [
     header: 'Type',
     accessorKey: 'type',
   },
-  {
-    id: 'edit',
-    header: 'Edit',
-    cell: ({ row }) => (
-      <div className="flex justify-center items-center w-full">
-        <Link href={`/admin/customers/${row.original._id}/edit`}>
-          <Pen size={20} />
-        </Link>
-      </div>
-    ),
-  },
+  ...(canModify ? [
+    {
+      id: 'edit',
+      header: 'Edit',
+      cell: ({ row }: { row: any }) => (
+        <div className="flex justify-center items-center w-full">
+          <Link href={`/admin/customers/${row.original._id}/edit`}>
+            <Pen size={20} />
+          </Link>
+        </div>
+      ),
+    } as ColumnDef<ICustomer>,
+  ] : []),
   {
     id: 'view',
     header: 'View More',

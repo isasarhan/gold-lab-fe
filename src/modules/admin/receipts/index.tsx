@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 
 export interface ReceiptsModuleProps {
     customers: ICustomer[]
+    canModify?: boolean;
     data: {
         data: IِReceipt[]
         total: number;
@@ -19,7 +20,7 @@ export interface ReceiptsModuleProps {
     }
 }
 
-const ReceiptsModule: FC<ReceiptsModuleProps> = ({ data, customers }) => {
+const ReceiptsModule: FC<ReceiptsModuleProps> = ({ data, customers, canModify = false }) => {
     const router = useRouter()
 
     const handleDelete = async (item: IِReceipt) => {
@@ -34,7 +35,7 @@ const ReceiptsModule: FC<ReceiptsModuleProps> = ({ data, customers }) => {
         }
     }
 
-    const columns = useMemo(() => createReceiptColumns(handleDelete), []);
+    const columns = useMemo(() => createReceiptColumns(handleDelete, canModify), [canModify]);
 
     return (
         <div className="flex flex-col gap-3 pb-7">

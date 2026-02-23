@@ -9,9 +9,10 @@ import ReportsFilter from './components/reports-filter';
 
 export interface EmployeePaymentsModuleProps {
     reports: ISalaryReport[]
+    canModify?: boolean;
 }
 
-const EmployeePaymentsModule: FC<EmployeePaymentsModuleProps> = ({ reports }) => {
+const EmployeePaymentsModule: FC<EmployeePaymentsModuleProps> = ({ reports, canModify = false }) => {
 
     return (
         <div className='flex flex-col gap-5'>
@@ -25,7 +26,7 @@ const EmployeePaymentsModule: FC<EmployeePaymentsModuleProps> = ({ reports }) =>
                                     <div className='flex justify-between items-center mb-3'>
                                         <div className='font-bold text-lg'>{report.employee.name}</div>
                                         <div className='flex gap-3'>
-                                            <Button variant="outline" size={'icon'}><Pen /></Button>
+                                            {canModify && <Button variant="outline" size={'icon'}><Pen /></Button>}
                                             <PaymentsDialog report={report} />
                                         </div>
                                     </div>

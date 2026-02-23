@@ -8,6 +8,7 @@ import { ISupplier } from "@/types/supplier";
 
 export const createSupplyColumns = (
   onDelete: (item: ISupply) => void,
+  canModify: boolean = false,
 ): ColumnDef<ISupply>[] => [
   {
     id: "supplier",
@@ -37,20 +38,22 @@ export const createSupplyColumns = (
     header: "Per Gram",
     cell: ({ row }) => <div>{row.original.perGram?.toFixed(2)}</div>,
   },
-  {
-    id: "delete",
-    header: "Delete",
-    cell: ({ row }) => (
-      <div className="flex justify-center">
-        <ConfirmDialog
-          onConfirm={() => onDelete(row.original)}
-          text="Delete Order"
-          title="Delete Order"
-          description="Are you sure you want to delete order?"
-        >
-          <Trash size={20} />
-        </ConfirmDialog>
-      </div>
-    ),
-  },
+  ...(canModify ? [
+    {
+      id: "delete",
+      header: "Delete",
+      cell: ({ row }: { row: any }) => (
+        <div className="flex justify-center">
+          <ConfirmDialog
+            onConfirm={() => onDelete(row.original)}
+            text="Delete Order"
+            title="Delete Order"
+            description="Are you sure you want to delete order?"
+          >
+            <Trash size={20} />
+          </ConfirmDialog>
+        </div>
+      ),
+    } as ColumnDef<ISupply>,
+  ] : []),
 ];

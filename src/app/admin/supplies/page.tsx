@@ -2,7 +2,8 @@ import Title from "@/components/common/title";
 import SuppliesModule from "@/modules/admin/supplies";
 import { getAllSuppliers } from "@/network/external/supplier";
 import { getAllSupplies } from "@/network/external/supplies";
-
+import { auth } from "@/auth";
+import { canWrite } from "@/lib/permissions";
 import React, { FC } from "react";
 
 export interface SuppliesPageProps {
@@ -18,6 +19,10 @@ export interface SuppliesPageProps {
 const SuppliesPage: FC<SuppliesPageProps> = async ({ searchParams }) => {
   const { query, supplier, startDate, endDate, page } = await searchParams;
 
+  const session = await auth();
+  const role = session?.user?.role;
+  const canAdd = canWrite(role, 'supplies');
+
   const [suppliers, supplies] = await Promise.all([
     getAllSuppliers({}),
     getAllSupplies({ searchTerm: query, page, supplier, startDate, endDate }),
@@ -27,10 +32,10 @@ const SuppliesPage: FC<SuppliesPageProps> = async ({ searchParams }) => {
     <>
       <Title
         text="All Supplies"
-        buttonText="Add Supply"
-        url="/admin/supplies/add"
+        buttonText={canAdd ? "Add Supply" : undefined}
+        url={canAdd ? "/admin/supplies/add" : undefined}
       />
-      <SuppliesModule data={supplies} suppliers={suppliers} />
+      <SuppliesModule data={supplies} suppliers={suppliers} canModify={canAdd} />
     </>
   );
 };

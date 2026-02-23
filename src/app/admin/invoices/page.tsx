@@ -2,6 +2,8 @@ import Title from "@/components/common/title";
 import InvoicesModule from "@/modules/admin/invoices";
 import { getAllCustomers } from "@/network/external/customers";
 import { getAllInvoices } from "@/network/external/invoices";
+import { auth } from "@/auth";
+import { canWrite } from "@/lib/permissions";
 import React, { FC } from "react";
 
 export interface InvoicesPageProps {
@@ -17,6 +19,10 @@ export interface InvoicesPageProps {
 const InvoicesPage: FC<InvoicesPageProps> = async ({ searchParams }) => {
   const { query, customer, startDate, endDate, page } = await searchParams;
 
+  const session = await auth();
+  const role = session?.user?.role;
+  const canAdd = canWrite(role, 'invoices');
+
   // const data = await getAll({ searchTerm:query });
   const [customers, invoices] = await Promise.all([
     getAllCustomers({ pageSize: 100 }),
@@ -27,10 +33,10 @@ const InvoicesPage: FC<InvoicesPageProps> = async ({ searchParams }) => {
     <>
       <Title
         text="All Invoices"
-        buttonText="Add Invoice"
-        url="/admin/invoices/add"
+        buttonText={canAdd ? "Add Invoice" : undefined}
+        url={canAdd ? "/admin/invoices/add" : undefined}
       />
-      <InvoicesModule data={invoices} customers={customers.data} />
+      <InvoicesModule data={invoices} customers={customers.data} canModify={canAdd} />
     </>
   );
 };

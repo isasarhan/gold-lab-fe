@@ -7,7 +7,8 @@ import Link from 'next/link';
 import React from 'react';
 
 export const createInvoiceColumns = (
-  onDelete: (item: IInvoice) => void
+  onDelete: (item: IInvoice) => void,
+  canModify: boolean = false,
 ): ColumnDef<IِAddInvoice>[] => [
   {
     header: 'Invoice #',
@@ -39,29 +40,31 @@ export const createInvoiceColumns = (
       </Link>
     ),
   },
-  {
-    id: 'edit',
-    header: 'Edit',
-    cell: () => (
-      <button className="btn btn-primary" type="button">
-        <Pencil />
-      </button>
-    ),
-  },
-  {
-    id: 'delete',
-    header: 'Delete',
-    cell: ({ row }) => (
-      <div className="flex justify-center">
-        <ConfirmDialog
-          onConfirm={() => onDelete(row.original as unknown as IInvoice)}
-          text="Delete Order"
-          title="Delete Order"
-          description="Are you sure you want to delete order?"
-        >
-          <Trash size={20} />
-        </ConfirmDialog>
-      </div>
-    ),
-  },
+  ...(canModify ? [
+    {
+      id: 'edit',
+      header: 'Edit',
+      cell: () => (
+        <button className="btn btn-primary" type="button">
+          <Pencil />
+        </button>
+      ),
+    } as ColumnDef<IِAddInvoice>,
+    {
+      id: 'delete',
+      header: 'Delete',
+      cell: ({ row }: { row: any }) => (
+        <div className="flex justify-center">
+          <ConfirmDialog
+            onConfirm={() => onDelete(row.original as unknown as IInvoice)}
+            text="Delete Order"
+            title="Delete Order"
+            description="Are you sure you want to delete order?"
+          >
+            <Trash size={20} />
+          </ConfirmDialog>
+        </div>
+      ),
+    } as ColumnDef<IِAddInvoice>,
+  ] : []),
 ];

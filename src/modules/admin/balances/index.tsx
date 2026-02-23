@@ -1,9 +1,9 @@
 'use client'
 import Table from '@/components/common/table';
-import { balanceColumns } from '@/components/columns/balances-columns';
+import { createBalanceColumns } from '@/components/columns/balances-columns';
 import { Card } from '@/components/ui/card';
 import { BalancessSort, IBalance, IBalanceTotals } from '@/types/balance';
-import React, { FC } from 'react';
+import React, { FC, useMemo } from 'react';
 export interface BalancesModuleProps {
     data: {
         data: IBalance[];
@@ -12,8 +12,11 @@ export interface BalancesModuleProps {
         pages: number;
     }
     total: IBalanceTotals
+    canModify?: boolean;
 }
-const BalancesModule: FC<BalancesModuleProps> = ({ data, total }) => {
+const BalancesModule: FC<BalancesModuleProps> = ({ data, total, canModify = false }) => {
+    const columns = useMemo(() => createBalanceColumns(canModify), [canModify]);
+
     return (
         <div className='flex flex-col gap-3 pb-7'>
             <div className="flex flex-col lg:flex-row gap-6 ">
@@ -51,7 +54,7 @@ const BalancesModule: FC<BalancesModuleProps> = ({ data, total }) => {
             <div className="w-full">
                 <Table
                     data={data.data}
-                    columns={balanceColumns}
+                    columns={columns}
                     page={data.page}
                     pages={data.pages}
                     total={data.total}

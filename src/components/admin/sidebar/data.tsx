@@ -1,6 +1,8 @@
 import { CircleDollarSign, Clock, CreditCard, LayoutDashboard, Package, ReceiptText, Upload, User, Users, Weight } from "lucide-react"
+import { Role } from "@/types/user"
+import { canRead, canWrite, isAdmin } from "@/lib/permissions"
 
-export const generateSidebar = (pathName: string) => {
+export const generateSidebar = (pathName: string, role?: Role | string) => {
     return {
         navMain: [
             {
@@ -8,7 +10,9 @@ export const generateSidebar = (pathName: string) => {
                 url: "/",
                 icon: <LayoutDashboard />
             },
-            {
+
+            // Users — Admin only
+            ...(isAdmin(role) ? [{
                 title: "Users",
                 url: "#",
                 items: [
@@ -24,9 +28,9 @@ export const generateSidebar = (pathName: string) => {
                         isActive: pathName === "/admin/users/add",
                         icon: <User />
                     },
-
                 ],
-            },
+            }] : []),
+
             {
                 title: "Customers",
                 url: "#",
@@ -45,7 +49,9 @@ export const generateSidebar = (pathName: string) => {
                     }
                 ],
             },
-            {
+
+            // Transactions — Admin, Manager, Moderator only
+            ...(canRead(role, 'invoices') ? [{
                 title: "Transactions",
                 url: "#",
                 items: [
@@ -62,7 +68,8 @@ export const generateSidebar = (pathName: string) => {
                         icon: <CreditCard />
                     }
                 ],
-            },
+            }] : []),
+
             {
                 title: "Supplies",
                 url: "#",
@@ -72,24 +79,22 @@ export const generateSidebar = (pathName: string) => {
                         url: "/admin/suppliers",
                         isActive: pathName === "/admin/suppliers",
                         icon: <Package />
-                    },  
+                    },
                     {
                         title: "View Supplies",
                         url: "/admin/supplies",
                         isActive: pathName === "/admin/supplies",
                         icon: <Users />
-
                     },
-
                     {
                         title: "Payments",
                         url: "/admin/payments",
                         isActive: pathName === "/admin/payments",
                         icon: <Package />
                     },
-
                 ],
             },
+
             {
                 title: "Daily Workflow",
                 url: "#",
@@ -99,10 +104,10 @@ export const generateSidebar = (pathName: string) => {
                         url: "/admin/daily-workflow",
                         isActive: pathName === "/admin/daily-workflow",
                         icon: <Users />
-
                     },
                 ],
             },
+
             {
                 title: "Employees",
                 url: "#",
@@ -112,26 +117,27 @@ export const generateSidebar = (pathName: string) => {
                         url: "/admin/employees",
                         isActive: pathName === "/admin/employees",
                         icon: <Users />
-
                     },
-                    {
+                    // Salary Payment — Admin and Manager only (financial)
+                    ...(canRead(role, 'salary-payment') ? [{
                         title: "Salary Payment",
                         url: "/admin/employees/payments",
                         isActive: pathName === "/admin/employees/payments",
                         icon: <CircleDollarSign />
-                    },
+                    }] : []),
                     {
                         title: "View Attendences",
                         url: "/admin/employees/attendence",
                         isActive: pathName === "/admin/employees/attendence",
                         icon: <Clock />
                     },
-                    {
+                    // Upload Attendances — write action, Admin and Manager only
+                    ...(canWrite(role, 'attendances') ? [{
                         title: "Upload Attendences",
                         url: "/admin/employees/attendence/upload",
                         isActive: pathName === "/admin/employees/attendence/upload",
                         icon: <Upload />
-                    },
+                    }] : []),
                 ],
             },
 

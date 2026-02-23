@@ -8,7 +8,8 @@ import React from 'react';
 
 export const createUserColumns = (
   onChangePublicity: (user: IUser) => void,
-  onDelete: (index: number, user: IUser) => void
+  onDelete: (index: number, user: IUser) => void,
+  canModify: boolean = false,
 ): ColumnDef<IUser>[] => [
   {
     id: 'username',
@@ -39,43 +40,45 @@ export const createUserColumns = (
       </div>
     ),
   },
-  {
-    id: 'isApproved',
-    header: 'Is Approved',
-    cell: ({ row }) => (
-      <div className="flex items-center justify-center">
-        <Switch
-          checked={row.original.isApproved}
-          onCheckedChange={() => onChangePublicity(row.original)}
-        />
-      </div>
-    ),
-  },
-  {
-    id: 'edit',
-    header: 'Edit',
-    cell: ({ row }) => (
-      <div className="flex justify-center items-center w-full">
-        <Link href={`/admin/users/${row.original._id}/edit`}>
-          <Pen size={20} />
-        </Link>
-      </div>
-    ),
-  },
-  {
-    id: 'delete',
-    header: 'Delete',
-    cell: ({ row }) => (
-      <div className="flex justify-center">
-        <ConfirmDialog
-          onConfirm={() => onDelete(row.index, row.original)}
-          text="Delete Order"
-          title="Delete Order"
-          description="Are you sure you want to delete order?"
-        >
-          <Trash size={20} />
-        </ConfirmDialog>
-      </div>
-    ),
-  },
+  ...(canModify ? [
+    {
+      id: 'isApproved',
+      header: 'Is Approved',
+      cell: ({ row }: { row: any }) => (
+        <div className="flex items-center justify-center">
+          <Switch
+            checked={row.original.isApproved}
+            onCheckedChange={() => onChangePublicity(row.original)}
+          />
+        </div>
+      ),
+    } as ColumnDef<IUser>,
+    {
+      id: 'edit',
+      header: 'Edit',
+      cell: ({ row }: { row: any }) => (
+        <div className="flex justify-center items-center w-full">
+          <Link href={`/admin/users/${row.original._id}/edit`}>
+            <Pen size={20} />
+          </Link>
+        </div>
+      ),
+    } as ColumnDef<IUser>,
+    {
+      id: 'delete',
+      header: 'Delete',
+      cell: ({ row }: { row: any }) => (
+        <div className="flex justify-center">
+          <ConfirmDialog
+            onConfirm={() => onDelete(row.index, row.original)}
+            text="Delete Order"
+            title="Delete Order"
+            description="Are you sure you want to delete order?"
+          >
+            <Trash size={20} />
+          </ConfirmDialog>
+        </div>
+      ),
+    } as ColumnDef<IUser>,
+  ] : []),
 ];

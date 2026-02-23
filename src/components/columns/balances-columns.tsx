@@ -4,7 +4,7 @@ import { Pen } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 
-export const balanceColumns: ColumnDef<IBalance>[] = [
+export const createBalanceColumns = (canModify: boolean = false): ColumnDef<IBalance>[] => [
   {
     id: 'customer',
     header: 'Customer',
@@ -24,15 +24,17 @@ export const balanceColumns: ColumnDef<IBalance>[] = [
     header: 'Cash',
     cell: ({ row }) => <span>{row.original.cash.toFixed(2)}</span>,
   },
-  {
-    id: 'edit',
-    header: 'Edit',
-    cell: ({ row }) => (
-      <div className="flex justify-center items-center w-full">
-        <Link href={`/admin/balances/${row.original._id}/edit`}>
-          <Pen size={20} />
-        </Link>
-      </div>
-    ),
-  },
+  ...(canModify ? [
+    {
+      id: 'edit',
+      header: 'Edit',
+      cell: ({ row }: { row: any }) => (
+        <div className="flex justify-center items-center w-full">
+          <Link href={`/admin/balances/${row.original._id}/edit`}>
+            <Pen size={20} />
+          </Link>
+        </div>
+      ),
+    } as ColumnDef<IBalance>,
+  ] : []),
 ];

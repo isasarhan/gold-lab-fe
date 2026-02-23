@@ -12,9 +12,10 @@ import { dailyWorkflowColumns } from "@/components/columns/daily-workflow-column
 
 export interface DailyWorkFLowModuleProps {
   report?: IDailyWorkflow;
+  canModify?: boolean;
 }
 
-const DailyWorkFLowModule: FC<DailyWorkFLowModuleProps> = ({ report }) => {
+const DailyWorkFLowModule: FC<DailyWorkFLowModuleProps> = ({ report, canModify = false }) => {
   return (
     <div className="flex flex-col gap-5">
       <DailyReportFilter />
@@ -24,13 +25,15 @@ const DailyWorkFLowModule: FC<DailyWorkFLowModuleProps> = ({ report }) => {
             <h2 className="text-xl font-semibold mb-4">
               Report Balances – {dateFormatter(report?.date?.toString() || "")}
             </h2>
-            <span>
-              <Link href={`/admin/daily-workflow/${report?._id}`}>
-                <Button variant={"default"} size={"icon"}>
-                  <Pen />
-                </Button>
-              </Link>
-            </span>
+            {canModify && (
+              <span>
+                <Link href={`/admin/daily-workflow/${report?._id}`}>
+                  <Button variant={"default"} size={"icon"}>
+                    <Pen />
+                  </Button>
+                </Link>
+              </span>
+            )}
           </div>
           <TableComp
             data={report?.balances ?? []}

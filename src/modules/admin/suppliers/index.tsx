@@ -1,17 +1,20 @@
 "use client";
 import { ISupplier } from "@/types/supplier";
 import Table from "@/components/common/table";
-import { supplierColumns } from "@/components/columns/suppliers-columns";
-import React, { FC } from "react";
+import { createSupplierColumns } from "@/components/columns/suppliers-columns";
+import React, { FC, useMemo } from "react";
 
 export interface SuppliersModuleProps {
   suppliers: ISupplier[];
+  canModify?: boolean;
 }
 
-const SuppliersModule: FC<SuppliersModuleProps> = ({ suppliers }) => {
+const SuppliersModule: FC<SuppliersModuleProps> = ({ suppliers, canModify = false }) => {
+  const columns = useMemo(() => createSupplierColumns(canModify), [canModify]);
+
   return (
     <div className="flex flex-col gap-3 pb-7">
-      <Table data={suppliers} columns={supplierColumns} />
+      <Table data={suppliers} columns={columns} />
     </div>
   );
 };

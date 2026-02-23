@@ -11,7 +11,7 @@ import CustomerDatesfilter from "@/components/common/customer-dates-filters";
 
 export interface InvoicesModuleProps {
   customers: ICustomer[];
-
+  canModify?: boolean;
   data: {
     data: IِAddInvoice[];
     total: number;
@@ -20,7 +20,7 @@ export interface InvoicesModuleProps {
   };
 }
 
-const InvoicesModule: FC<InvoicesModuleProps> = ({ data, customers }) => {
+const InvoicesModule: FC<InvoicesModuleProps> = ({ data, customers, canModify = false }) => {
   const router = useRouter();
 
   const handleDelete = async (item: IInvoice) => {
@@ -34,7 +34,7 @@ const InvoicesModule: FC<InvoicesModuleProps> = ({ data, customers }) => {
     }
   };
 
-  const columns = useMemo(() => createInvoiceColumns(handleDelete), []);
+  const columns = useMemo(() => createInvoiceColumns(handleDelete, canModify), [canModify]);
 
   return (
     <div className="flex flex-col gap-3 pb-7">

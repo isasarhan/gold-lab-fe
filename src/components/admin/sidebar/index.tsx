@@ -31,7 +31,9 @@ export function AdminSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
   const pathName = usePathname();
-  const data = generateSidebar(pathName);
+  const { data: session } = useSession();
+  const role = session?.user?.role;
+  const data = generateSidebar(pathName, role);
   return (
     <Sidebar {...props}>
       <SidebarHeader>

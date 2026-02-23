@@ -4,7 +4,7 @@ import { Pen } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 
-export const supplierColumns: ColumnDef<ISupplier>[] = [
+export const createSupplierColumns = (canModify: boolean = false): ColumnDef<ISupplier>[] => [
   {
     header: 'Full Name',
     accessorKey: 'name',
@@ -31,15 +31,17 @@ export const supplierColumns: ColumnDef<ISupplier>[] = [
     header: 'Description',
     accessorKey: 'description',
   },
-  {
-    id: 'edit',
-    header: 'Edit',
-    cell: ({ row }) => (
-      <div className="flex justify-center items-center w-full">
-        <Link href={`/admin/suppliers/${row.original._id}/edit`}>
-          <Pen size={20} />
-        </Link>
-      </div>
-    ),
-  },
+  ...(canModify ? [
+    {
+      id: 'edit',
+      header: 'Edit',
+      cell: ({ row }: { row: any }) => (
+        <div className="flex justify-center items-center w-full">
+          <Link href={`/admin/suppliers/${row.original._id}/edit`}>
+            <Pen size={20} />
+          </Link>
+        </div>
+      ),
+    } as ColumnDef<ISupplier>,
+  ] : []),
 ];

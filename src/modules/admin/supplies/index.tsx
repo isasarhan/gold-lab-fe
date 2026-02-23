@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 
 export interface SuppliesModuleProps {
     suppliers: ISupplier[]
-
+    canModify?: boolean;
     data: {
         data: ISupply[]
         total: number;
@@ -20,7 +20,7 @@ export interface SuppliesModuleProps {
     }
 }
 
-const SuppliesModule: FC<SuppliesModuleProps> = ({ data, suppliers }) => {
+const SuppliesModule: FC<SuppliesModuleProps> = ({ data, suppliers, canModify = false }) => {
     const router = useRouter()
 
     const handleDelete = async (item: ISupply) => {
@@ -35,7 +35,7 @@ const SuppliesModule: FC<SuppliesModuleProps> = ({ data, suppliers }) => {
         }
     }
 
-    const columns = useMemo(() => createSupplyColumns(handleDelete), []);
+    const columns = useMemo(() => createSupplyColumns(handleDelete, canModify), [canModify]);
 
     return (
         <div className="flex flex-col gap-3 pb-7">

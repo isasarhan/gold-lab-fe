@@ -1,6 +1,8 @@
 import Title from "@/components/common/title";
 import CustomersModule from "@/modules/admin/customers";
 import { getAllCustomers } from "@/network/external/customers";
+import { auth } from "@/auth";
+import { canWrite } from "@/lib/permissions";
 import { ISearch } from "@/types/filter";
 import React, { FC } from "react";
 
@@ -11,16 +13,20 @@ export interface CustomersPageProps {
 const CustomersPage: FC<CustomersPageProps> = async ({ searchParams }) => {
   const { query, page } = await searchParams;
 
+  const session = await auth();
+  const role = session?.user?.role;
+  const canAdd = canWrite(role, 'customers');
+
   const data = await getAllCustomers({ searchTerm: query, page });
 
   return (
     <>
       <Title
         text="All Customers"
-        buttonText="Add Customer"
-        url="/admin/customers/add"
+        buttonText={canAdd ? "Add Customer" : undefined}
+        url={canAdd ? "/admin/customers/add" : undefined}
       />
-      <CustomersModule data={data} />
+      <CustomersModule data={data} canModify={canAdd} />
     </>
   );
 };

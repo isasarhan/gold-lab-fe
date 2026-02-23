@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 
 export interface PaymentsModuleProps {
     suppliers: ISupplier[]
-
+    canModify?: boolean;
     data: {
         data: ISupplyPayment[]
         total: number;
@@ -20,7 +20,7 @@ export interface PaymentsModuleProps {
     }
 }
 
-const PaymentsModule: FC<PaymentsModuleProps> = ({ data, suppliers }) => {
+const PaymentsModule: FC<PaymentsModuleProps> = ({ data, suppliers, canModify = false }) => {
     const router = useRouter()
 
     const handleDelete = async (item: ISupplyPayment) => {
@@ -35,7 +35,7 @@ const PaymentsModule: FC<PaymentsModuleProps> = ({ data, suppliers }) => {
         }
     }
 
-    const columns = useMemo(() => createPaymentColumns(handleDelete), []);
+    const columns = useMemo(() => createPaymentColumns(handleDelete, canModify), [canModify]);
 
     return (
         <div className="flex flex-col gap-3 pb-7">

@@ -9,9 +9,10 @@ import { deleteUser, updateUser } from "@/network/external/users";
 
 export interface UsersModuleProps {
   users: IUser[];
+  canModify?: boolean;
 }
 
-const UsersModule: FC<UsersModuleProps> = ({ users = [] }) => {
+const UsersModule: FC<UsersModuleProps> = ({ users = [], canModify = false }) => {
   const router = useRouter();
 
   const handleChangePublicity = async (user: IUser) => {
@@ -29,8 +30,8 @@ const UsersModule: FC<UsersModuleProps> = ({ users = [] }) => {
   };
 
   const columns = useMemo(
-    () => createUserColumns(handleChangePublicity, handleDelete),
-    [],
+    () => createUserColumns(handleChangePublicity, handleDelete, canModify),
+    [canModify],
   );
 
   return (

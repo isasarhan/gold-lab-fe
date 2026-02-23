@@ -1,27 +1,43 @@
-import { NextRequest, NextResponse } from "next/server";
-import { auth } from "./auth";
+import { auth } from '@/auth';
+import { NextResponse } from 'next/server';
 
-export async function proxy(request: NextRequest) {
-  try {
-    const session = await auth()
-    const pathname = request.nextUrl.pathname;
+export default auth((req) => {
+  const { nextUrl } = req;
+  const isLoggedIn = !!req.auth;
+  const pathname = nextUrl.pathname;
 
-    if (!session && !pathname.startsWith('/login')) {
-      return NextResponse.redirect(new URL('/login', request.url));
-    }
-
-    if (session && !pathname.startsWith("/admin")) {
-      return NextResponse.redirect(new URL("/admin/dashboard", request.url));
-    }
+  // Redirect /account/* → /admin/* (consolidate into single layout)
+  if (pathname.startsWith('/account/')) {
+    const adminPath = pathname.replace('/account/', '/admin/');
+    return NextResponse.redirect(new URL(adminPath, nextUrl));
   }
-  catch (e) {
-    console.error("Middleware error", e);
+
+  // Protect /admin/* routes — unauthenticated users go to /login
+  if (pathname.startsWith('/admin/')) {
+    if (!isLoggedIn) {
+      const loginUrl = new URL('/login', nextUrl);
+      loginUrl.searchParams.set('callbackUrl', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
     return NextResponse.next();
   }
-}
+
+  // Redirect authenticated users away from auth pages
+  if (isLoggedIn && (pathname === '/login' || pathname === '/register')) {
+    return NextResponse.redirect(new URL('/admin/dashboard', nextUrl));
+  }
+
+  // Root redirect
+  if (pathname === '/') {
+    if (isLoggedIn) {
+      return NextResponse.redirect(new URL('/admin/dashboard', nextUrl));
+    }
+    return NextResponse.redirect(new URL('/login', nextUrl));
+  }
+
+  return NextResponse.next();
+});
 
 export const config = {
-  matcher: [
-    '/((?!api|_next/static|_next/image|.*\\.(?:png|jpg|jpeg|svg|xlsx|pdf)$).*)',
-  ],
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
 };
