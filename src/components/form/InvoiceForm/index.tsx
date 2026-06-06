@@ -20,6 +20,8 @@ interface InvoiceFormProps {
   onSubmit: (orders: OrderValues[]) => void | Promise<void>;
   onError?: (error: any) => void;
   customers: ICustomer[];
+  initialOrders?: IOrder[];
+  submitLabel?: string;
 }
 const InvoiceForm: FC<InvoiceFormProps> = ({
   form,
@@ -27,9 +29,11 @@ const InvoiceForm: FC<InvoiceFormProps> = ({
   onSubmit,
   onError,
   isLoading,
+  initialOrders = [],
+  submitLabel = "Save Invoice",
 }) => {
   const { control, handleSubmit, watch } = form;
-  const [orders, setOrders] = useState<IOrder[]>([]);
+  const [orders, setOrders] = useState<IOrder[]>(initialOrders);
 
   const handleEditOrder = (order: IOrder, index: number) => {
     setOrders((prevOrders) => prevOrders.filter((_, i) => i !== index));
@@ -195,7 +199,7 @@ const InvoiceForm: FC<InvoiceFormProps> = ({
                 onClick={() => onSubmit(orders)}
                 loading={isLoading}
               >
-                Save Invoice
+                {submitLabel}
               </Button>
             </div>
           </div>

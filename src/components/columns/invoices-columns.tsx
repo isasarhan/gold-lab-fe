@@ -44,10 +44,12 @@ export const createInvoiceColumns = (
     {
       id: 'edit',
       header: 'Edit',
-      cell: () => (
-        <button className="btn btn-primary" type="button">
-          <Pencil />
-        </button>
+      cell: ({ row }) => (
+        <Link href={`/admin/invoices/${row.original._id}/edit`}>
+          <button className="btn btn-primary" type="button">
+            <Pencil />
+          </button>
+        </Link>
       ),
     } as ColumnDef<IِAddInvoice>,
     {
