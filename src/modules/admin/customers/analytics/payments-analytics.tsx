@@ -1,26 +1,15 @@
 "use client"
 
-import { TrendingUp } from "lucide-react"
 import { CartesianGrid, Line, LineChart, XAxis } from "recharts"
 import React, { FC } from 'react';
 
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card"
 import {
     ChartConfig,
     ChartContainer,
     ChartTooltip,
     ChartTooltipContent,
 } from "@/components/ui/chart"
-import YearlyAnalyticsFilter from "./filters";
 import { cn } from "@/lib/utils";
-
 
 const chartConfig = {
     totalCash: {
@@ -60,64 +49,56 @@ export interface CustomerReceiptsAnalyticsProps {
 const CustomerReceiptsAnalytics: FC<CustomerReceiptsAnalyticsProps> = ({ chartData, className }) => {
 
     return (
-        <Card className={cn("mb-3", className)}>
-            <div className="flex justify-between px-5">
-                <span className="font-bold text-lg">Yearly Receipts - Analytics</span>
-                <YearlyAnalyticsFilter />
-            </div>
-            <CardContent>
-                <ChartContainer config={chartConfig} className="h-[450] w-full">
-                    <LineChart
-                        accessibilityLayer
-                        data={chartData}
-                        margin={{
-                            left: 12,
-                            right: 12,
-                        }}
-                    >
-                        <CartesianGrid vertical={false} />
-                        <XAxis
-                            dataKey="month"
-                            tickLine={false}
-                            axisLine={false}
-                            tickMargin={8}
-                            tickFormatter={(value) => value.slice(0, 3)}
-                        />
-                        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+        <ChartContainer config={chartConfig} className={cn("h-[300] md:h-[400] lg:h-[450] w-full", className)}>
+            <LineChart
+                accessibilityLayer
+                data={chartData}
+                margin={{
+                    left: 12,
+                    right: 12,
+                }}
+            >
+                <CartesianGrid vertical={false} />
+                <XAxis
+                    dataKey="month"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    tickFormatter={(value) => value.slice(0, 3)}
+                />
+                <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
 
-                        <Line
-                            dataKey="totalWeight18k"
-                            type="monotone"
-                            stroke="#F0E68C "
-                            strokeWidth={2}
-                            dot={false}
-                        />
-                        <Line
-                            dataKey="totalWeight21k"
-                            type="monotone"
-                            stroke="#DAA520"
-                            strokeWidth={2}
-                            dot={false}
-                        />
-                        <Line
-                            dataKey="totalWeight995"
-                            type="monotone"
-                            stroke="#FFFF00"
-                            strokeWidth={2}
-                            dot={false}
-                        />
-                        <Line
-                            dataKey="totalWeight999"
-                            type="monotone"
-                            stroke="#FFAA33"
-                            strokeWidth={2}
-                            dot={false}
-                        />
+                <Line
+                    dataKey="totalWeight18k"
+                    type="monotone"
+                    stroke="#F0E68C"
+                    strokeWidth={2}
+                    dot={false}
+                />
+                <Line
+                    dataKey="totalWeight21k"
+                    type="monotone"
+                    stroke="#DAA520"
+                    strokeWidth={2}
+                    dot={false}
+                />
+                <Line
+                    dataKey="totalWeight995"
+                    type="monotone"
+                    stroke="#FFFF00"
+                    strokeWidth={2}
+                    dot={false}
+                />
+                <Line
+                    dataKey="totalWeight999"
+                    type="monotone"
+                    stroke="#FFAA33"
+                    strokeWidth={2}
+                    dot={false}
+                />
 
-                    </LineChart>
-                </ChartContainer>
-            </CardContent>
-        </Card>
+            </LineChart>
+        </ChartContainer>
     )
 }
 export default CustomerReceiptsAnalytics;

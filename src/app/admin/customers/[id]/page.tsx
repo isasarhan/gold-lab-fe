@@ -1,8 +1,8 @@
 import Title from "@/components/common/title";
-import CustomerInvoiceAnalytics from "@/modules/admin/customers/analytics/invoice-analytics";
-import CustomerReceiptsAnalytics from "@/modules/admin/customers/analytics/payments-analytics";
+import CustomerAnalytics from "@/modules/admin/customers/analytics";
 import ViewCustomerModule from "@/modules/admin/customers/view";
 import {
+  findCustomerOrderTypes,
   findTotalYearPayments,
   findTotalYearRevenue,
 } from "@/network/external/analytics";
@@ -12,18 +12,22 @@ import React, { FC } from "react";
 export interface UsersPageProps {
   params: Promise<{ id: string }>;
   searchParams: Promise<{
-    year?: number;
+    year?: string;
+    month?: string;
+    startDate?: string;
+    endDate?: string;
   }>;
 }
 
 const UserPage: FC<UsersPageProps> = async ({ searchParams, params }) => {
   const { id } = await params;
-  const { year } = await searchParams;
+  const { year, month, startDate, endDate } = await searchParams;
 
-  const [customer, revenue, receipts] = await Promise.all([
+  const [customer, revenue, receipts, orderTypes] = await Promise.all([
     getCustomerById(id),
     findTotalYearRevenue({ customerId: id, year }),
     findTotalYearPayments({ customerId: id, year }),
+    findCustomerOrderTypes({ customerId: id, year, month, startDate, endDate }),
   ]);
 
   return (
@@ -31,10 +35,11 @@ const UserPage: FC<UsersPageProps> = async ({ searchParams, params }) => {
       <Title text="Customer Info" goBack={true} />
       <ViewCustomerModule customer={customer} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
-        <CustomerInvoiceAnalytics chartData={revenue} />
-        <CustomerReceiptsAnalytics chartData={receipts} />
-      </div>
+      <CustomerAnalytics
+        revenue={revenue}
+        receipts={receipts}
+        orderTypes={orderTypes}
+      />
     </>
   );
 };
