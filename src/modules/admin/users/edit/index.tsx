@@ -9,12 +9,14 @@ import { IUser, Role } from "@/types/user";
 import React, { FC, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { useErrorMessage } from "@/lib/errors/use-error-message";
 
 export interface EditUserModuleProps {
   user: IUser;
 }
 
 const EditUserModule: FC<EditUserModuleProps> = ({ user }) => {
+  const getErrorMessage = useErrorMessage();
   const form = useForm({
     mode: "onBlur",
   });
@@ -30,7 +32,7 @@ const EditUserModule: FC<EditUserModuleProps> = ({ user }) => {
       await updateUser(user._id!, { role, email, name, phone, username });
       toast.success("User updated successfully!");
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   };
 

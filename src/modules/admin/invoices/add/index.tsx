@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useErrorMessage } from "@/lib/errors/use-error-message";
+import { useTranslations } from "next-intl";
 import { addInvoice } from "@/network/external/invoices";
 import { getBalanceByCustomerClient } from "@/network/external/balances";
 import { ICustomer } from "@/types/customer";
@@ -27,9 +29,11 @@ interface AddInvoiceModuleProps {
 }
 
 const AddInvoiceModule: FC<AddInvoiceModuleProps> = ({ customers }) => {
+  const getErrorMessage = useErrorMessage();
+  const tErrors = useTranslations("errors");
   const orderForm = useForm<OrderValues>({
     resolver: zodResolver(createOrderSchema()),
-    defaultValues: INVOICE_ITEM_DEFAULTS,
+    defaultValues: { ...INVOICE_ITEM_DEFAULTS, date: new Date() },
   });
 
   const [orders, setOrders] = useState<IOrder[]>([]);
@@ -56,7 +60,7 @@ const AddInvoiceModule: FC<AddInvoiceModuleProps> = ({ customers }) => {
 
   const handleError = (e: any) => {
     logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
-    toast.error("Missing or Invalid fields!");
+    toast.error(tErrors("form.fixFields"));
   };
 
   const handleSave = async () => {
@@ -72,7 +76,7 @@ const AddInvoiceModule: FC<AddInvoiceModuleProps> = ({ customers }) => {
         created?._id,
       );
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   };
 

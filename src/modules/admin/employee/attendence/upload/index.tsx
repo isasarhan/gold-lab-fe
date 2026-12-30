@@ -12,18 +12,20 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Download } from "lucide-react";
 import { toast } from "sonner";
+import { useErrorMessage } from "@/lib/errors/use-error-message";
 import { uploadAttendenceXlsx } from "@/network/external/attendences";
 export interface EmployeeAttendeceUploadModuleProps {}
 
 const EmployeeAttendeceUploadModule: FC<
   EmployeeAttendeceUploadModuleProps
 > = () => {
+  const getErrorMessage = useErrorMessage();
   const handleUpload = async (file: File) => {
     try {
       await uploadAttendenceXlsx(file);
       toast.success("employees' attendencees added successfully!");
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   };
 

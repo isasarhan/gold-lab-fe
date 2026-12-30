@@ -9,12 +9,14 @@ import { formSchema } from "./validation";
 import { register } from "@/network/external/auth";
 import React, { FC } from "react";
 import { toast } from "sonner";
+import { useErrorMessage } from "@/lib/errors/use-error-message";
 import FormInput from "@/components/common/form/input";
 import FormPassword from "@/components/common/form/password";
 
 export interface RegisterModuleProps {}
 
 const RegisterModule: FC<RegisterModuleProps> = () => {
+  const getErrorMessage = useErrorMessage();
   type FormData = z.infer<typeof formSchema>;
 
   const form = useForm<FormData>({
@@ -24,7 +26,7 @@ const RegisterModule: FC<RegisterModuleProps> = () => {
   const onSubmit: SubmitHandler<FormData> = async (data) => {
     await register(data)
       .then(() => toast.success("Registered successfully!"))
-      .catch((e) => toast.error(`${e.message}`));
+      .catch((e) => toast.error(getErrorMessage(e)));
   };
 
   return (

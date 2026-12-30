@@ -1,4 +1,5 @@
 import type common from "../messages/en/common.json";
+import type errors from "../messages/en/errors.json";
 import type print from "../messages/en/print.json";
 import type { Locale } from "./i18n/config";
 
@@ -8,6 +9,7 @@ declare module "next-intl" {
     Locale: Locale;
     Messages: {
       common: typeof common;
+      errors: typeof errors;
       print: typeof print;
     };
   }

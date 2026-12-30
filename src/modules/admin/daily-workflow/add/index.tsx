@@ -16,11 +16,13 @@ import { Button } from "@/components/ui/button";
 import ConfirmDialog from "@/components/common/discard-dialog";
 import ReportTable from "../components/report-table";
 import { toast } from "sonner";
+import { useErrorMessage } from "@/lib/errors/use-error-message";
 import { addDailyWorkflow } from "@/network/external/daily-workflow";
 
 export interface AddDailyWorkflowModuleProps {}
 
 const AddDailyWorkflowModule: FC<AddDailyWorkflowModuleProps> = () => {
+  const getErrorMessage = useErrorMessage();
   const [reports, setReports] = useState<IReport[]>([]);
 
   const form = useForm({
@@ -46,7 +48,7 @@ const AddDailyWorkflowModule: FC<AddDailyWorkflowModuleProps> = () => {
         // handleDiscardInvoice()
       });
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   };
   const handleDiscardInvoice = () => {

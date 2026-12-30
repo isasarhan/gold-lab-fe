@@ -8,6 +8,7 @@ import { ISupplyPayment } from '@/types/supply-payments';
 import { useRouter } from 'next/navigation';
 import React, { FC, useMemo } from 'react';
 import { toast } from 'sonner';
+import { useErrorMessage } from "@/lib/errors/use-error-message";
 
 export interface PaymentsModuleProps {
     suppliers: ISupplier[]
@@ -21,6 +22,7 @@ export interface PaymentsModuleProps {
 }
 
 const PaymentsModule: FC<PaymentsModuleProps> = ({ data, suppliers, canModify = false }) => {
+    const getErrorMessage = useErrorMessage();
     const router = useRouter()
 
     const handleDelete = async (item: ISupplyPayment) => {
@@ -31,7 +33,7 @@ const PaymentsModule: FC<PaymentsModuleProps> = ({ data, suppliers, canModify = 
             })
 
         } catch (e: any) {
-            toast.error(e.message);
+            toast.error(getErrorMessage(e));
         }
     }
 

@@ -1,0 +1,41 @@
+{
+  "validation": {
+    "required": "This field is required",
+    "number": "Enter a number",
+    "date": "Enter a valid date (dd/mm/yyyy)",
+    "select": "Select an option",
+    "selectValid": "Select a valid option",
+    "minLength": "Must be at least {min, plural, one {# character} other {# characters}}",
+    "maxLength": "Must be at most {max, plural, one {# character} other {# characters}}",
+    "min": "Must be at least {min}",
+    "max": "Must be at most {max}",
+    "email": "Enter a valid email address",
+    "phone": "Enter a valid phone number",
+    "format": "Invalid format",
+    "invalid": "Invalid value"
+  },
+  "form": {
+    "fixFields": "Please fix the highlighted fields"
+  },
+  "auth": {
+    "invalidCredentials": "Invalid email or password, or account not approved yet"
+  },
+  "api": {
+    "unreachable": "Can't reach the server. Check your connection and try again.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "forbidden": "You don't have permission to do this",
+    "duplicate": "This {field} is already in use",
+    "duplicateGeneric": "A record with the same details already exists",
+    "invalidDetails": "Some details are invalid:",
+    "server": "Something went wrong on our side. Please try again.",
+    "serverRef": "Something went wrong on our side. Please try again. (ref {ref})",
+    "unexpected": "Something went wrong. Please try again."
+  },
+  "fields": {
+    "email": "email",
+    "username": "username",
+    "phone": "phone number",
+    "name": "name",
+    "invoiceNb": "invoice number"
+  }
+}

@@ -5,6 +5,8 @@ import { Card, CardDescription, CardHeader } from "@/components/ui/card";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useErrorMessage } from "@/lib/errors/use-error-message";
+import { useTranslations } from "next-intl";
 import EmployeeForm from "@/components/form/EmployeeForm";
 import {
   createEmployeeSchema,
@@ -15,6 +17,8 @@ import { logger } from "@/lib/logging";
 
 export interface AddEmployeeModuleProps {}
 const AddEmployeeModule: FC<AddEmployeeModuleProps> = () => {
+  const getErrorMessage = useErrorMessage();
+  const tErrors = useTranslations("errors");
   const employeeForm = useForm({
     mode: "onBlur",
     resolver: zodResolver(createEmployeeSchema()),
@@ -22,7 +26,7 @@ const AddEmployeeModule: FC<AddEmployeeModuleProps> = () => {
 
   const handleError = (e: any) => {
     logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
-    toast.error("Missing or Invalid fields!");
+    toast.error(tErrors("form.fixFields"));
   };
 
   const handleSubmit = async (data: EmployeeValues) => {
@@ -30,7 +34,7 @@ const AddEmployeeModule: FC<AddEmployeeModuleProps> = () => {
       await addEmployee(data);
       toast.success("employee added successfully!");
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   };
 

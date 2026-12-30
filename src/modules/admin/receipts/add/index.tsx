@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useErrorMessage } from "@/lib/errors/use-error-message";
+import { useTranslations } from "next-intl";
 import ReceiptForm, { RECEIPT_ITEM_DEFAULTS } from "@/components/form/ReceiptForm";
 import {
   createReceiptSchema,
@@ -26,10 +28,12 @@ export interface AddReceiptModuleProps {
 }
 
 const AddReceiptModule: FC<AddReceiptModuleProps> = ({ customers }) => {
+  const getErrorMessage = useErrorMessage();
+  const tErrors = useTranslations("errors");
   const receiptForm = useForm<ReceiptValues>({
     mode: "onBlur",
     resolver: zodResolver(createReceiptSchema()),
-    defaultValues: RECEIPT_ITEM_DEFAULTS,
+    defaultValues: { ...RECEIPT_ITEM_DEFAULTS, date: new Date() },
   });
 
   const [receipts, setReceipts] = useState<ReceiptValues[]>([]);
@@ -56,7 +60,7 @@ const AddReceiptModule: FC<AddReceiptModuleProps> = ({ customers }) => {
 
   const handleError = (e: any) => {
     logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
-    toast.error("Missing or Invalid fields!");
+    toast.error(tErrors("form.fixFields"));
   };
 
   const handleSave = async () => {
@@ -72,7 +76,7 @@ const AddReceiptModule: FC<AddReceiptModuleProps> = ({ customers }) => {
         Array.isArray(created) ? created[0]?._id : undefined,
       );
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   };
 

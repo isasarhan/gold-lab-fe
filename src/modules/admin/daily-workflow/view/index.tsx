@@ -12,6 +12,7 @@ import { Karat } from "@/types/invoice";
 import React, { FC, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { useErrorMessage } from "@/lib/errors/use-error-message";
 import ReportTable from "../components/report-table";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AddDailyReportSchema } from "../validation";
@@ -25,6 +26,7 @@ export interface ViewDailyWorkflowModuleProps {
 const ViewDailyWorkflowModule: FC<ViewDailyWorkflowModuleProps> = ({
   report,
 }) => {
+  const getErrorMessage = useErrorMessage();
   const [reports, setReports] = useState<IReport[]>(report.reports);
 
   const form = useForm({
@@ -53,7 +55,7 @@ const ViewDailyWorkflowModule: FC<ViewDailyWorkflowModuleProps> = ({
         // handleDiscardInvoice()
       });
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   };
   const handleDiscardInvoice = () => {

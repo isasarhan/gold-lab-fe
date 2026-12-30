@@ -2,24 +2,24 @@ import { ItemType, Karat } from "@/types/invoice";
 import { z } from "zod";
 
 export const createOrderSchema = () => z.object({
-    customer: z.string().min(2, "customer must be at least 2 characters"),
-    weight: z.coerce.number<number>({ error: "Should be a number" }),
+    customer: z.string().min(2),
+    weight: z.coerce.number<number>(),
     karat: z.enum(Karat).default(Karat.K18).optional(),
-    perGram: z.coerce.number<number>({ error: "Should be a number" }),
-    perItem: z.coerce.number<number>({ error: "Should be a number" }),
-    invoiceNb: z.string().min(2, "invoice # must be at least 2 characters"),
+    perGram: z.coerce.number<number>(),
+    perItem: z.coerce.number<number>(),
+    invoiceNb: z.string().min(2),
     type: z.enum(ItemType).default(ItemType.LAZER).optional(),
-    quantity: z.coerce.number<number>({ error: "Should be a number" }),
+    quantity: z.coerce.number<number>(),
     description: z.string().optional(),
     date: z.date(),
 });
 
 export const createInvoiceSchema = () => z.object({
-    customer: z.string().min(2, "Customer must be at least 2 characters"),
-    invoiceNb: z.string().min(2, "Invoice # must be at least 2 characters"),
+    customer: z.string().min(2),
+    invoiceNb: z.string().min(2),
     orders: createOrderSchema(),
-    totalWeight: z.coerce.number<number>({ error: "Should be a number" }),
-    totalCash: z.coerce.number<number>({ error: "Should be a number" }),
+    totalWeight: z.coerce.number<number>(),
+    totalCash: z.coerce.number<number>(),
     date: z.date(),
 });
 
