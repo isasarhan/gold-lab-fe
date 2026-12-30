@@ -41,9 +41,11 @@ export const createReceiptColumns = (
       id: 'view',
       header: 'View',
       cell: ({ row }: { row: any }) => (
-        <Link href={`/admin/receipts/${row.original._id}`}>
-          <Eye />
-        </Link>
+        <div className="flex justify-center">
+          <Link href={`/admin/receipts/${row.original._id}`}>
+            <Eye />
+          </Link>
+        </div>
       ),
     } as ColumnDef<IِReceipt>,
   ] : []),
