@@ -17,6 +17,7 @@ import SlipPreviewButton from "@/components/print/slip-preview-button";
 import { useSavePrintFlow } from "@/hooks/use-save-print-flow";
 import { slipBalances } from "@/components/print/slip-balances";
 import { receiptSlip } from "@/modules/admin/receipts/components/receipt-slip";
+import { logger } from "@/lib/logging";
 
 export interface AddReceiptModuleProps {
   customers: ICustomer[];
@@ -52,7 +53,7 @@ const AddReceiptModule: FC<AddReceiptModuleProps> = ({ customers }) => {
   };
 
   const handleError = (e: any) => {
-    console.error("error---------", e);
+    logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
     toast.error("Missing or Invalid fields!");
   };
 

@@ -11,6 +11,7 @@ import {
   createSupplySchema,
   SupplyValues,
 } from "@/components/form/SupplyForm/validation";
+import { logger } from "@/lib/logging";
 
 export interface AddSupplyModuleProps {
   suppliers: ISupplier[];
@@ -26,7 +27,7 @@ const AddSupplyModule: FC<AddSupplyModuleProps> = ({ suppliers }) => {
   });
 
   const handleError = (e: any) => {
-    console.error("error---------", e);
+    logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
     toast.error("Missing or Invalid fields!");
   };
 

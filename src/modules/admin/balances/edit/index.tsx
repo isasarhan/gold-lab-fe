@@ -11,6 +11,7 @@ import {
   creatBalanceSchema,
 } from "@/components/form/BalanceForm/validation";
 import { updateBalance } from "@/network/external/balances";
+import { logger } from "@/lib/logging";
 
 export interface EditBalanceModuleProps {
   balance: IBalance;
@@ -26,7 +27,7 @@ const EditBalanceModule: FC<EditBalanceModuleProps> = ({ balance }) => {
   });
 
   const handleError = (e: any) => {
-    console.error("error---------", e);
+    logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
     toast.error("Missing or Invalid fields!");
   };
 

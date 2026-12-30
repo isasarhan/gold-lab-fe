@@ -28,14 +28,17 @@ const LoginModule: FC<LoginModuleProps> = () => {
 
   const onSubmit = async (data: { email: string; password: string }) => {
     const { email, password } = data;
-    await signIn("credentials", {
+    const result = await signIn("credentials", {
       redirect: false,
       email,
       password,
-    }).then(() => {
-      toast.success("Logged In Successfully");
-      router.push("/admin/dashboard");
     });
+    if (result?.error) {
+      toast.error("Invalid email or password, or account not approved yet");
+      return;
+    }
+    toast.success("Logged In Successfully");
+    router.push("/admin/dashboard");
   };
 
   return (

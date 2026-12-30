@@ -9,6 +9,7 @@ import CustomerForm from "@/components/form/CustomerForm";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createCustomerSchema } from "@/components/form/CustomerForm/validation";
 import { updateCustomer } from "@/network/external/customers";
+import { logger } from "@/lib/logging";
 
 export interface EditCustomerModuleProps {
   customer: ICustomer;
@@ -24,7 +25,7 @@ const EditCustomerModule: FC<EditCustomerModuleProps> = ({ customer }) => {
   });
 
   const handleError = (e: any) => {
-    console.error("error---------", e);
+    logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
     toast.error("Missing or Invalid fields!");
   };
 

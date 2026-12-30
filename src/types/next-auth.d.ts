@@ -1,13 +1,13 @@
 import { DefaultSession, DefaultUser } from "next-auth";
-import { IUser } from "./user";
+import { SessionUser } from "./user";
 
 declare module "next-auth" {
   interface Session {
     accessToken?: string;
-    user: IUser & DefaultSession["user"];
+    user: SessionUser & DefaultSession["user"];
   }
 
-  interface User extends IUser, DefaultUser {
+  interface User extends SessionUser, DefaultUser {
     accessToken?: string;
   }
 }
@@ -15,6 +15,6 @@ declare module "next-auth" {
 declare module "next-auth/jwt" {
   interface JWT {
     accessToken?: string;
-    user?: IUser;
+    user?: SessionUser;
   }
 }
