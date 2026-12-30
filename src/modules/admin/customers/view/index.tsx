@@ -1,9 +1,8 @@
 "use client"
 
-import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
+import { useQuery } from "@tanstack/react-query"
 import {
-  ArrowLeft,
   Mail,
   Phone,
   MapPin,
@@ -35,51 +34,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import QueryContent from "@/components/common/query-content"
+import { customerOptions } from "@/queries/customers"
 import { CustomerType, ICustomer } from "@/types/customer"
-
-// Sample customer data (in a real app, this would come from an API or database)
-const sampleCustomers: ICustomer[] = [
-  {
-    _id: "1",
-    name: "Ahmed Mohamed",
-    email: "ahmed@example.com",
-    phone: "+966 50 123 4567",
-    location: "Riyadh, Saudi Arabia",
-    type: CustomerType.Individual,
-  },
-  {
-    _id: "2",
-    name: "Al Baraka Trading Co.",
-    email: "info@albaraka.com",
-    phone: "+966 55 987 6543",
-    location: "Jeddah, Saudi Arabia",
-    type: CustomerType.Wholesaler,
-  },
-  {
-    _id: "3",
-    name: "Riyadh Electronics",
-    email: "sales@riyadhelectronics.com",
-    phone: "+966 54 456 7890",
-    location: "Riyadh, Saudi Arabia",
-    type: CustomerType.Retailer,
-  },
-  {
-    _id: "4",
-    name: "Saudi Distribution Co.",
-    email: "contact@saudidist.com",
-    phone: "+966 56 789 0123",
-    location: "Dammam, Saudi Arabia",
-    type: CustomerType.Distributor,
-  },
-  {
-    _id: "5",
-    name: "Ministry of Education",
-    email: "procurement@moe.gov.sa",
-    phone: "+966 11 123 4567",
-    location: "Riyadh, Saudi Arabia",
-    type: CustomerType.Government,
-  },
-]
+import { CustomerCardSkeleton } from "./skeleton"
 
 // Customer type translations
 const customerTypeTranslations = {
@@ -139,9 +97,19 @@ const getBadgeVariant = (type: CustomerType) => {
 import React, { FC } from 'react';
 import ConfirmDialog from "../../../../components/common/discard-dialog"
 export interface ViewCustomerModuleProps {
-  customer: ICustomer
+  id: string
 }
-const ViewCustomerModule: FC<ViewCustomerModuleProps> = ({ customer }) => {
+const ViewCustomerModule: FC<ViewCustomerModuleProps> = ({ id }) => {
+  const query = useQuery(customerOptions(id))
+
+  return (
+    <QueryContent query={query} skeleton={<CustomerCardSkeleton />}>
+      {(customer) => <CustomerDetails customer={customer} />}
+    </QueryContent>
+  )
+}
+
+const CustomerDetails: FC<{ customer: ICustomer }> = ({ customer }) => {
   const router = useRouter()
 
   const handleDelete = () => {
@@ -152,20 +120,6 @@ const ViewCustomerModule: FC<ViewCustomerModuleProps> = ({ customer }) => {
   const handleEdit = () => {
     // In a real app, this would navigate to an edit form
     // router.push(`/customers/${customer._id}/edit`)
-  }
-
-  if (!customer) {
-    return (
-      <div className="container mx-auto py-10">
-        <Button variant="ghost" onClick={() => router.push("/")} className="mb-6">
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Customers
-        </Button>
-        <div className="flex justify-center items-center h-64">
-          <p className="text-muted-foreground">Customer not found</p>
-        </div>
-      </div>
-    )
   }
 
   return (

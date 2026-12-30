@@ -1,35 +1,28 @@
 import AdminDashboardModule from "@/modules/admin/dashboard";
-import axoisServer from "@/lib/axios-server";
-import { getBalancesTotal } from "@/network/external/balances";
-import {
-  getAllCustomers,
-  getCustomerTypesAnalytics,
-} from "@/network/external/customers";
+import { DASHBOARD_PAGE_SIZE } from "@/modules/admin/dashboard/page-size";
+import { balanceTotalsOptions } from "@/queries/balances";
+import { customerListOptions, customerTypesOptions } from "@/queries/customers";
+import { customerFilters, PageSearchParams } from "@/queries/filters";
+import Prefetch from "@/queries/prefetch";
 import React, { FC } from "react";
 
 export interface DashboardPageProps {
-  searchParams: Promise<{
-    query: string;
-    page: number;
-  }>;
+  searchParams: Promise<PageSearchParams>;
 }
 
 const DashboardPage: FC<DashboardPageProps> = async ({ searchParams }) => {
-  const { query, page } = await searchParams;
-
-
-  const [total, customersAnalytics, customers] = await Promise.all([
-    getBalancesTotal(axoisServer),
-    getCustomerTypesAnalytics(),
-    getAllCustomers({ searchTerm: query, page, pageSize: 10 }, axoisServer),
-  ]);
+  const filters = customerFilters(await searchParams);
 
   return (
-    <AdminDashboardModule
-      balanceTotal={total}
-      customersAnalytics={customersAnalytics}
-      customers={customers}
-    />
+    <Prefetch
+      queries={(http) => [
+        balanceTotalsOptions(http),
+        customerTypesOptions(http),
+        customerListOptions({ ...filters, pageSize: DASHBOARD_PAGE_SIZE }, http),
+      ]}
+    >
+      <AdminDashboardModule />
+    </Prefetch>
   );
 };
 

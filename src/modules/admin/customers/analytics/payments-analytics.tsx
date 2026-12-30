@@ -9,6 +9,7 @@ import {
     ChartTooltip,
     ChartTooltipContent,
 } from "@/components/ui/chart"
+import { ICustomerReceiptsPoint } from "@/types/analytics";
 import { cn } from "@/lib/utils";
 
 const chartConfig = {
@@ -36,14 +37,7 @@ const chartConfig = {
 
 export interface CustomerReceiptsAnalyticsProps {
     className?: string
-    chartData: {
-        month: string,
-        totalCash: number,
-        totalWeight18k: number,
-        totalWeight21k: number,
-        totalWeight995: number,
-        totalWeight999: number,
-    }[];
+    chartData: ICustomerReceiptsPoint[];
 }
 
 const CustomerReceiptsAnalytics: FC<CustomerReceiptsAnalyticsProps> = ({ chartData, className }) => {

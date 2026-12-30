@@ -5,7 +5,7 @@ import FormSelect from "@/components/common/form/select";
 import { Button } from "@/components/ui/button";
 import { months, years } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useUrlFilters } from "@/hooks/use-url-filters";
 import React, { FC } from "react";
 import { useForm } from "react-hook-form";
 
@@ -21,9 +21,7 @@ interface Filter {
 }
 
 const CustomerAnalyticsFilter: FC<CustomerAnalyticsFilterProps> = ({ className }) => {
-  const pathName = usePathname();
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const { searchParams, setFilters } = useUrlFilters(true);
 
   const form = useForm<Filter>({
     mode: "onBlur",
@@ -48,7 +46,7 @@ const CustomerAnalyticsFilter: FC<CustomerAnalyticsFilterProps> = ({ className }
       params.append("startDate", data.startDate.toISOString());
       params.append("endDate", data.endDate.toISOString());
     }
-    router.push(`${pathName}?${params.toString()}`);
+    setFilters(params);
   };
 
   return (

@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { useErrorMessage } from "@/lib/errors/use-error-message";
 import { useTranslations } from "next-intl";
 import { useAddInvoice } from "@/queries/invoices";
-import { useCustomerSelect } from "@/hooks/use-customer-select";
+import { useCustomerNames } from "@/hooks/use-customer-names";
 import { IOrder } from "@/types/invoice";
 import {
   createOrderSchema,
@@ -25,7 +25,7 @@ import { logger } from "@/lib/logging";
 const AddInvoiceModule: FC = () => {
   const getErrorMessage = useErrorMessage();
   const tErrors = useTranslations("errors");
-  const { customers, emptyText } = useCustomerSelect();
+  const { nameOf: customerName, remember: rememberCustomer } = useCustomerNames();
   const { mutateAsync: addInvoice } = useAddInvoice();
   const orderForm = useForm<OrderValues>({
     resolver: zodResolver(createOrderSchema()),
@@ -40,9 +40,6 @@ const AddInvoiceModule: FC = () => {
     setOrders(next);
     flow.onItemsChange();
   };
-
-  const customerName = (id?: string) =>
-    customers.find((c) => c._id === id)?.name ?? "";
 
   // Customer / invoice # / date come from the details card and apply to every item.
   const withHeader = () => {
@@ -89,8 +86,7 @@ const AddInvoiceModule: FC = () => {
         form={orderForm}
         orders={orders}
         onOrdersChange={handleOrdersChange}
-        customers={customers}
-        customersEmptyText={emptyText}
+        onCustomerPick={rememberCustomer}
         onSubmit={handleSave}
         onError={handleError}
         saved={flow.saved}

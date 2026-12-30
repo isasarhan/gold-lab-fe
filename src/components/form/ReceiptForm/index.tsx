@@ -3,7 +3,7 @@ import { ReceiptValues } from "./validation";
 import { Card } from "@/components/ui/card";
 import FormInput from "@/components/common/form/input";
 import { Button } from "@/components/ui/button";
-import FormAutocomplete from "@/components/common/form/autocomplete";
+import FormCustomerPicker from "@/components/common/form/customer-picker";
 import FormDate from "@/components/common/form/date";
 import FormSelect from "@/components/common/form/select";
 import FormActionBar from "@/components/common/form-action-bar";
@@ -30,9 +30,8 @@ interface ReceiptFormProps {
   onReceiptsChange: (receipts: ReceiptValues[]) => void;
   onSubmit: () => void | Promise<void>;
   onError?: (error: any) => void;
-  customers: ICustomer[];
-  /** What the customer list says while it's empty, e.g. while loading. */
-  customersEmptyText?: string;
+  /** Called with the whole customer, e.g. to keep the name for a printed slip. */
+  onCustomerPick?: (customer: ICustomer) => void;
   /** Extra page-level actions (e.g. a Preview button), shown in the top bar. */
   preview?: ReactNode;
   /** The current items were already saved: Save is disabled until they change. */
@@ -40,8 +39,7 @@ interface ReceiptFormProps {
 }
 const ReceiptForm: FC<ReceiptFormProps> = ({
   form,
-  customers,
-  customersEmptyText,
+  onCustomerPick,
   onSubmit,
   onError,
   isLoading,
@@ -113,17 +111,12 @@ const ReceiptForm: FC<ReceiptFormProps> = ({
           <h2 className="text-base font-semibold">Receipt details</h2>
           <div className="flex gap-3 flex-col lg:flex-row">
             <div className="flex items-start lg:w-1/3 ">
-              <FormAutocomplete
+              <FormCustomerPicker
                 control={control}
                 name="customer"
                 label="Customer"
                 placeholder="Select customer"
-                emptyText={customersEmptyText}
-                options={customers.map((customer) => ({
-                  key: customer._id,
-                  value: customer._id!,
-                  label: customer.name,
-                }))}
+                onPick={onCustomerPick}
               />
             </div>
             <div className="flex lg:w-1/3 ">

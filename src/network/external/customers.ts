@@ -1,5 +1,4 @@
 import type { AxiosInstance } from "axios";
-import axoisServer from "@/lib/axios-server";
 import axiosClient from "@/lib/axios-client";
 import { ICustomer } from "@/types/customer";
 
@@ -8,13 +7,13 @@ export const getAllCustomers = async (query?: Record<string, any>, http: AxiosIn
     return res.data;
 }
 
-export const getCustomerById = async (id: string) => {
-    const res = await axoisServer.get(`/api/customers/${id}`);
+export const getCustomerById = async (id: string, http: AxiosInstance = axiosClient) => {
+    const res = await http.get(`/api/customers/${id}`);
     return res.data;
 }
 
-export const getCustomerTypesAnalytics = async (query?: Record<string, any>) => {
-    const res = await axoisServer.get('/api/customers/types', { params: query });
+export const getCustomerTypesAnalytics = async (http: AxiosInstance = axiosClient) => {
+    const res = await http.get('/api/customers/types');
     return res.data;
 }
 
