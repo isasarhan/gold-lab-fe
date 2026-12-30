@@ -56,7 +56,10 @@ function Button({
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    >{loading ? <Loader2 className="animate-spin" /> : ""}{children}</Comp>
+    >
+      {/* Slot (asChild) accepts exactly one child, so it can't also hold the spinner. */}
+      {asChild ? children : <>{loading && <Loader2 className="animate-spin" />}{children}</>}
+    </Comp>
   )
 }
 

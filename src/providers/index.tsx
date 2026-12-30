@@ -5,6 +5,7 @@ import { ThemeProvider } from "./ThemeProvider";
 import { SessionProvider } from "next-auth/react";
 import { LoggerUserSync } from "./LoggerUserSync";
 import { ZodErrorMap } from "./ZodErrorMap";
+import { QueryProvider } from "./QueryProvider";
 
 interface ProvidersProps {
   children: ReactNode;
@@ -17,7 +18,7 @@ const Providers: React.FC<ProvidersProps> = ({ children }) => {
       <ZodErrorMap />
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
         <Toaster />
-        {children}
+        <QueryProvider>{children}</QueryProvider>
       </ThemeProvider>
     </SessionProvider>
   );

@@ -1,6 +1,5 @@
 "use client";
 import { addReceiptBulk } from "@/network/external/receipts";
-import { getBalanceByCustomerClient } from "@/network/external/balances";
 import { ICustomer } from "@/types/customer";
 import React, { FC, useState } from "react";
 import Link from "next/link";
@@ -16,10 +15,9 @@ import {
   ReceiptValues,
 } from "@/components/form/ReceiptForm/validation";
 import AddAnotherDialog from "@/components/common/add-another-dialog";
-import PrintSlipDialog from "@/components/print/print-slip-dialog";
+import BalanceSlipDialog from "@/components/print/balance-slip-dialog";
 import SlipPreviewButton from "@/components/print/slip-preview-button";
 import { useSavePrintFlow } from "@/hooks/use-save-print-flow";
-import { slipBalances } from "@/components/print/slip-balances";
 import { receiptSlip } from "@/modules/admin/receipts/components/receipt-slip";
 import { logger } from "@/lib/logging";
 
@@ -38,6 +36,7 @@ const AddReceiptModule: FC<AddReceiptModuleProps> = ({ customers }) => {
 
   const [receipts, setReceipts] = useState<ReceiptValues[]>([]);
   const flow = useSavePrintFlow();
+  const [savedCustomer, setSavedCustomer] = useState<string>();
 
   const handleReceiptsChange = (next: ReceiptValues[]) => {
     setReceipts(next);
@@ -69,10 +68,10 @@ const AddReceiptModule: FC<AddReceiptModuleProps> = ({ customers }) => {
       const created = await addReceiptBulk(batch.receipts);
       toast.success("Payments added successfully!");
 
-      const base = receiptSlip({ ...batch, customerName: customerName(batch.customer) });
-      const balance = await getBalanceByCustomerClient(batch.customer);
+      setSavedCustomer(batch.customer);
+      // The print dialog fetches the new balance itself, so a failure there never looks like a failed save.
       flow.onSaved(
-        { ...base, ...slipBalances(balance, base.totals, { saved: true, sign: -1 }) },
+        receiptSlip({ ...batch, customerName: customerName(batch.customer) }),
         Array.isArray(created) ? created[0]?._id : undefined,
       );
     } catch (e: any) {
@@ -111,8 +110,11 @@ const AddReceiptModule: FC<AddReceiptModuleProps> = ({ customers }) => {
           />
         }
       />
-      <PrintSlipDialog
+      <BalanceSlipDialog
         slip={flow.slip}
+        customerId={savedCustomer}
+        saved
+        sign={-1}
         title={`Receipt #${flow.slip?.number ?? ""} saved`}
         description="The receipt was saved. Print it now, or close this window to continue."
         open={flow.printOpen}

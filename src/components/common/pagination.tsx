@@ -9,24 +9,20 @@ import {
     PaginationNext,
     PaginationPrevious,
 } from '../ui/pagination';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useUrlFilters } from '@/hooks/use-url-filters';
 
 interface PaginationCompProps {
     total: number;
     page: number;
     pages: number;
+    /** See useUrlFilters. */
+    shallow?: boolean;
 }
 
-const PaginationComp: FC<PaginationCompProps> = ({ page = 1, pages, total }) => {
-    const pathname = usePathname();
-    const router = useRouter();
-    const searchParams = useSearchParams();
+const PaginationComp: FC<PaginationCompProps> = ({ page = 1, pages, shallow }) => {
+    const { setFilter } = useUrlFilters(shallow);
 
-    const goToPage = (newPage: number) => {
-        const params = new URLSearchParams(searchParams?.toString());
-        params.set('page', newPage.toString());
-        router.push(`${pathname}?${params.toString()}`);
-    };
+    const goToPage = (newPage: number) => setFilter('page', newPage.toString());
 
     const generatePageNumbers = () => {
         const visiblePages = [];
@@ -63,7 +59,7 @@ const PaginationComp: FC<PaginationCompProps> = ({ page = 1, pages, total }) => 
                         href="#"
                         onClick={(e) => {
                             e.preventDefault();
-                            if (page > 1) goToPage(--page);
+                            if (page > 1) goToPage(page - 1);
                         }}
                     />
                 </PaginationItem>
@@ -94,7 +90,7 @@ const PaginationComp: FC<PaginationCompProps> = ({ page = 1, pages, total }) => 
                         href="#"
                         onClick={(e) => {
                             e.preventDefault();
-                            if (page < pages) goToPage(++page);
+                            if (page < pages) goToPage(page + 1);
                         }}
                     />
                 </PaginationItem>

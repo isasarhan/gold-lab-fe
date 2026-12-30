@@ -25,7 +25,9 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import Link from "next/link";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { useQueryClient } from "@tanstack/react-query";
+import { endSession } from "@/lib/end-session";
 import { useLocale } from "next-intl";
 import { isRtl } from "@/i18n/config";
 
@@ -37,6 +39,8 @@ export function AdminSidebar({
   const { data: session } = useSession();
   const role = session?.user?.role;
   const data = generateSidebar(pathName, role);
+  const queryClient = useQueryClient();
+
   return (
     <Sidebar side={side} {...props}>
       <SidebarHeader>
@@ -114,7 +118,7 @@ export function AdminSidebar({
       </SidebarContent>
       <SidebarRail />
       <SidebarFooter>
-        <Button className="m-4" onClick={() => signOut()}>
+        <Button className="m-4" onClick={() => endSession(queryClient)}>
           LOGOUT
         </Button>
       </SidebarFooter>

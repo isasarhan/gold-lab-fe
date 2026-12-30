@@ -1,27 +1,38 @@
 "use client";
 import { FC, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useErrorMessage } from "@/lib/errors/use-error-message";
 import { useTranslations } from "next-intl";
-import { updateInvoice } from "@/network/external/invoices";
-import { ICustomer } from "@/types/customer";
+import QueryContent from "@/components/common/query-content";
+import FormSkeleton from "@/components/common/skeletons/form-skeleton";
+import { useCustomerSelect } from "@/queries/customers";
+import { invoiceEditOptions, useUpdateInvoice } from "@/queries/invoices";
 import { IInvoice, IOrder, Karat } from "@/types/invoice";
 import { createOrderSchema } from "@/components/form/InvoiceForm/validation";
 import InvoiceForm from "@/components/form/InvoiceForm";
 import { logger } from "@/lib/logging";
 
 interface EditInvoiceModuleProps {
-  customers: ICustomer[];
-  invoice: IInvoice;
+  id: string;
 }
 
-const EditInvoiceModule: FC<EditInvoiceModuleProps> = ({
-  customers,
-  invoice,
-}) => {
+const EditInvoiceModule: FC<EditInvoiceModuleProps> = ({ id }) => {
+  const query = useQuery(invoiceEditOptions(id));
+
+  return (
+    <QueryContent query={query} skeleton={<FormSkeleton actionBar cards={[3, 6]} />}>
+      {(invoice) => <EditInvoiceForm invoice={invoice} />}
+    </QueryContent>
+  );
+};
+
+const EditInvoiceForm: FC<{ invoice: IInvoice }> = ({ invoice }) => {
+  const { customers, emptyText } = useCustomerSelect();
+  const { mutateAsync: updateInvoice } = useUpdateInvoice();
   const getErrorMessage = useErrorMessage();
   const tErrors = useTranslations("errors");
   const router = useRouter();
@@ -55,16 +66,31 @@ const EditInvoiceModule: FC<EditInvoiceModuleProps> = ({
   const handleSave = async () => {
     try {
       const { customer, invoiceNb, date } = orderForm.getValues();
-      await updateInvoice(invoice._id, {
-        orders: orders.map((order) => ({ ...order, customer })),
-        invoiceNb,
-        customer,
-        date,
-      }).then(() => {
-        toast.success("Invoice updated successfully!");
-        router.push(`/admin/invoices/${invoice._id}`);
-        router.refresh();
+      await updateInvoice({
+        id: invoice._id,
+        invoice: {
+          // Only the fields the API accepts: saved lines also carry _id, createdAt, ...
+          orders: orders.map(
+            ({ weight, karat, perGram, perItem, type, quantity, description }) => ({
+              customer,
+              invoiceNb,
+              date,
+              weight,
+              karat,
+              perGram,
+              perItem,
+              type,
+              quantity,
+              description,
+            }),
+          ),
+          invoiceNb,
+          customer,
+          date,
+        },
       });
+      toast.success("Invoice updated successfully!");
+      router.push(`/admin/invoices/${invoice._id}`);
     } catch (e: any) {
       toast.error(getErrorMessage(e));
     }
@@ -74,6 +100,7 @@ const EditInvoiceModule: FC<EditInvoiceModuleProps> = ({
     <InvoiceForm
       form={orderForm}
       customers={customers}
+      customersEmptyText={emptyText}
       onSubmit={handleSave}
       onError={handleError}
       orders={orders}

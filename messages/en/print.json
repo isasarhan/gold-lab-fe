@@ -50,6 +50,9 @@
       "a5Landscape": "A5 (landscape)",
       "a5": "A5",
       "a4": "A4"
-    }
+    },
+    "balanceLoading": "Loading the balance…",
+    "balanceFailed": "Couldn't load the customer's balance, so it isn't on this slip.",
+    "retryBalance": "Try again"
   }
 }

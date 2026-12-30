@@ -3,13 +3,17 @@ import React, { FC } from "react";
 import FormDate from "@/components/common/form/date";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { usePathname, useRouter } from "next/navigation";
+import { useUrlFilters } from "@/hooks/use-url-filters";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { ICustomer } from "@/types/customer";
 import FormAutocomplete from "./form/autocomplete";
 export interface CustomerDatesfilterProps {
   customers: ICustomer[];
+  /** What the customer list says while it's empty, e.g. while loading. */
+  emptyText?: string;
+  /** See useUrlFilters. */
+  shallow?: boolean;
 }
 
 interface Filter {
@@ -17,9 +21,8 @@ interface Filter {
   startDate: Date;
   endDate: Date;
 }
-const CustomerDatesfilter: FC<CustomerDatesfilterProps> = ({ customers }) => {
-  const pathName = usePathname();
-  const router = useRouter();
+const CustomerDatesfilter: FC<CustomerDatesfilterProps> = ({ customers, emptyText, shallow }) => {
+  const { setFilters } = useUrlFilters(shallow);
   const form = useForm<Filter>({
     mode: "onBlur",
   });
@@ -36,7 +39,7 @@ const CustomerDatesfilter: FC<CustomerDatesfilterProps> = ({ customers }) => {
       params.append("startDate", data.startDate.toISOString());
       params.append("endDate", data.endDate.toISOString());
     }
-    router.push(`${pathName}?${params.toString()}`);
+    setFilters(params);
   };
 
   return (
@@ -49,6 +52,7 @@ const CustomerDatesfilter: FC<CustomerDatesfilterProps> = ({ customers }) => {
               name="customer"
               label="Customer"
               placeholder="Select customer"
+              emptyText={emptyText}
               options={customers.map((customer) => ({
                 key: customer._id,
                 value: customer._id!,

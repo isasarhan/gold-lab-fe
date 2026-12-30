@@ -25,6 +25,7 @@
     "@radix-ui/react-tabs": "^1.1.11",
     "@radix-ui/react-tooltip": "^1.2.6",
     "@sentry/nextjs": "^11.30.0",
+    "@tanstack/react-query": "^5.109.0",
     "@tanstack/react-table": "^8.21.3",
     "axios": "^1.9.0",
     "class-variance-authority": "^0.7.1",
@@ -54,6 +55,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4.2.1",
+    "@tanstack/react-query-devtools": "^5.109.0",
     "@types/js-cookie": "^3.0.6",
     "@types/node": "^20",
     "@types/ramda": "^0.30.2",

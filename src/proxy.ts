@@ -1,5 +1,6 @@
 import { auth } from '@/auth';
 import { NextResponse } from 'next/server';
+import { SIGNED_OUT_PARAM } from '@/lib/signed-out-param';
 
 export default auth((req) => {
   const { nextUrl } = req;
@@ -23,7 +24,8 @@ export default auth((req) => {
   }
 
   // Redirect authenticated users away from auth pages
-  if (isLoggedIn && (pathname === '/login' || pathname === '/register')) {
+  // (except right after signing out: the login page clears a session that is still there)
+  if (isLoggedIn && !nextUrl.searchParams.has(SIGNED_OUT_PARAM) && (pathname === '/login' || pathname === '/register')) {
     return NextResponse.redirect(new URL('/admin/dashboard', nextUrl));
   }
 

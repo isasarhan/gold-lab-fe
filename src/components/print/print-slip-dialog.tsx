@@ -2,7 +2,7 @@
 import React, { FC, ReactNode, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
 import { useTranslations } from "next-intl";
-import { Printer } from "lucide-react";
+import { Printer, RotateCw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -32,6 +32,9 @@ export interface PrintSlipDialogProps {
   disabled?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Printing waits while the balance loads; a failure is shown with a retry. */
+  balanceStatus?: "loading" | "error" | "ready";
+  onRetryBalance?: () => void;
 }
 
 const PrintSlipDialog: FC<PrintSlipDialogProps> = ({
@@ -42,6 +45,8 @@ const PrintSlipDialog: FC<PrintSlipDialogProps> = ({
   disabled,
   open,
   onOpenChange,
+  balanceStatus = "ready",
+  onRetryBalance,
 }) => {
   const t = useTranslations("print.dialog");
   const [size, setSize] = useState<PrintSize>(DEFAULT_PRINT_SIZE);
@@ -84,6 +89,22 @@ const PrintSlipDialog: FC<PrintSlipDialogProps> = ({
           </Select>
         </div>
 
+        {balanceStatus === "loading" && (
+          <p role="status" className="text-sm text-muted-foreground">{t("balanceLoading")}</p>
+        )}
+        {balanceStatus === "error" && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center gap-3 rounded-md border border-destructive/30 px-4 py-2.5 text-sm"
+          >
+            <TriangleAlert className="size-4 shrink-0 text-destructive" />
+            <span className="flex-1">{t("balanceFailed")}</span>
+            <Button type="button" variant="outline" size="sm" onClick={onRetryBalance}>
+              <RotateCw /> {t("retryBalance")}
+            </Button>
+          </div>
+        )}
+
         <div className="overflow-x-auto rounded-md border bg-muted p-4">
           <div className="mx-auto w-fit bg-white p-[8mm] shadow-sm">
             {slip && <PrintSlip ref={contentRef} slip={slip} size={size} />}
@@ -91,7 +112,7 @@ const PrintSlipDialog: FC<PrintSlipDialogProps> = ({
         </div>
 
         <DialogFooter>
-          <Button type="button" onClick={() => handlePrint()} disabled={!slip}>
+          <Button type="button" onClick={() => handlePrint()} disabled={!slip || balanceStatus === "loading"}>
             <Printer /> {t("print")}
           </Button>
         </DialogFooter>
