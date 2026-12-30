@@ -26,16 +26,19 @@ import {
 } from "@/components/ui/collapsible";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
+import { useLocale } from "next-intl";
+import { isRtl } from "@/i18n/config";
 
 export function AdminSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
   const pathName = usePathname();
+  const side = isRtl(useLocale()) ? "right" : "left";
   const { data: session } = useSession();
   const role = session?.user?.role;
   const data = generateSidebar(pathName, role);
   return (
-    <Sidebar {...props}>
+    <Sidebar side={side} {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -75,7 +78,7 @@ export function AdminSidebar({
                       </SidebarMenuButton>
 
                       {item?.items && (
-                        <ChevronRight className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90" />
+                        <ChevronRight className="ms-auto transition-transform rtl:rotate-180 group-data-[state=open]/collapsible:rotate-90" />
                       )}
                     </CollapsibleTrigger>
                   </SidebarGroupLabel>
