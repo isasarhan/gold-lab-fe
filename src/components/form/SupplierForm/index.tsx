@@ -59,7 +59,7 @@ const SupplierForm: FC<FormTypes<SupplierValues>> = ({
               placeholder="Enter description"
             />
           </div>
-          <Button type="submit" className="w-full" loading={isLoading}>
+          <Button type="submit" className="w-full" loading={isLoading} disabled={isLoading}>
             Add
           </Button>
         </CardContent>

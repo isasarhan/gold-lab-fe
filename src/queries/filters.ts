@@ -34,3 +34,17 @@ export const analyticsFilters = (params: PageSearchParams | URLSearchParams) => 
   const get = reader(params);
   return { year: get("year"), month: get("month"), startDate: get("startDate"), endDate: get("endDate") };
 };
+
+/** Filters of the supplier lists (supplies, supply payments). */
+export const supplierTransactionFilters = (params: PageSearchParams | URLSearchParams) => {
+  const get = reader(params);
+  return {
+    searchTerm: get("query"),
+    supplier: get("supplier"),
+    startDate: get("startDate"),
+    endDate: get("endDate"),
+    page: get("page"),
+  };
+};
+
+export type SupplierTransactionFilters = ReturnType<typeof supplierTransactionFilters>;

@@ -5,8 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useErrorMessage } from "@/lib/errors/use-error-message";
 import { useTranslations } from "next-intl";
-import { ISupplier } from "@/types/supplier";
-import { addSupplyBulk } from "@/network/external/supplies";
+import { useAddSupplies } from "@/queries/supplies";
 import { Karat } from "@/types/invoice";
 import SupplyForm from "@/components/form/SupplyForm";
 import {
@@ -15,11 +14,8 @@ import {
 } from "@/components/form/SupplyForm/validation";
 import { logger } from "@/lib/logging";
 
-export interface AddSupplyModuleProps {
-  suppliers: ISupplier[];
-}
-
-const AddSupplyModule: FC<AddSupplyModuleProps> = ({ suppliers }) => {
+const AddSupplyModule: FC = () => {
+  const { mutateAsync: addItems, isPending } = useAddSupplies();
   const getErrorMessage = useErrorMessage();
   const tErrors = useTranslations("errors");
   const supplyForm = useForm({
@@ -27,6 +23,7 @@ const AddSupplyModule: FC<AddSupplyModuleProps> = ({ suppliers }) => {
     resolver: zodResolver(createSupplySchema()),
     defaultValues: {
       karat: Karat.K18,
+      date: new Date(),
     },
   });
 
@@ -37,21 +34,22 @@ const AddSupplyModule: FC<AddSupplyModuleProps> = ({ suppliers }) => {
 
   const handleSave = async (supplies: SupplyValues[]) => {
     try {
-      await addSupplyBulk(supplies).then(() => {
-        toast.success("Supplies added successfully!");
-      });
+      await addItems(supplies);
+      toast.success("Supplies added successfully!");
+      return true;
     } catch (e: any) {
       toast.error(getErrorMessage(e));
+      return false;
     }
   };
 
   return (
     <>
       <SupplyForm
-        suppliers={suppliers}
         form={supplyForm}
         onSubmit={handleSave}
         onError={handleError}
+        isLoading={isPending}
       />
     </>
   );

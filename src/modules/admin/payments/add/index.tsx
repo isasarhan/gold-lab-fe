@@ -1,6 +1,5 @@
 "use client";
-import { addSupplyPaymentBulk } from "@/network/external/supply-payments";
-import { ISupplier } from "@/types/supplier";
+import { useAddSupplyPayments } from "@/queries/supply-payments";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { FC } from "react";
 import { useForm } from "react-hook-form";
@@ -15,10 +14,8 @@ import {
 import SupplyPaymentForm from "@/components/form/SupplyPaymentForm";
 import { logger } from "@/lib/logging";
 
-export interface AddPaymentModuleProps {
-  suppliers: ISupplier[];
-}
-const AddPaymentModule: FC<AddPaymentModuleProps> = ({ suppliers }) => {
+const AddPaymentModule: FC = () => {
+  const { mutateAsync: addItems, isPending } = useAddSupplyPayments();
   const getErrorMessage = useErrorMessage();
   const tErrors = useTranslations("errors");
   const supplyPaymentForm = useForm({
@@ -26,6 +23,7 @@ const AddPaymentModule: FC<AddPaymentModuleProps> = ({ suppliers }) => {
     defaultValues: {
       currency: Currency.Usd,
       karat: 995,
+      date: new Date(),
     },
   });
 
@@ -36,11 +34,12 @@ const AddPaymentModule: FC<AddPaymentModuleProps> = ({ suppliers }) => {
 
   const handleSave = async (payments: SupplyPaymentValues[]) => {
     try {
-      await addSupplyPaymentBulk(payments).then(() => {
-        toast.success("Payments added successfully!");
-      });
+      await addItems(payments);
+      toast.success("Payments added successfully!");
+      return true;
     } catch (e: any) {
       toast.error(getErrorMessage(e));
+      return false;
     }
   };
 
@@ -49,8 +48,8 @@ const AddPaymentModule: FC<AddPaymentModuleProps> = ({ suppliers }) => {
       <SupplyPaymentForm
         form={supplyPaymentForm}
         onSubmit={handleSave}
-        suppliers={suppliers}
         onError={handleError}
+        isLoading={isPending}
       />
     </>
   );

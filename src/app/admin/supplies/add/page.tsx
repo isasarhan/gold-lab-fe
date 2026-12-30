@@ -1,20 +1,15 @@
 import Title from "@/components/common/title";
 import AddSupplyModule from "@/modules/admin/supplies/add";
-import { getAllSuppliers } from "@/network/external/supplier";
+import { supplierListOptions } from "@/queries/suppliers";
+import Prefetch from "@/queries/prefetch";
 
-export const dynamic = "force-dynamic";
-import { FC } from "react";
-
-export interface AddSupplyPageProps {}
-
-const AddSupplyPage: FC<AddSupplyPageProps> = async () => {
-  const data = await getAllSuppliers();
-  return (
-    <>
-      <Title text="New Supply" />
-      <AddSupplyModule suppliers={data} />
-    </>
-  );
-};
+const AddSupplyPage = () => (
+  <>
+    <Title text="New Supply" />
+    <Prefetch queries={(http) => [supplierListOptions(http)]}>
+      <AddSupplyModule />
+    </Prefetch>
+  </>
+);
 
 export default AddSupplyPage;

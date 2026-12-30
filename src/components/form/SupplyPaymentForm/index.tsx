@@ -12,23 +12,23 @@ import { parseReceiptKarat } from "@/lib/parseKarat";
 import { UseFormReturn } from "react-hook-form";
 import PaymentsTable from "@/modules/admin/payments/components/payments-table";
 import { Currency } from "@/types/receipts";
-import { ISupplier } from "@/types/supplier";
+import { useSupplierSelect } from "@/hooks/use-supplier-select";
 
 interface SupplyPaymentFormProps {
   isLoading?: boolean;
   form: UseFormReturn<SupplyPaymentValues>;
-  onSubmit: (payments: SupplyPaymentValues[]) => void | Promise<void>;
+  /** Saves the items; true when it worked. */
+  onSubmit: (items: SupplyPaymentValues[]) => Promise<boolean>;
   onError?: (error: any) => void;
-  suppliers: ISupplier[];
 }
 const SupplyPaymentForm: FC<SupplyPaymentFormProps> = ({
   form,
-  suppliers,
   onSubmit,
   onError,
   isLoading,
 }) => {
   const { control, handleSubmit, reset } = form;
+  const suppliers = useSupplierSelect();
   const [payments, setPayments] = useState<SupplyPaymentValues[]>([]);
 
   const addToPayments = async (data: SupplyPaymentValues) => {
@@ -53,7 +53,13 @@ const SupplyPaymentForm: FC<SupplyPaymentFormProps> = ({
     reset({
       currency: Currency.Usd,
       karat: 995,
+      date: new Date(),
     });
+  };
+
+  const handleSave = async () => {
+    // Saved items leave the list, so a second click can't save them again.
+    if (await onSubmit(payments)) setPayments([]);
   };
 
   const getTotals = () => {
@@ -86,11 +92,8 @@ const SupplyPaymentForm: FC<SupplyPaymentFormProps> = ({
                 name="supplier"
                 label="supplier"
                 placeholder="Select supplier"
-                options={suppliers.map((supplier) => ({
-                  key: supplier._id,
-                  value: supplier._id!,
-                  label: supplier.name,
-                }))}
+                options={suppliers.options}
+                emptyText={suppliers.emptyText}
               />
             </div>
             <div className="flex w-1/3 ">
@@ -106,7 +109,6 @@ const SupplyPaymentForm: FC<SupplyPaymentFormProps> = ({
                 control={control}
                 name="date"
                 label="Date"
-                defaultValue={new Date()}
                 placeholder="Pick a date"
               />
             </div>
@@ -177,8 +179,9 @@ const SupplyPaymentForm: FC<SupplyPaymentFormProps> = ({
               </ConfirmDialog>
               <Button
                 type="button"
-                onClick={() => onSubmit(payments)}
+                onClick={handleSave}
                 loading={isLoading}
+                disabled={isLoading || payments.length === 0}
               >
                 Save Receipt
               </Button>
