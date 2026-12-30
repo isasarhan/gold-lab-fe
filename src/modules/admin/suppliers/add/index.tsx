@@ -1,7 +1,7 @@
 "use client";
 import { Card, CardDescription, CardHeader } from "@/components/ui/card";
 import { useForm } from "react-hook-form";
-import { addSupplier } from "@/network/external/supplier";
+import { useAddSupplier } from "@/queries/suppliers";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useErrorMessage } from "@/lib/errors/use-error-message";
@@ -16,6 +16,7 @@ import { logger } from "@/lib/logging";
 const AddSupplierModule = () => {
   const getErrorMessage = useErrorMessage();
   const tErrors = useTranslations("errors");
+  const { mutateAsync: addSupplier, isPending } = useAddSupplier();
   const supplierForm = useForm({
     mode: "onBlur",
     resolver: zodResolver(createSupplierSchema()),
@@ -28,9 +29,8 @@ const AddSupplierModule = () => {
 
   const handleSubmit = async (data: SupplierValues) => {
     try {
-      await addSupplier(data).then(() => {
-        supplierForm.reset();
-      });
+      await addSupplier(data);
+      supplierForm.reset();
       toast.success("Supplier added successfully!");
     } catch (e: any) {
       toast.error(getErrorMessage(e));
@@ -48,6 +48,7 @@ const AddSupplierModule = () => {
         form={supplierForm}
         onSubmit={handleSubmit}
         onError={handleError}
+        isLoading={isPending}
       />
     </Card>
   );

@@ -1,17 +1,15 @@
 import Title from "@/components/common/title";
 import AddPaymentModule from "@/modules/admin/payments/add";
-import { getAllSuppliers } from "@/network/external/supplier";
+import { supplierListOptions } from "@/queries/suppliers";
+import Prefetch from "@/queries/prefetch";
 
-export const dynamic = "force-dynamic";
-
-const AddPaymentPage = async () => {
-  const data = await getAllSuppliers();
-  return (
-    <>
-      <Title text="New Payment" />
-      <AddPaymentModule suppliers={data} />
-    </>
-  );
-};
+const AddPaymentPage = () => (
+  <>
+    <Title text="New Payment" />
+    <Prefetch queries={(http) => [supplierListOptions(http)]}>
+      <AddPaymentModule />
+    </Prefetch>
+  </>
+);
 
 export default AddPaymentPage;

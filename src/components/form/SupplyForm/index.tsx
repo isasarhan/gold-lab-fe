@@ -9,7 +9,7 @@ import ConfirmDialog from "@/components/common/discard-dialog";
 import FormTextArea from "@/components/common/form/textarea";
 import { parseInvoiceKarat } from "@/lib/parseKarat";
 import { UseFormReturn } from "react-hook-form";
-import { ISupplier } from "@/types/supplier";
+import { useSupplierSelect } from "@/hooks/use-supplier-select";
 import { ItemType, Karat } from "@/types/invoice";
 import SuppliesTable from "@/modules/admin/supplies/components/supplies-table";
 import { SupplyValues } from "./validation";
@@ -17,18 +17,18 @@ import { SupplyValues } from "./validation";
 interface SupplyFormProps {
   isLoading?: boolean;
   form: UseFormReturn<SupplyValues>;
-  onSubmit: (payments: SupplyValues[]) => void | Promise<void>;
+  /** Saves the items; true when it worked. */
+  onSubmit: (items: SupplyValues[]) => Promise<boolean>;
   onError?: (error: any) => void;
-  suppliers: ISupplier[];
 }
 const SupplyForm: FC<SupplyFormProps> = ({
   form,
-  suppliers,
   onSubmit,
   onError,
   isLoading,
 }) => {
   const { control, handleSubmit, reset } = form;
+  const suppliers = useSupplierSelect();
   const [supplies, setSupplies] = useState<SupplyValues[]>([]);
 
   const addSupply = async (data: SupplyValues) => {
@@ -50,8 +50,14 @@ const SupplyForm: FC<SupplyFormProps> = ({
     setSupplies([]);
     form.reset({
       karat: Karat.K18,
+      date: new Date(),
     });
   };
+  const handleSave = async () => {
+    // Saved items leave the list, so a second click can't save them again.
+    if (await onSubmit(supplies)) setSupplies([]);
+  };
+
   const getTotals = () => {
     return supplies.reduce(
       (total, supply) => {
@@ -77,11 +83,8 @@ const SupplyForm: FC<SupplyFormProps> = ({
                 name="supplier"
                 label="Supplier"
                 placeholder="Select supplier"
-                options={suppliers.map((supplier) => ({
-                  key: supplier._id,
-                  value: supplier._id!,
-                  label: supplier.name,
-                }))}
+                options={suppliers.options}
+                emptyText={suppliers.emptyText}
               />
             </div>
             <div className="flex lg:w-1/3 ">
@@ -97,7 +100,6 @@ const SupplyForm: FC<SupplyFormProps> = ({
                 control={form.control}
                 name="date"
                 label="Date"
-                defaultValue={new Date()}
                 placeholder="Pick a date"
               />
             </div>
@@ -172,8 +174,9 @@ const SupplyForm: FC<SupplyFormProps> = ({
               </ConfirmDialog>
               <Button
                 type="button"
-                onClick={() => onSubmit(supplies)}
+                onClick={handleSave}
                 loading={isLoading}
+                disabled={isLoading || supplies.length === 0}
               >
                 Save Receipt
               </Button>

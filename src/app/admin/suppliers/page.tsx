@@ -1,6 +1,7 @@
 import Title from "@/components/common/title";
 import SuppliersModule from "@/modules/admin/suppliers";
-import { getAllSuppliers } from "@/network/external/supplier";
+import Prefetch from "@/queries/prefetch";
+import { supplierListOptions } from "@/queries/suppliers";
 import { auth } from "@/auth";
 import { canWrite } from "@/lib/permissions";
 
@@ -9,7 +10,6 @@ const SuppliersPage = async () => {
   const role = session?.user?.role;
   const canAdd = canWrite(role, 'suppliers');
 
-  const data = await getAllSuppliers();
   return (
     <>
       <Title
@@ -17,7 +17,9 @@ const SuppliersPage = async () => {
         buttonText={canAdd ? "Add Supplier" : undefined}
         url={canAdd ? "/admin/suppliers/add" : undefined}
       />
-      <SuppliersModule suppliers={data} canModify={canAdd} />
+      <Prefetch queries={(http) => [supplierListOptions(http)]}>
+        <SuppliersModule canModify={canAdd} />
+      </Prefetch>
     </>
   );
 };

@@ -13,7 +13,7 @@ export const createSupplyColumns = (
   {
     id: "supplier",
     header: "Supplier",
-    cell: ({ row }) => <div>{(row.original.supplier as ISupplier).name}</div>,
+    cell: ({ row }) => <div>{(row.original.supplier as ISupplier | null)?.name}</div>,
   },
   {
     header: "Invoice #",

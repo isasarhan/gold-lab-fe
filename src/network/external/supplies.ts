@@ -1,14 +1,14 @@
+import type { AxiosInstance } from "axios";
 import axiosClient from "@/lib/axios-client";
-import axoisServer from "@/lib/axios-server";
 import { ISupply } from "@/types/supply";
 
-export const getAllSupplies = async (query?: Record<string, any>) => {
-    const res = await axoisServer.get('/api/supplies', { params: query });
+export const getAllSupplies = async (query?: Record<string, any>, http: AxiosInstance = axiosClient) => {
+    const res = await http.get('/api/supplies', { params: query });
     return res.data;
 }
 
-export const getSupplyById = async (id: string) => {
-    const res = await axoisServer.get(`/api/supplies/${id}`);
+export const getSupplyById = async (id: string, http: AxiosInstance = axiosClient) => {
+    const res = await http.get(`/api/supplies/${id}`);
     return res.data;
 }
 
