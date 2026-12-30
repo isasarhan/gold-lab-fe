@@ -42,6 +42,7 @@ function Button({
   size,
   asChild = false,
   loading = false,
+  disabled,
   children,
   ...props
 }: React.ComponentProps<"button"> &
@@ -55,6 +56,8 @@ function Button({
     <Comp
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      // Saving twice would add things twice.
+      disabled={disabled || loading}
       {...props}
     >
       {/* Slot (asChild) accepts exactly one child, so it can't also hold the spinner. */}

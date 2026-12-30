@@ -19,7 +19,7 @@ export interface InvoicesModuleProps {
 
 const InvoicesModule: FC<InvoicesModuleProps> = ({ canModify = false }) => {
   const getErrorMessage = useErrorMessage();
-  const { searchParams } = useUrlFilters(true);
+  const { searchParams } = useUrlFilters();
   const { mutateAsync: deleteInvoice } = useDeleteInvoice();
 
   const filters = transactionFilters(searchParams);
@@ -38,7 +38,7 @@ const InvoicesModule: FC<InvoicesModuleProps> = ({ canModify = false }) => {
 
   return (
     <div className="flex flex-col gap-3 pb-7">
-      <CustomerDatesfilter shallow />
+      <CustomerDatesfilter />
       <QueryContent
         query={query}
         // The API only lists invoices once a customer is chosen, so there's no total bar before that.
@@ -52,7 +52,6 @@ const InvoicesModule: FC<InvoicesModuleProps> = ({ canModify = false }) => {
             pages={invoices.pages}
             total={invoices.total}
             isUpdating={query.isPlaceholderData}
-            shallow
           />
         )}
       </QueryContent>

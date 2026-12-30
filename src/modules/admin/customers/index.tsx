@@ -6,7 +6,7 @@ import TableSkeleton from "@/components/common/skeletons/table-skeleton";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import { cn } from "@/lib/utils";
 import { customerListOptions } from "@/queries/customers";
-import { customerFilters } from "@/queries/filters";
+import { listFilters } from "@/queries/filters";
 import { useQuery } from "@tanstack/react-query";
 import React, { FC, useMemo } from "react";
 
@@ -18,8 +18,8 @@ export interface CustomersModuleProps {
 }
 
 const CustomersModule: FC<CustomersModuleProps> = ({ className, canModify = false, pageSize }) => {
-  const { searchParams } = useUrlFilters(true);
-  const query = useQuery(customerListOptions({ ...customerFilters(searchParams), pageSize }));
+  const { searchParams } = useUrlFilters();
+  const query = useQuery(customerListOptions({ ...listFilters(searchParams), pageSize }));
   const columns = useMemo(() => createCustomerColumns(canModify), [canModify]);
 
   return (
@@ -33,7 +33,6 @@ const CustomersModule: FC<CustomersModuleProps> = ({ className, canModify = fals
             pages={customers.pages}
             total={customers.total}
             isUpdating={query.isPlaceholderData}
-            shallow
           />
         )}
       </QueryContent>

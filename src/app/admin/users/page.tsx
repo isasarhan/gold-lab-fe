@@ -1,27 +1,26 @@
 import Title from "@/components/common/title";
 import UsersModule from "@/modules/admin/users";
-import { getAllUsers } from "@/network/external/users";
 import { auth } from "@/auth";
-import { canWrite } from "@/lib/permissions";
+import { canRead, canWrite } from "@/lib/permissions";
+import { PageSearchParams, userFilters } from "@/queries/filters";
+import Prefetch from "@/queries/prefetch";
+import { userListOptions } from "@/queries/users";
 import React, { FC } from "react";
 
 export interface UsersPageProps {
-  searchParams: Promise<{ query: string }>;
+  searchParams: Promise<PageSearchParams>;
 }
 
 const UsersPage: FC<UsersPageProps> = async ({ searchParams }) => {
-  const { query } = await searchParams;
-
-  const session = await auth();
+  const [params, session] = await Promise.all([searchParams, auth()]);
   const role = session?.user?.role;
-  const canModify = canWrite(role, 'users');
-
-  const data = await getAllUsers({ searchTerm: query });
 
   return (
     <>
       <Title text="All Users" />
-      <UsersModule users={data} canModify={canModify} />
+      <Prefetch queries={(http) => (canRead(role, 'users') ? [userListOptions(userFilters(params), http)] : [])}>
+        <UsersModule canModify={canWrite(role, 'users')} />
+      </Prefetch>
     </>
   );
 };

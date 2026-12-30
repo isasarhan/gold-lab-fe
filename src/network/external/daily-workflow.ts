@@ -1,19 +1,19 @@
-import axoisServer from "@/lib/axios-server";
+import type { AxiosInstance } from "axios";
 import axiosClient from "@/lib/axios-client";
 import { IDailyWorkflow } from "@/types/daily-workflow";
 
-export const getAllDailyWorkflows = async (query?: Record<string, any>) => {
-    const res = await axoisServer.get('/api/daily-workflow', { params: query });
+export const getAllDailyWorkflows = async (query?: Record<string, any>, http: AxiosInstance = axiosClient) => {
+    const res = await http.get('/api/daily-workflow', { params: query });
     return res.data;
 }
 
-export const getDailyWorkflowByDate = async (date: string) => {
-    const res = await axoisServer.get(`/api/daily-workflow/date/${date}`);
+export const getDailyWorkflowByDate = async (date: string, http: AxiosInstance = axiosClient) => {
+    const res = await http.get(`/api/daily-workflow/date/${date}`);
     return res.data;
 }
 
-export const getDailyWorkflowById = async (id: string) => {
-    const res = await axoisServer.get(`/api/daily-workflow/${id}`);
+export const getDailyWorkflowById = async (id: string, http: AxiosInstance = axiosClient) => {
+    const res = await http.get(`/api/daily-workflow/${id}`);
     return res.data;
 }
 

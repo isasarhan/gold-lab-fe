@@ -11,6 +11,11 @@ export const queryRoots = {
   suppliers: ["suppliers"],
   supplies: ["supplies"],
   supplyPayments: ["supply-payments"],
+  employees: ["employees"],
+  attendances: ["attendances"],
+  salaries: ["salaries"],
+  dailyReports: ["daily-reports"],
+  users: ["users"],
 } as const;
 
 export type QueryRoot = keyof typeof queryRoots;

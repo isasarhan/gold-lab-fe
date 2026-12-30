@@ -3,33 +3,43 @@ import FormInput from "@/components/common/form/input";
 import FormSelect from "@/components/common/form/select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Form } from "@/components/ui/form";
-import { updateUser } from "@/network/external/users";
+import { useQuery } from "@tanstack/react-query";
+import QueryContent from "@/components/common/query-content";
+import FormSkeleton from "@/components/common/skeletons/form-skeleton";
+import { userEditOptions, useUpdateUser } from "@/queries/users";
 import { IUser, Role } from "@/types/user";
-import React, { FC, useEffect } from "react";
+import React, { FC } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useErrorMessage } from "@/lib/errors/use-error-message";
 
 export interface EditUserModuleProps {
-  user: IUser;
+  id: string;
 }
 
-const EditUserModule: FC<EditUserModuleProps> = ({ user }) => {
+const EditUserModule: FC<EditUserModuleProps> = ({ id }) => {
+  const query = useQuery(userEditOptions(id));
+
+  return (
+    <QueryContent query={query} skeleton={<FormSkeleton stacked cards={[3]} />}>
+      {(user) => <EditUserForm user={user} />}
+    </QueryContent>
+  );
+};
+
+const EditUserForm: FC<{ user: IUser }> = ({ user }) => {
+  const { mutateAsync: updateUser, isPending } = useUpdateUser();
   const getErrorMessage = useErrorMessage();
   const form = useForm({
     mode: "onBlur",
+    defaultValues: { ...user },
   });
   const { handleSubmit } = form;
-
-  useEffect(() => {
-    form.reset(user);
-  }, [user]);
 
   const onSubmit = async (data: any) => {
     try {
       const { role, email, name, phone, username } = data;
-      await updateUser(user._id!, { role, email, name, phone, username });
+      await updateUser({ id: user._id, user: { role, email, name, phone, username } });
       toast.success("User updated successfully!");
     } catch (e: any) {
       toast.error(getErrorMessage(e));
@@ -45,7 +55,6 @@ const EditUserModule: FC<EditUserModuleProps> = ({ user }) => {
               control={form.control}
               name="role"
               label="Role"
-              defaultValue={user.role}
               placeholder="Select Role"
               options={Object.values(Role).map((type) => ({
                 label: type,
@@ -82,7 +91,7 @@ const EditUserModule: FC<EditUserModuleProps> = ({ user }) => {
               placeholder="Enter email"
             />
           </div>
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full" loading={isPending}>
             Edit
           </Button>
         </CardContent>

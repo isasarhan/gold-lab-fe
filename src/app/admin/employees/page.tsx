@@ -1,25 +1,20 @@
 import Title from "@/components/common/title";
 import EmployeesModule from "@/modules/admin/employee";
-import { getAllEmployees } from "@/network/external/employees";
 import { auth } from "@/auth";
 import { canWrite } from "@/lib/permissions";
+import { employeeListOptions } from "@/queries/employees";
+import { listFilters, PageSearchParams } from "@/queries/filters";
+import Prefetch from "@/queries/prefetch";
 import React, { FC } from "react";
 
 export interface EmployeesPageProps {
-  searchParams: Promise<{
-    query: string;
-    page: number;
-  }>;
+  searchParams: Promise<PageSearchParams>;
 }
 
 const EmployeesPage: FC<EmployeesPageProps> = async ({ searchParams }) => {
-  const { query, page } = await searchParams;
+  const [params, session] = await Promise.all([searchParams, auth()]);
+  const canAdd = canWrite(session?.user?.role, 'employees');
 
-  const session = await auth();
-  const role = session?.user?.role;
-  const canAdd = canWrite(role, 'employees');
-
-  const data = await getAllEmployees({ searchTerm: query, page });
   return (
     <>
       <Title
@@ -27,7 +22,9 @@ const EmployeesPage: FC<EmployeesPageProps> = async ({ searchParams }) => {
         buttonText={canAdd ? "Add Employee" : undefined}
         url={canAdd ? "/admin/employees/add" : undefined}
       />
-      <EmployeesModule data={data} canModify={canAdd} />
+      <Prefetch queries={(http) => [employeeListOptions(listFilters(params), http)]}>
+        <EmployeesModule canModify={canAdd} />
+      </Prefetch>
     </>
   );
 };

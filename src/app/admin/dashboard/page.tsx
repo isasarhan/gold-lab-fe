@@ -2,7 +2,7 @@ import AdminDashboardModule from "@/modules/admin/dashboard";
 import { DASHBOARD_PAGE_SIZE } from "@/modules/admin/dashboard/page-size";
 import { balanceTotalsOptions } from "@/queries/balances";
 import { customerListOptions, customerTypesOptions } from "@/queries/customers";
-import { customerFilters, PageSearchParams } from "@/queries/filters";
+import { listFilters, PageSearchParams } from "@/queries/filters";
 import Prefetch from "@/queries/prefetch";
 import React, { FC } from "react";
 
@@ -11,7 +11,7 @@ export interface DashboardPageProps {
 }
 
 const DashboardPage: FC<DashboardPageProps> = async ({ searchParams }) => {
-  const filters = customerFilters(await searchParams);
+  const filters = listFilters(await searchParams);
 
   return (
     <Prefetch

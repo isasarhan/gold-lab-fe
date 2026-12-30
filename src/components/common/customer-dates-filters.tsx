@@ -1,5 +1,5 @@
 "use client";
-import React, { FC, useEffect } from "react";
+import React, { useEffect } from "react";
 import FormDate from "@/components/common/form/date";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -7,10 +7,6 @@ import { useUrlFilters } from "@/hooks/use-url-filters";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import FormCustomerPicker from "./form/customer-picker";
-export interface CustomerDatesfilterProps {
-  /** See useUrlFilters. */
-  shallow?: boolean;
-}
 
 interface Filter {
   customer: string;
@@ -24,8 +20,8 @@ const toFilter = (customer: string | null, startDate: string | null, endDate: st
   endDate: endDate ? new Date(endDate) : new Date(),
 });
 
-const CustomerDatesfilter: FC<CustomerDatesfilterProps> = ({ shallow }) => {
-  const { searchParams, setFilters } = useUrlFilters(shallow);
+const CustomerDatesfilter = () => {
+  const { searchParams, setFilters } = useUrlFilters();
   const customer = searchParams.get("customer");
   const startDate = searchParams.get("startDate");
   const endDate = searchParams.get("endDate");
@@ -33,7 +29,7 @@ const CustomerDatesfilter: FC<CustomerDatesfilterProps> = ({ shallow }) => {
     mode: "onBlur",
     defaultValues: toFilter(customer, startDate, endDate),
   });
-  const { handleSubmit, reset } = form;
+  const { handleSubmit, reset, setError } = form;
 
   // Follow the URL, e.g. when going back or after a reload.
   useEffect(() => {
@@ -48,6 +44,10 @@ const CustomerDatesfilter: FC<CustomerDatesfilterProps> = ({ shallow }) => {
     const params = new URLSearchParams();
     if (data.customer) params.append("customer", data.customer);
     if (data.startDate) {
+      // A half-typed date is still text.
+      for (const name of ["startDate", "endDate"] as const) {
+        if (!(data[name] instanceof Date)) return setError(name, { message: "Enter a full date (dd/mm/yyyy)" });
+      }
       params.append("startDate", data.startDate.toISOString());
       params.append("endDate", data.endDate.toISOString());
     }

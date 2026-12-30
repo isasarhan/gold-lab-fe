@@ -6,12 +6,10 @@ import { useUrlFilters } from '@/hooks/use-url-filters';
 
 export interface SortFilterProps {
     options: { label: string, value: string }[];
-    /** See useUrlFilters. */
-    shallow?: boolean;
 }
 
-const SortFilter: FC<SortFilterProps> = ({ options, shallow }) => {
-    const { setFilter } = useUrlFilters(shallow);
+const SortFilter: FC<SortFilterProps> = ({ options }) => {
+    const { setFilter } = useUrlFilters();
 
     return (
         <DropdownMenu>

@@ -1,11 +1,11 @@
 import type { AxiosInstance } from "axios";
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ApiError } from "@/lib/api-error";
 import { addReceiptBulk, deleteReceipt, getAllReceipts, getReceiptById } from "@/network/external/receipts";
 import { IPaginatedResponse } from "@/types/pagination";
 import { IِAddReceipt, IِReceipt } from "@/types/receipts";
 import { useRefreshAfterSave } from "./helpers";
 import { queryRoots } from "./keys";
+import { orNotFound } from "./or-not-found";
 
 export interface ReceiptFilters {
   searchTerm?: string;
@@ -27,9 +27,7 @@ export interface ReceiptBatch {
 }
 
 const fetchReceiptBatch = async (id: string, http?: AxiosInstance): Promise<ReceiptBatch> => {
-  const receipt: IِReceipt | undefined = await getReceiptById(id, http);
-  // The API answers 200 with an empty body when the receipt doesn't exist.
-  if (!receipt) throw new ApiError("Receipt not found", { status: 404, messages: ["Receipt not found"] });
+  const receipt: IِReceipt = orNotFound(await getReceiptById(id, http), "Receipt");
 
   const customer = receipt.customer?._id;
   if (!customer) return { receipt, lines: [receipt] };

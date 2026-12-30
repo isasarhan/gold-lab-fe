@@ -9,13 +9,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useForm } from "react-hook-form";
-import { Form } from "@/components/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AddUserSchema } from "../validation";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Role } from "@/types/user";
-import { addUser } from "@/network/external/users";
+import { useAddUser } from "@/queries/users";
 import { toast } from "sonner";
 import { useErrorMessage } from "@/lib/errors/use-error-message";
 import FormInput from "@/components/common/form/input";
@@ -25,6 +24,7 @@ import FormPassword from "@/components/common/form/password";
 export interface AddUserModuleProps {}
 const AddUserModule: FC<AddUserModuleProps> = () => {
   const getErrorMessage = useErrorMessage();
+  const { mutateAsync: addUser, isPending } = useAddUser();
   const form = useForm({
     mode: "onBlur",
     resolver: zodResolver(AddUserSchema),
@@ -98,7 +98,7 @@ const AddUserModule: FC<AddUserModuleProps> = () => {
               placeholder="Enter password"
             />
           </div>
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full" loading={isPending}>
             Add
           </Button>
         </CardContent>

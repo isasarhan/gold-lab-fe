@@ -19,7 +19,7 @@ export interface SuppliesModuleProps {
 
 const SuppliesModule: FC<SuppliesModuleProps> = ({ canModify = false }) => {
     const getErrorMessage = useErrorMessage();
-    const { searchParams } = useUrlFilters(true);
+    const { searchParams } = useUrlFilters();
     const { mutateAsync: deleteSupply } = useDeleteSupply();
     const query = useQuery(supplyListOptions(supplierTransactionFilters(searchParams)));
 
@@ -46,7 +46,6 @@ const SuppliesModule: FC<SuppliesModuleProps> = ({ canModify = false }) => {
                         pages={list.pages}
                         total={list.total}
                         isUpdating={query.isPlaceholderData}
-                        shallow
                     />
                 )}
             </QueryContent>

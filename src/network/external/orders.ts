@@ -1,16 +1,5 @@
-import axoisServer from "@/lib/axios-server";
 import axiosClient from "@/lib/axios-client";
 import { IOrder } from "@/types/invoice";
-
-export const getAllOrders = async (query?: Record<string, any>) => {
-    const res = await axoisServer.get('/api/orders', { params: query });
-    return res.data;
-}
-
-export const getOrderById = async (id: string) => {
-    const res = await axoisServer.get(`/api/orders/${id}`);
-    return res.data;
-}
 
 export const addOrder = async (order: Partial<IOrder>) => {
     const res = await axiosClient.post('/api/orders/add', order);

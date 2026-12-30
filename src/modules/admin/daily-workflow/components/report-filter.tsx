@@ -3,28 +3,29 @@ import React, { FC } from "react";
 import FormDate from "@/components/common/form/date";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { usePathname, useRouter } from "next/navigation";
+import { useUrlFilters } from "@/hooks/use-url-filters";
 import { useForm } from "react-hook-form";
 
-export interface DailyReportPropsFilter {}
+export interface DailyReportFilterProps {
+  /** The day being shown, as an ISO date. */
+  date: string;
+}
 
 interface Filter {
   date: Date;
 }
-const DailyReportFilter: FC<DailyReportPropsFilter> = () => {
-  const pathName = usePathname();
-  const router = useRouter();
+const DailyReportFilter: FC<DailyReportFilterProps> = ({ date }) => {
+  const { setFilters } = useUrlFilters();
   const form = useForm<Filter>({
     mode: "onBlur",
+    defaultValues: { date: new Date(date) },
   });
-  const { handleSubmit } = form;
+  const { handleSubmit, setError } = form;
 
-  const onSubmit = async (data: Filter) => {
-    const params = new URLSearchParams();
-    if (data.date) {
-      params.append("date", data.date.toISOString());
-    }
-    router.push(`${pathName}?${params.toString()}`);
+  const onSubmit = (data: Filter) => {
+    // A half-typed date is still text.
+    if (!(data.date instanceof Date)) return setError("date", { message: "Enter a full date (dd/mm/yyyy)" });
+    setFilters(new URLSearchParams({ date: data.date.toISOString() }));
   };
 
   return (
@@ -35,7 +36,6 @@ const DailyReportFilter: FC<DailyReportPropsFilter> = () => {
             <FormDate
               control={form.control}
               name="date"
-              defaultValue={new Date()}
               label="Report Date"
               placeholder="Pick a date"
             />

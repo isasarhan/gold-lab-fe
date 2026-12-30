@@ -1,28 +1,46 @@
 'use client'
 import Dropdown from '@/components/common/dropdown';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { getRoleColor } from '@/lib/roleColors';
-import { updateUser } from '@/network/external/users';
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
+import QueryContent from '@/components/common/query-content';
+import { useErrorMessage } from '@/lib/errors/use-error-message';
+import { userOptions, useUpdateUser } from '@/queries/users';
+import { useQuery } from '@tanstack/react-query';
+import UserViewSkeleton from './skeleton';
 import { IUser, Role } from '@/types/user';
 import { PhoneIcon, UserIcon, Mail } from 'lucide-react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import React, { FC } from 'react';
+import React, { FC, useState } from 'react';
 import { toast } from 'sonner';
 
 export interface ViewUserModuleProps {
-    user: IUser;
+    id: string;
 }
 
-const ViewUserModule: FC<ViewUserModuleProps> = ({ user }) => {
-    const router = useRouter()
+const ViewUserModule: FC<ViewUserModuleProps> = ({ id }) => {
+    const query = useQuery(userOptions(id));
+
+    return (
+        <QueryContent query={query} skeleton={<UserViewSkeleton />}>
+            {(user) => <UserDetails user={user} />}
+        </QueryContent>
+    );
+};
+
+const UserDetails: FC<{ user: IUser }> = ({ user }) => {
+    const getErrorMessage = useErrorMessage();
+    const { mutateAsync: updateUser } = useUpdateUser();
+    // Changes when a save fails, to put the dropdown back to the saved role.
+    const [failures, setFailures] = useState(0);
 
     const handleChangeRole = async (role: Role | string) => {
         if (role === 'all') return
-        await updateUser(user._id!, { role }).then(() => {
-            router.refresh()
-            toast.success('updated!')
-        })
+        try {
+            await updateUser({ id: user._id, user: { role } });
+            toast.success('updated!');
+        } catch (e: any) {
+            toast.error(getErrorMessage(e));
+            setFailures((count) => count + 1);
+        }
     }
     return (
         <div className='flex flex-col gap-5'>
@@ -38,7 +56,7 @@ const ViewUserModule: FC<ViewUserModuleProps> = ({ user }) => {
                             <p className='flex items-center gap-3 text-xl'> <Mail className='text-primary' />{user.email}</p>
                             <p className='flex items-center gap-3 text-xl'><PhoneIcon className='text-primary' />{user.phone}</p>
                             <p className='flex items-center gap-3 text-xl'>
-                                <Dropdown defaultvalue={user.role} placeholder='Select Rank' options={Object.values(Role).map((role) => {
+                                <Dropdown key={`${user.role}-${failures}`} defaultvalue={user.role} placeholder='Select Rank' options={Object.values(Role).map((role) => {
                                     return { key: role, value: role, label: role }
                                 })} handleDropdownChange={handleChangeRole} />
                             </p>
@@ -48,10 +66,6 @@ const ViewUserModule: FC<ViewUserModuleProps> = ({ user }) => {
                     </CardFooter>
                 </Card>
             </div>
-            <pre>
-
-            </pre>
-
         </div>
     );
 };

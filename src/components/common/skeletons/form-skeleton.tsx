@@ -11,11 +11,13 @@ export interface FormSkeletonProps {
   actionBar?: boolean;
   /** The small edit forms: no heading, one field per row and a full-width button. */
   stacked?: boolean;
+  /** The cards of the bigger forms have a title. */
+  heading?: boolean;
   /** The form has a line of text above its fields. */
   description?: boolean;
 }
 
-const FormSkeleton: FC<FormSkeletonProps> = ({ cards = [4], actionBar = false, stacked = false, description = false }) => (
+const FormSkeleton: FC<FormSkeletonProps> = ({ cards = [4], actionBar = false, stacked = false, heading = !stacked, description = false }) => (
   <LoadingRegion className="space-y-3">
     {actionBar && (
       <div className="flex flex-col gap-3 rounded-lg border px-4 py-3 shadow-sm lg:flex-row lg:items-center lg:justify-between">
@@ -29,7 +31,7 @@ const FormSkeleton: FC<FormSkeletonProps> = ({ cards = [4], actionBar = false, s
     {cards.map((fields, card) => (
       <Card key={card} className={stacked ? "p-6" : "p-5"}>
         {description && <Skeleton className="h-6.25 w-64 max-w-full" />}
-        {!stacked && <Skeleton className="h-5 w-32" />}
+        {heading && <Skeleton className="h-5 w-32" />}
         <div className={cn("grid grid-cols-1 gap-x-3", stacked ? "gap-y-4" : "gap-y-6 lg:grid-cols-3")}>
           {Array.from({ length: fields }, (_, field) => (
             <div key={field} className="space-y-3">

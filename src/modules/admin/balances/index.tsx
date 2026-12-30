@@ -18,7 +18,7 @@ export interface BalancesModuleProps {
 const SORT_OPTIONS = Object.values(BalancessSort).map((sort) => ({ label: sort, value: sort }));
 
 const BalancesModule: FC<BalancesModuleProps> = ({ canModify = false }) => {
-    const { searchParams } = useUrlFilters(true);
+    const { searchParams } = useUrlFilters();
     const query = useQuery(balanceListOptions(balanceFilters(searchParams)));
     const columns = useMemo(() => createBalanceColumns(canModify), [canModify]);
 
@@ -36,7 +36,6 @@ const BalancesModule: FC<BalancesModuleProps> = ({ canModify = false }) => {
                             total={balances.total}
                             sortOptions={SORT_OPTIONS}
                             isUpdating={query.isPlaceholderData}
-                            shallow
                         />
                     )}
                 </QueryContent>

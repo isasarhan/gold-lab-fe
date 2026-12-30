@@ -1,17 +1,15 @@
 import Title from "@/components/common/title";
 import AddSalaryPaymentModule from "@/modules/admin/salary-payments/add";
-import { getAllEmployees } from "@/network/external/employees";
+import { employeeSelectOptions } from "@/queries/employees";
+import Prefetch from "@/queries/prefetch";
 
-export const dynamic = "force-dynamic";
-
-const AddSalaryPaymentPage = async () => {
-  const employees = await getAllEmployees();
-  return (
-    <>
-      <Title text="Add Salary Payments" goBack={true} />
-      <AddSalaryPaymentModule employees={employees.data} />
-    </>
-  );
-};
+const AddSalaryPaymentPage = () => (
+  <>
+    <Title text="Add Salary Payments" goBack={true} />
+    <Prefetch queries={(http) => [employeeSelectOptions(http)]}>
+      <AddSalaryPaymentModule />
+    </Prefetch>
+  </>
+);
 
 export default AddSalaryPaymentPage;

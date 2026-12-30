@@ -19,7 +19,7 @@ export interface PaymentsModuleProps {
 
 const PaymentsModule: FC<PaymentsModuleProps> = ({ canModify = false }) => {
     const getErrorMessage = useErrorMessage();
-    const { searchParams } = useUrlFilters(true);
+    const { searchParams } = useUrlFilters();
     const { mutateAsync: deleteSupplyPayment } = useDeleteSupplyPayment();
     const query = useQuery(supplyPaymentListOptions(supplierTransactionFilters(searchParams)));
 
@@ -46,7 +46,6 @@ const PaymentsModule: FC<PaymentsModuleProps> = ({ canModify = false }) => {
                         pages={list.pages}
                         total={list.total}
                         isUpdating={query.isPlaceholderData}
-                        shallow
                     />
                 )}
             </QueryContent>

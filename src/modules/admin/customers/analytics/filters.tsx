@@ -21,7 +21,7 @@ interface Filter {
 }
 
 const CustomerAnalyticsFilter: FC<CustomerAnalyticsFilterProps> = ({ className }) => {
-  const { searchParams, setFilters } = useUrlFilters(true);
+  const { searchParams, setFilters } = useUrlFilters();
 
   const form = useForm<Filter>({
     mode: "onBlur",

@@ -3,11 +3,11 @@ import React, { FC } from "react";
 import FormSelect from "@/components/common/form/select";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Form } from "@/components/ui/form";
-import { usePathname, useRouter } from "next/navigation";
+import { useUrlFilters } from "@/hooks/use-url-filters";
+import { salaryFilters } from "@/queries/filters";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { MonthEnum, months, years } from "@/lib/dates";
+import { MonthEnum, years } from "@/lib/dates";
 
 export interface ReportsFilterProps {}
 interface Filter {
@@ -15,14 +15,10 @@ interface Filter {
   month: string;
 }
 const ReportsFilter: FC<ReportsFilterProps> = () => {
-  const pathName = usePathname();
-  const router = useRouter();
+  const { searchParams, setFilters } = useUrlFilters();
   const form = useForm<Filter>({
     mode: "onBlur",
-    defaultValues: {
-      month: months[new Date().getMonth()],
-      year: new Date().getFullYear().toString(),
-    },
+    defaultValues: salaryFilters(searchParams),
   });
   const { handleSubmit } = form;
 
@@ -35,7 +31,7 @@ const ReportsFilter: FC<ReportsFilterProps> = () => {
       toast.error("choose a year and month!");
       return;
     }
-    router.push(`${pathName}?${params.toString()}`);
+    setFilters(params);
   };
 
   return (
@@ -47,7 +43,6 @@ const ReportsFilter: FC<ReportsFilterProps> = () => {
               control={form.control}
               name="year"
               label="Year"
-              defaultValue={new Date().getFullYear().toString()}
               placeholder="Select year"
               options={years.map((year) => ({
                 key: `${year}`,
@@ -61,8 +56,7 @@ const ReportsFilter: FC<ReportsFilterProps> = () => {
               control={form.control}
               name="month"
               label="Month"
-              placeholder="Select Type"
-              defaultValue={months[new Date().getMonth()]}
+              placeholder="Select month"
               options={Object.values(MonthEnum).map((month) => ({
                 label: month,
                 value: month,

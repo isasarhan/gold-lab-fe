@@ -12,19 +12,34 @@ import {
   createEmployeeSchema,
   EmployeeValues,
 } from "@/components/form/EmployeeForm/validation";
-import { updateEmployee } from "@/network/external/employees";
+import { useQuery } from "@tanstack/react-query";
+import QueryContent from "@/components/common/query-content";
+import FormSkeleton from "@/components/common/skeletons/form-skeleton";
+import { employeeEditOptions, useUpdateEmployee } from "@/queries/employees";
 import { logger } from "@/lib/logging";
 
 export interface EditEmployeeModuleProps {
-  employee: IEmployee;
+  id: string;
 }
 
-const EditEmployeeModule: FC<EditEmployeeModuleProps> = ({ employee }) => {
+const EditEmployeeModule: FC<EditEmployeeModuleProps> = ({ id }) => {
+  const query = useQuery(employeeEditOptions(id));
+
+  return (
+    <QueryContent query={query} skeleton={<FormSkeleton stacked description cards={[3]} />}>
+      {(employee) => <EditEmployeeForm employee={employee} />}
+    </QueryContent>
+  );
+};
+
+const EditEmployeeForm: FC<{ employee: IEmployee }> = ({ employee }) => {
+  const { mutateAsync: updateEmployee, isPending } = useUpdateEmployee();
   const getErrorMessage = useErrorMessage();
   const tErrors = useTranslations("errors");
   const employeeForm = useForm({
     mode: "onBlur",
     resolver: zodResolver(createEmployeeSchema()),
+    defaultValues: { ...employee },
   });
 
   const handleError = (e: any) => {
@@ -35,13 +50,7 @@ const EditEmployeeModule: FC<EditEmployeeModuleProps> = ({ employee }) => {
   const handleSubmit = async (data: EmployeeValues) => {
     try {
       const { name, phone, position, salary, email } = data;
-      await updateEmployee(employee?._id!, {
-        name,
-        phone,
-        position,
-        salary,
-        email,
-      });
+      await updateEmployee({ id: employee._id!, employee: { name, phone, position, salary, email } });
       toast.success("Employee updated successfully!");
     } catch (e: any) {
       toast.error(getErrorMessage(e));
@@ -59,6 +68,7 @@ const EditEmployeeModule: FC<EditEmployeeModuleProps> = ({ employee }) => {
         form={employeeForm}
         onSubmit={handleSubmit}
         onError={handleError}
+        isLoading={isPending}
       />
     </Card>
   );

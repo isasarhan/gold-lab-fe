@@ -15,12 +15,10 @@ interface PaginationCompProps {
     total: number;
     page: number;
     pages: number;
-    /** See useUrlFilters. */
-    shallow?: boolean;
 }
 
-const PaginationComp: FC<PaginationCompProps> = ({ page = 1, pages, shallow }) => {
-    const { setFilter } = useUrlFilters(shallow);
+const PaginationComp: FC<PaginationCompProps> = ({ page = 1, pages }) => {
+    const { setFilter } = useUrlFilters();
 
     const goToPage = (newPage: number) => setFilter('page', newPage.toString());
 

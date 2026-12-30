@@ -33,8 +33,6 @@ export interface TablePropsComp<TData, TValue> {
   sortOptions?: { label: string; value: string }[];
   /** The rows are from the previous filters or page while the new ones load. */
   isUpdating?: boolean;
-  /** See useUrlFilters: set it when the page loads its data in the browser. */
-  shallow?: boolean;
 }
 
 const TableComp = <TData, TValue>({
@@ -47,7 +45,6 @@ const TableComp = <TData, TValue>({
   total,
   sortOptions,
   isUpdating = false,
-  shallow = false,
 }: TablePropsComp<TData, TValue>) => {
   const table = useReactTable({
     data,
@@ -75,11 +72,11 @@ const TableComp = <TData, TValue>({
               {total}
             </span>
           </div>
-          <PaginationComp page={page} pages={pages} total={total} shallow={shallow} />
+          <PaginationComp page={page} pages={pages} total={total} />
           {sortOptions ? (
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Sort</span>
-              <SortFilter options={sortOptions} shallow={shallow} />
+              <SortFilter options={sortOptions} />
             </div>
           ) : (
             <div className="hidden sm:block" />

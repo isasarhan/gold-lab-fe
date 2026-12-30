@@ -1,20 +1,20 @@
-import axoisServer from "@/lib/axios-server";
+import type { AxiosInstance } from "axios";
 import axiosClient from "@/lib/axios-client";
 import { IAddSalaryPayment } from "@/types/salary-payment";
 
-export const getAllSalaryPayments = async (year: string, month?: string) => {
+export const getAllSalaryPayments = async (year: string, month?: string, http: AxiosInstance = axiosClient) => {
     const query: Record<string, any> = { year };
     if (month) query['month'] = month;
 
-    const res = await axoisServer.get('/api/salary-payment', { params: query });
+    const res = await http.get('/api/salary-payment', { params: query });
     return res.data;
 }
 
-export const getSalaryPaymentsByEmployee = async (id: string, year: string, month?: string) => {
+export const getSalaryPaymentsByEmployee = async (id: string, year: string, month?: string, http: AxiosInstance = axiosClient) => {
     const query: Record<string, any> = { year };
     if (month) query['month'] = month;
 
-    const res = await axoisServer.get(`/api/salary-payment/employee/${id}`, { params: query });
+    const res = await http.get(`/api/salary-payment/employee/${id}`, { params: query });
     return res.data;
 }
 

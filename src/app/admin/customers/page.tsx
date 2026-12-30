@@ -3,7 +3,7 @@ import CustomersModule from "@/modules/admin/customers";
 import { auth } from "@/auth";
 import { canWrite } from "@/lib/permissions";
 import { customerListOptions } from "@/queries/customers";
-import { customerFilters, PageSearchParams } from "@/queries/filters";
+import { listFilters, PageSearchParams } from "@/queries/filters";
 import Prefetch from "@/queries/prefetch";
 import React, { FC } from "react";
 
@@ -22,7 +22,7 @@ const CustomersPage: FC<CustomersPageProps> = async ({ searchParams }) => {
         buttonText={canAdd ? "Add Customer" : undefined}
         url={canAdd ? "/admin/customers/add" : undefined}
       />
-      <Prefetch queries={(http) => [customerListOptions(customerFilters(params), http)]}>
+      <Prefetch queries={(http) => [customerListOptions(listFilters(params), http)]}>
         <CustomersModule canModify={canAdd} />
       </Prefetch>
     </>

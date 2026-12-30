@@ -7,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { RefreshCcw, Search } from "lucide-react";
 import { usePathname, useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { ModeToggle } from './mode-toggle';
 import { LocaleSwitcher } from './locale-switcher';
 
@@ -15,8 +16,11 @@ interface AdminHeaderProps { }
 const AdminHeader: FC<AdminHeaderProps> = () => {
     const router = useRouter()
     const pathName = usePathname()
+    const queryClient = useQueryClient()
 
     const handleRefresh = () => {
+        // Everything but edit forms, which must not change while someone is typing.
+        void queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] !== 'edit' })
         router.push(pathName)
     }
 

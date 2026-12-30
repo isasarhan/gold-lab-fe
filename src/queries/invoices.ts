@@ -1,6 +1,5 @@
 import type { AxiosInstance } from "axios";
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ApiError } from "@/lib/api-error";
 import {
   addInvoice,
   deleteInvoice,
@@ -13,6 +12,7 @@ import { IInvoice, IِAddInvoice } from "@/types/invoice";
 import { IPaginatedResponse } from "@/types/pagination";
 import { editFormOptions, useRefreshAfterSave } from "./helpers";
 import { queryRoots } from "./keys";
+import { orNotFound } from "./or-not-found";
 
 export interface InvoiceFilters {
   searchTerm?: string;
@@ -27,12 +27,8 @@ const invoiceKeys = {
   detail: (id: string) => [...queryRoots.invoices, "detail", id] as const,
 };
 
-const fetchInvoice = async (id: string, http?: AxiosInstance): Promise<IInvoice> => {
-  const invoice = await getInvoiceById(id, http);
-  // The API answers 200 with an empty body when the invoice doesn't exist.
-  if (!invoice) throw new ApiError("Invoice not found", { status: 404, messages: ["Invoice not found"] });
-  return invoice;
-};
+const fetchInvoice = async (id: string, http?: AxiosInstance): Promise<IInvoice> =>
+  orNotFound(await getInvoiceById(id, http), "Invoice");
 
 export const invoiceListOptions = (filters: InvoiceFilters, http?: AxiosInstance) =>
   queryOptions({

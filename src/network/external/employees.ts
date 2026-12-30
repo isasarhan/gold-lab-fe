@@ -1,14 +1,14 @@
-import axoisServer from "@/lib/axios-server";
+import type { AxiosInstance } from "axios";
 import axiosClient from "@/lib/axios-client";
 import { IEmployee } from "@/types/employee";
 
-export const getAllEmployees = async (query?: Record<string, any>) => {
-    const res = await axoisServer.get('/api/employees', { params: query });
+export const getAllEmployees = async (query?: Record<string, any>, http: AxiosInstance = axiosClient) => {
+    const res = await http.get('/api/employees', { params: query });
     return res.data;
 }
 
-export const getEmployeeById = async (id: string) => {
-    const res = await axoisServer.get(`/api/employees/${id}`);
+export const getEmployeeById = async (id: string, http: AxiosInstance = axiosClient) => {
+    const res = await http.get(`/api/employees/${id}`);
     return res.data;
 }
 
