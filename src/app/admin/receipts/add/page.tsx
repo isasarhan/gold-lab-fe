@@ -1,11 +1,15 @@
 import Title from "@/components/common/title";
 import AddReceiptModule from "@/modules/admin/receipts/add";
+import { customerSelectOptions } from "@/queries/customers";
+import Prefetch from "@/queries/prefetch";
 
 const AddRecieptsPage = () => {
   return (
     <>
       <Title text="New Receipt" />
-      <AddReceiptModule />
+      <Prefetch queries={(http) => [customerSelectOptions(http)]}>
+        <AddReceiptModule />
+      </Prefetch>
     </>
   );
 };

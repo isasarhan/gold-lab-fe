@@ -1,20 +1,14 @@
-import axoisServer from "@/lib/axios-server";
+import type { AxiosInstance } from "axios";
 import { IBalance, IBalanceUpdate } from "@/types/balance";
 import axiosClient from "@/lib/axios-client";
 
-export const getAllBalances = async (query?: Record<string, any>) => {
-    const res = await axiosClient.get('/api/balances', { params: query });
+export const getAllBalances = async (query?: Record<string, any>, http: AxiosInstance = axiosClient) => {
+    const res = await http.get('/api/balances', { params: query });
     return res.data;
 }
 
-export const getBalancesTotal = async (query?: Record<string, any>) => {
-    const res = await axoisServer.get('/api/balances/total', { params: query });
-    return res.data;
-}
-
-// Browser-side variant, until the dashboard has moved to TanStack Query.
-export const getBalancesTotalClient = async () => {
-    const res = await axiosClient.get('/api/balances/total');
+export const getBalancesTotal = async (http: AxiosInstance = axiosClient) => {
+    const res = await http.get('/api/balances/total');
     return res.data;
 }
 

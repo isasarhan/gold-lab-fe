@@ -8,7 +8,7 @@ const FilterSkeleton: FC = () => (
     <div className="flex w-full flex-col gap-3 md:flex-row">
       {[0, 1, 2].map((field) => (
         <div key={field} className="flex-1 space-y-3">
-          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-4.75 w-20" />
           <Skeleton className="h-9 w-full" />
         </div>
       ))}

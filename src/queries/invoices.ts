@@ -1,3 +1,4 @@
+import type { AxiosInstance } from "axios";
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api-error";
 import {
@@ -26,22 +27,22 @@ const invoiceKeys = {
   detail: (id: string) => [...queryRoots.invoices, "detail", id] as const,
 };
 
-const fetchInvoice = async (id: string): Promise<IInvoice> => {
-  const invoice = await getInvoiceById(id);
+const fetchInvoice = async (id: string, http?: AxiosInstance): Promise<IInvoice> => {
+  const invoice = await getInvoiceById(id, http);
   // The API answers 200 with an empty body when the invoice doesn't exist.
   if (!invoice) throw new ApiError("Invoice not found", { status: 404, messages: ["Invoice not found"] });
   return invoice;
 };
 
-export const invoiceListOptions = (filters: InvoiceFilters) =>
+export const invoiceListOptions = (filters: InvoiceFilters, http?: AxiosInstance) =>
   queryOptions({
     queryKey: invoiceKeys.list(filters),
-    queryFn: (): Promise<IPaginatedResponse<IِAddInvoice>> => getAllInvoices(filters),
+    queryFn: (): Promise<IPaginatedResponse<IِAddInvoice>> => getAllInvoices(filters, http),
     placeholderData: keepPreviousData,
   });
 
-export const invoiceOptions = (id: string) =>
-  queryOptions({ queryKey: invoiceKeys.detail(id), queryFn: () => fetchInvoice(id) });
+export const invoiceOptions = (id: string, http?: AxiosInstance) =>
+  queryOptions({ queryKey: invoiceKeys.detail(id), queryFn: () => fetchInvoice(id, http) });
 
 export const invoiceEditOptions = (id: string) =>
   editFormOptions(invoiceKeys.detail(id), () => fetchInvoice(id));

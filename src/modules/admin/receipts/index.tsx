@@ -5,7 +5,8 @@ import { createReceiptColumns } from '@/components/columns/receipts-columns';
 import QueryContent from '@/components/common/query-content';
 import TableSkeleton from '@/components/common/skeletons/table-skeleton';
 import { useUrlFilters } from '@/hooks/use-url-filters';
-import { useCustomerSelect } from '@/queries/customers';
+import { transactionFilters } from '@/queries/filters';
+import { useCustomerSelect } from '@/hooks/use-customer-select';
 import { receiptListOptions, useDeleteReceipt } from '@/queries/receipts';
 import { IِReceipt } from '@/types/receipts';
 import { useQuery } from '@tanstack/react-query';
@@ -23,17 +24,8 @@ const ReceiptsModule: FC<ReceiptsModuleProps> = ({ canModify = false }) => {
     const { customers, emptyText } = useCustomerSelect();
     const { mutateAsync: deleteReceipt } = useDeleteReceipt();
 
-    const filter = (name: string) => searchParams.get(name) ?? undefined;
-    const customer = filter('customer');
-    const query = useQuery(
-        receiptListOptions({
-            searchTerm: filter('query'),
-            customer,
-            startDate: filter('startDate'),
-            endDate: filter('endDate'),
-            page: filter('page'),
-        }),
-    );
+    const filters = transactionFilters(searchParams);
+    const query = useQuery(receiptListOptions(filters));
 
     const handleDelete = async (item: IِReceipt) => {
         try {
@@ -52,7 +44,7 @@ const ReceiptsModule: FC<ReceiptsModuleProps> = ({ canModify = false }) => {
             <QueryContent
                 query={query}
                 // The API only lists receipts once a customer is chosen, so there's no total bar before that.
-                skeleton={<TableSkeleton columns={columns.length} toolbar={!!customer} />}
+                skeleton={<TableSkeleton columns={columns.length} toolbar={!!filters.customer} />}
             >
                 {(receipts) => (
                     <Table

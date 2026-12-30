@@ -13,6 +13,7 @@ const createQueryClient = () => {
 
   // The API token expires after a day, while the NextAuth session lasts longer.
   const handleError = async (error: unknown) => {
+    if (typeof window === "undefined") return;
     if (!(error instanceof ApiError) || error.status !== 401 || checkingSession) return;
     checkingSession = true;
     try {
@@ -36,7 +37,11 @@ const createQueryClient = () => {
     defaultOptions: {
       queries: {
         staleTime: 30_000,
-        retry: (failures, error) => failures < 1 && !(error instanceof ApiError && error.isClientError),
+        // While rendering on the server there's no token here, so the browser makes the retry.
+        retry: (failures, error) =>
+          typeof window !== "undefined" && failures < 1 && !(error instanceof ApiError && error.isClientError),
+        // An error that isn't an ApiError is a failed server prefetch (see queries/prefetch.tsx): retry at once.
+        retryDelay: (_, error) => (error instanceof ApiError ? 1000 : 0),
         // Fail right away when offline instead of waiting silently.
         networkMode: "always",
       },

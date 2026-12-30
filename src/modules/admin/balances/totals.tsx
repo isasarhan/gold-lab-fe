@@ -40,7 +40,7 @@ const TotalsCard: FC<TotalsCardProps> = ({ title, unit, debit, credit, debitClas
 
 /** Gold and cash owed across all customers. */
 const BalanceTotals = () => {
-  const query = useQuery(balanceTotalsOptions);
+  const query = useQuery(balanceTotalsOptions());
 
   return (
     <div>

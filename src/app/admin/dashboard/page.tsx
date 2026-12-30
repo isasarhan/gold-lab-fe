@@ -1,4 +1,5 @@
 import AdminDashboardModule from "@/modules/admin/dashboard";
+import axoisServer from "@/lib/axios-server";
 import { getBalancesTotal } from "@/network/external/balances";
 import {
   getAllCustomers,
@@ -18,9 +19,9 @@ const DashboardPage: FC<DashboardPageProps> = async ({ searchParams }) => {
 
 
   const [total, customersAnalytics, customers] = await Promise.all([
-    getBalancesTotal(),
+    getBalancesTotal(axoisServer),
     getCustomerTypesAnalytics(),
-    getAllCustomers({ searchTerm: query, page, pageSize: 10 }),
+    getAllCustomers({ searchTerm: query, page, pageSize: 10 }, axoisServer),
   ]);
 
   return (

@@ -1,7 +1,9 @@
 import Title from "@/components/common/title";
 import ViewReceiptModule from "@/modules/admin/receipts/view";
 import { auth } from "@/auth";
-import { canWrite } from "@/lib/permissions";
+import { canRead, canWrite } from "@/lib/permissions";
+import Prefetch from "@/queries/prefetch";
+import { receiptBatchOptions } from "@/queries/receipts";
 import React, { FC } from "react";
 
 export interface ViewReceiptPageProps {
@@ -10,11 +12,14 @@ export interface ViewReceiptPageProps {
 
 const ViewReceiptPage: FC<ViewReceiptPageProps> = async ({ params }) => {
   const [{ id }, session] = await Promise.all([params, auth()]);
+  const role = session?.user?.role;
 
   return (
     <>
       <Title text="Receipt Details" goBack={true} />
-      <ViewReceiptModule key={id} id={id} canModify={canWrite(session?.user?.role, "receipts")} />
+      <Prefetch queries={(http) => (canRead(role, "receipts") ? [receiptBatchOptions(id, http)] : [])}>
+        <ViewReceiptModule key={id} id={id} canModify={canWrite(role, "receipts")} />
+      </Prefetch>
     </>
   );
 };

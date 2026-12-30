@@ -5,6 +5,7 @@ import QueryContent from '@/components/common/query-content';
 import TableSkeleton from '@/components/common/skeletons/table-skeleton';
 import { useUrlFilters } from '@/hooks/use-url-filters';
 import { balanceListOptions } from '@/queries/balances';
+import { balanceFilters } from '@/queries/filters';
 import { BalancessSort } from '@/types/balance';
 import { useQuery } from '@tanstack/react-query';
 import React, { FC, useMemo } from 'react';
@@ -18,13 +19,7 @@ const SORT_OPTIONS = Object.values(BalancessSort).map((sort) => ({ label: sort, 
 
 const BalancesModule: FC<BalancesModuleProps> = ({ canModify = false }) => {
     const { searchParams } = useUrlFilters(true);
-    const query = useQuery(
-        balanceListOptions({
-            searchTerm: searchParams.get('query') ?? undefined,
-            sort: searchParams.get('sort') ?? undefined,
-            page: searchParams.get('page') ?? undefined,
-        }),
-    );
+    const query = useQuery(balanceListOptions(balanceFilters(searchParams)));
     const columns = useMemo(() => createBalanceColumns(canModify), [canModify]);
 
     return (

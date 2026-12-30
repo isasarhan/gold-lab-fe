@@ -9,7 +9,7 @@ import { useErrorMessage } from "@/lib/errors/use-error-message";
 import { useTranslations } from "next-intl";
 import QueryContent from "@/components/common/query-content";
 import FormSkeleton from "@/components/common/skeletons/form-skeleton";
-import { useCustomerSelect } from "@/queries/customers";
+import { useCustomerSelect } from "@/hooks/use-customer-select";
 import { invoiceEditOptions, useUpdateInvoice } from "@/queries/invoices";
 import { IInvoice, IOrder, Karat } from "@/types/invoice";
 import { createOrderSchema } from "@/components/form/InvoiceForm/validation";

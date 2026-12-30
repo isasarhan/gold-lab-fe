@@ -1,0 +1,26 @@
+/** Next's `searchParams` page prop. */
+export type PageSearchParams = Record<string, string | string[] | undefined>;
+
+/** Reads the page prop the way `URLSearchParams.get` does, so server and browser build the same query key. */
+const reader = (params: PageSearchParams | URLSearchParams) => (name: string) => {
+  if (params instanceof URLSearchParams) return params.get(name) ?? undefined;
+  const value = params[name];
+  return Array.isArray(value) ? value[0] : value;
+};
+
+/** Filters of the transaction lists (invoices, receipts). */
+export const transactionFilters = (params: PageSearchParams | URLSearchParams) => {
+  const get = reader(params);
+  return {
+    searchTerm: get("query"),
+    customer: get("customer"),
+    startDate: get("startDate"),
+    endDate: get("endDate"),
+    page: get("page"),
+  };
+};
+
+export const balanceFilters = (params: PageSearchParams | URLSearchParams) => {
+  const get = reader(params);
+  return { searchTerm: get("query"), sort: get("sort"), page: get("page") };
+};

@@ -1,5 +1,5 @@
 "use client";
-import { useCustomerSelect } from "@/queries/customers";
+import { useCustomerSelect } from "@/hooks/use-customer-select";
 import { useAddReceipts } from "@/queries/receipts";
 import React, { FC, useState } from "react";
 import Link from "next/link";
