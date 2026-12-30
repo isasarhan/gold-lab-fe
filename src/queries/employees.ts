@@ -12,6 +12,9 @@ export interface EmployeeFilters {
   pageSize?: number;
 }
 
+/** How many matches the employee picker shows at once. */
+export const EMPLOYEE_PICKER_SIZE = 20;
+
 export const employeeListOptions = (filters: EmployeeFilters, http?: AxiosInstance) =>
   queryOptions({
     queryKey: [...queryRoots.employees, "list", filters],
@@ -19,8 +22,15 @@ export const employeeListOptions = (filters: EmployeeFilters, http?: AxiosInstan
     placeholderData: keepPreviousData,
   });
 
-/** Employees for a dropdown: up to 100, the most the API returns at once. */
-export const employeeSelectOptions = (http?: AxiosInstance) => employeeListOptions({ pageSize: 100 }, http);
+/** The employee picker's matches; an empty search gives the newest employees. */
+export const employeePickerOptions = (search: string, http?: AxiosInstance) =>
+  employeeListOptions({ searchTerm: search || undefined, pageSize: EMPLOYEE_PICKER_SIZE }, http);
+
+export const employeeOptions = (id: string, http?: AxiosInstance) =>
+  queryOptions({
+    queryKey: [...queryRoots.employees, "detail", id],
+    queryFn: (): Promise<IEmployee> => getEmployeeById(id, http),
+  });
 
 export const employeeEditOptions = (id: string) =>
   editFormOptions([...queryRoots.employees, id], (): Promise<IEmployee> => getEmployeeById(id));

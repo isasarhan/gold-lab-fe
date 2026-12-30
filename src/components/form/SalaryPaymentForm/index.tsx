@@ -4,8 +4,7 @@ import { CardContent } from "@/components/ui/card";
 import FormInput from "@/components/common/form/input";
 import { Button } from "@/components/ui/button";
 import { SalaryPaymentValues } from "./validation";
-import { useEmployeeSelect } from "@/hooks/use-employee-select";
-import FormAutocomplete from "@/components/common/form/autocomplete";
+import FormEmployeePicker from "@/components/common/form/employee-picker";
 import FormDate from "@/components/common/form/date";
 import FormSelect from "@/components/common/form/select";
 import { MonthEnum, months, years } from "@/lib/dates";
@@ -19,20 +18,17 @@ const SalaryPaymentForm: FC<FormTypes<SalaryPaymentValues>> = ({
   isLoading,
 }) => {
   const { control, handleSubmit } = form;
-  const employees = useEmployeeSelect();
   return (
     <>
       <form onSubmit={handleSubmit(onSubmit, onError)}>
         <CardContent className="space-y-3">
           <div className="flex flex-col gap-3">
             <div className="flex gap-3">
-              <FormAutocomplete
+              <FormEmployeePicker
                 control={control}
                 name="employee"
-                label="Employeer"
+                label="Employee"
                 placeholder="Select employee"
-                options={employees.options}
-                emptyText={employees.emptyText}
               />
               <FormDate
                 control={control}

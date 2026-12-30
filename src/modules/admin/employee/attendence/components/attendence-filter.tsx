@@ -1,8 +1,8 @@
 "use client";
+import FormEmployeePicker from "@/components/common/form/employee-picker";
 import FormSelect from "@/components/common/form/select";
 import { Button } from "@/components/ui/button";
 import { months, years } from "@/lib/dates";
-import { useEmployeeSelect } from "@/hooks/use-employee-select";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import React from "react";
 import { useForm } from "react-hook-form";
@@ -16,7 +16,6 @@ interface Filter {
 
 const AttendenceFilters = () => {
   const { searchParams, setFilters } = useUrlFilters();
-  const employees = useEmployeeSelect();
   const form = useForm<Filter>({
     mode: "onBlur",
     defaultValues: {
@@ -44,12 +43,11 @@ const AttendenceFilters = () => {
   return (
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="flex items-center gap-3 pe-8">
-          <FormSelect
+          <FormEmployeePicker
             control={form.control}
             name="employee"
             label="Employee"
-            placeholder={employees.emptyText ?? "Select employee"}
-            options={employees.options}
+            placeholder="Select employee"
           />
           <FormSelect
             control={form.control}

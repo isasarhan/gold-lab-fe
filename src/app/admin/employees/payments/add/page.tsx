@@ -1,12 +1,12 @@
 import Title from "@/components/common/title";
 import AddSalaryPaymentModule from "@/modules/admin/salary-payments/add";
-import { employeeSelectOptions } from "@/queries/employees";
+import { employeePickerOptions } from "@/queries/employees";
 import Prefetch from "@/queries/prefetch";
 
 const AddSalaryPaymentPage = () => (
   <>
     <Title text="Add Salary Payments" goBack={true} />
-    <Prefetch queries={(http) => [employeeSelectOptions(http)]}>
+    <Prefetch queries={(http) => [employeePickerOptions("", http)]}>
       <AddSalaryPaymentModule />
     </Prefetch>
   </>
