@@ -4,7 +4,7 @@ import PageSkeleton from "@/components/common/skeletons/page-skeleton";
 export default function Loading() {
   return (
     <PageSkeleton>
-      <FormSkeleton stacked description cards={[4]} />
+      <FormSkeleton stacked description cards={[3]} />
     </PageSkeleton>
   );
 }

@@ -1,4 +1,4 @@
-import { months } from "@/lib/dates";
+import { monthRange } from "@/lib/dates";
 
 
 /** Next's `searchParams` page prop. */
@@ -58,13 +58,14 @@ export const attendanceFilters = (params: PageSearchParams | URLSearchParams) =>
   return { employee: get("employee"), month: get("month"), year: get("year") };
 };
 
-/** Defaults to the current month. The API stores months by name. */
+/** Days as yyyy-MM-dd, both included. Defaults to the current month. */
 export const salaryFilters = (params: PageSearchParams | URLSearchParams) => {
   const get = reader(params);
-  const today = new Date();
+  const [startDate, endDate] = [get("startDate"), get("endDate")];
   return {
-    year: get("year") ?? today.getFullYear().toString(),
-    month: get("month") ?? months[today.getMonth()],
+    ...(startDate && endDate ? { startDate, endDate } : monthRange(new Date())),
+    employee: get("employee"),
+    page: get("page"),
   };
 };
 

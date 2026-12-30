@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useErrorMessage } from "@/lib/errors/use-error-message";
 import { useTranslations } from "next-intl";
-import { months } from "@/lib/dates";
+import { toDay } from "@/lib/dates";
 import { useAddSalaryPayment } from "@/queries/salaries";
 import {
   createSalaryPaymentSchema,
@@ -23,8 +23,6 @@ const AddSalaryPaymentModule: FC = () => {
   const salaryPaymentForm = useForm({
     resolver: zodResolver(createSalaryPaymentSchema()),
     defaultValues: {
-      month: months[new Date().getMonth()],
-      year: new Date().getFullYear().toString(),
       date: new Date(),
     },
   });
@@ -36,7 +34,7 @@ const AddSalaryPaymentModule: FC = () => {
 
   const onSubmit = async (data: SalaryPaymentValues) => {
     try {
-      await addSalaryPayment(data);
+      await addSalaryPayment({ ...data, date: toDay(data.date) });
       // Empty the form, so a second click can't pay twice.
       salaryPaymentForm.reset();
       toast.success("salary payment added successfully!");

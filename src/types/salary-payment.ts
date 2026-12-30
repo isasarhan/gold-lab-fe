@@ -1,5 +1,3 @@
-import { MonthEnum } from "@/lib/dates";
-
 export enum PaymentTypeEnum {
     Bonus = 'bonus',
     Advance = 'advance',
@@ -8,40 +6,24 @@ export enum PaymentTypeEnum {
     Monthly = 'monthly'
 }
 
-export interface IAddSalaryPayment {
-    employee: string
-    month: string;
-    year: string;
-    amount: number;
-    type: PaymentTypeEnum;
-    description?: string
-    date: Date
-}
-
-
-
-export interface YearMonthDate {
-    month: MonthEnum;
-    year: string;
-}
-
-interface Employee {
-    _id: string;
-    name: string;
-    salary: number;
-}
-
 export interface ISalaryPayment {
-    date: Date
+    _id: string
+    /** The employee as they were when paid. */
+    employee: { _id: string; name: string; salary: number }
+    /** The day it was paid, at midnight UTC. Read it with `fromDay`. */
+    date: string
     amount: number
     type: PaymentTypeEnum
-    description: string
+    description?: string
 }
 
-
-export interface ISalaryReport {
-    _id: string
-    date: YearMonthDate
-    employee: Employee
-    payments: ISalaryPayment[];
+export interface IAddSalaryPayment {
+    employee: string
+    /** yyyy-MM-dd */
+    date: string
+    amount: number
+    type: PaymentTypeEnum
+    description?: string
 }
+
+export type IUpdateSalaryPayment = Omit<IAddSalaryPayment, 'employee'>

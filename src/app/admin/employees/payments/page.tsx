@@ -1,10 +1,11 @@
 import Title from "@/components/common/title";
-import EmployeePaymentsModule from "@/modules/admin/salary-payments";
+import SalaryPaymentsModule from "@/modules/admin/salary-payments";
 import { auth } from "@/auth";
 import { canRead, canWrite } from "@/lib/permissions";
+import { employeeOptions, employeePickerOptions } from "@/queries/employees";
 import { PageSearchParams, salaryFilters } from "@/queries/filters";
 import Prefetch from "@/queries/prefetch";
-import { salaryReportsOptions } from "@/queries/salaries";
+import { salaryPaymentsOptions } from "@/queries/salaries";
 import React, { FC } from "react";
 
 export interface EmployeePaymentsPageProps {
@@ -14,6 +15,7 @@ export interface EmployeePaymentsPageProps {
 const EmployeePaymentsPage: FC<EmployeePaymentsPageProps> = async ({ searchParams }) => {
   const [params, session] = await Promise.all([searchParams, auth()]);
   const role = session?.user?.role;
+  const filters = salaryFilters(params);
   const canAdd = canWrite(role, 'salary-payment');
 
   return (
@@ -24,9 +26,13 @@ const EmployeePaymentsPage: FC<EmployeePaymentsPageProps> = async ({ searchParam
         url={canAdd ? "/admin/employees/payments/add" : undefined}
       />
       <Prefetch
-        queries={(http) => (canRead(role, 'salary-payment') ? [salaryReportsOptions(salaryFilters(params), http)] : [])}
+        queries={(http) => [
+          employeePickerOptions("", http),
+          ...(filters.employee ? [employeeOptions(filters.employee, http)] : []),
+          ...(canRead(role, 'salary-payment') ? [salaryPaymentsOptions(filters, http)] : []),
+        ]}
       >
-        <EmployeePaymentsModule canModify={canAdd} />
+        <SalaryPaymentsModule canModify={canAdd} />
       </Prefetch>
     </>
   );
