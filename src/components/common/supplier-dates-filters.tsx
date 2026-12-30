@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useSupplierSelect } from "@/hooks/use-supplier-select";
 import { useUrlFilters } from "@/hooks/use-url-filters";
+import { endOfDay } from "date-fns";
 import { useForm } from "react-hook-form";
 import FormAutocomplete from "./form/autocomplete";
 
@@ -46,7 +47,8 @@ const SupplierDatesfilter = () => {
         if (!(data[name] instanceof Date)) return setError(name, { message: "Enter a full date (dd/mm/yyyy)" });
       }
       params.append("startDate", data.startDate.toISOString());
-      params.append("endDate", data.endDate.toISOString());
+      // The picked day is included, up to its last moment.
+      params.append("endDate", endOfDay(data.endDate).toISOString());
     }
     setFilters(params);
   };

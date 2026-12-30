@@ -7,6 +7,7 @@ import { months, years } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import React, { FC } from "react";
+import { endOfDay } from "date-fns";
 import { useForm } from "react-hook-form";
 
 export interface CustomerAnalyticsFilterProps {
@@ -44,7 +45,8 @@ const CustomerAnalyticsFilter: FC<CustomerAnalyticsFilterProps> = ({ className }
     if (data.month) params.append("month", data.month);
     if (data.startDate instanceof Date && data.endDate instanceof Date) {
       params.append("startDate", data.startDate.toISOString());
-      params.append("endDate", data.endDate.toISOString());
+      // The picked day is included, up to its last moment.
+      params.append("endDate", endOfDay(data.endDate).toISOString());
     }
     setFilters(params);
   };
