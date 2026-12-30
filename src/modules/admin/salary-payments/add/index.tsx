@@ -13,6 +13,7 @@ import {
   SalaryPaymentValues,
 } from "@/components/form/SalaryPaymentForm/validation";
 import SalaryPaymentForm from "@/components/form/SalaryPaymentForm";
+import { logger } from "@/lib/logging";
 
 export interface AddSalaryPaymentModuleProps {
   employees: IEmployee[];
@@ -29,7 +30,7 @@ const AddSalaryPaymentModule: FC<AddSalaryPaymentModuleProps> = ({
   });
 
   const handleError = (e: any) => {
-    console.error("error---------", e);
+    logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
     toast.error("Missing or Invalid fields!");
   };
 

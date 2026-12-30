@@ -8,6 +8,7 @@ import { updateSupplier } from "@/network/external/supplier";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createSupplierSchema } from "@/components/form/SupplierForm/validation";
 import SupplierForm from "@/components/form/SupplierForm";
+import { logger } from "@/lib/logging";
 
 export interface EditSupplierModuleProps {
   supplier: ISupplier;
@@ -22,7 +23,7 @@ const EditSupplierModule: FC<EditSupplierModuleProps> = ({ supplier }) => {
   });
 
   const handleError = (e: any) => {
-    console.error("error---------", e);
+    logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
     toast.error("Missing or Invalid fields!");
   };
 

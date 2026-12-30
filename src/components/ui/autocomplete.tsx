@@ -26,8 +26,6 @@ export interface AutocompleteProps {
 const Autocomplete: FC<AutocompleteProps> = ({ options, onChange }) => {
     const [open, setOpen] = useState(false)
     const [value, setValue] = useState("")
-    console.log('value', value);
-    
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>

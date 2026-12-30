@@ -12,6 +12,9 @@ export interface IUser {
     isApproved: boolean;
 }
 
+/** The user as stored in the NextAuth session/JWT. */
+export type SessionUser = Omit<IUser, "password">;
+
 export enum Role {
     Admin = 'admin',
     User = 'user',

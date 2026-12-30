@@ -11,6 +11,7 @@ import {
   EmployeeValues,
 } from "@/components/form/EmployeeForm/validation";
 import { addEmployee } from "@/network/external/employees";
+import { logger } from "@/lib/logging";
 
 export interface AddEmployeeModuleProps {}
 const AddEmployeeModule: FC<AddEmployeeModuleProps> = () => {
@@ -20,7 +21,7 @@ const AddEmployeeModule: FC<AddEmployeeModuleProps> = () => {
   });
 
   const handleError = (e: any) => {
-    console.error("error---------", e);
+    logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
     toast.error("Missing or Invalid fields!");
   };
 

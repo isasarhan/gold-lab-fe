@@ -9,6 +9,7 @@ import { ICustomer } from "@/types/customer";
 import { IInvoice, IOrder, Karat } from "@/types/invoice";
 import { createOrderSchema } from "@/components/form/InvoiceForm/validation";
 import InvoiceForm from "@/components/form/InvoiceForm";
+import { logger } from "@/lib/logging";
 
 interface EditInvoiceModuleProps {
   customers: ICustomer[];
@@ -43,7 +44,7 @@ const EditInvoiceModule: FC<EditInvoiceModuleProps> = ({
   });
 
   const handleError = (e: any) => {
-    console.error("error---------", e);
+    logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
     toast.error("Missing or Invalid fields!");
   };
 

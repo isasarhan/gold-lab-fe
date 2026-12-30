@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import axios from "axios";
+import { attachInterceptors } from "./axios-interceptors";
 
 const axoisServer = axios.create({ baseURL: process.env.NEXT_PUBLIC_API });
 axoisServer.interceptors.request.use(async (config) => {
@@ -10,5 +11,7 @@ axoisServer.interceptors.request.use(async (config) => {
   }
   return config;
 });
+
+attachInterceptors(axoisServer);
 
 export default axoisServer;

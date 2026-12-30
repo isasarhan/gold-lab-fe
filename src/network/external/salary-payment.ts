@@ -6,34 +6,19 @@ export const getAllSalaryPayments = async (year: string, month?: string) => {
     const query: Record<string, any> = { year };
     if (month) query['month'] = month;
 
-    try {
-        const res = await axoisServer.get('/api/salary-payment', { params: query });
-        return res.data;
-    } catch (e) {
-        console.error(e);
-        throw new Error("Failed to fetch salary payments");
-    }
+    const res = await axoisServer.get('/api/salary-payment', { params: query });
+    return res.data;
 }
 
 export const getSalaryPaymentsByEmployee = async (id: string, year: string, month?: string) => {
     const query: Record<string, any> = { year };
     if (month) query['month'] = month;
 
-    try {
-        const res = await axoisServer.get(`/api/salary-payment/employee/${id}`, { params: query });
-        return res.data;
-    } catch (e) {
-        console.error(e);
-        throw new Error("Failed to fetch salary payments");
-    }
+    const res = await axoisServer.get(`/api/salary-payment/employee/${id}`, { params: query });
+    return res.data;
 }
 
 export const addSalaryPayment = async (payment: IAddSalaryPayment) => {
-    try {
-        const res = await axiosClient.post('/api/salary-payment/add', payment);
-        return res.data;
-    } catch (e) {
-        console.error(e);
-        throw new Error("Failed to add salary payment");
-    }
+    const res = await axiosClient.post('/api/salary-payment/add', payment);
+    return res.data;
 }

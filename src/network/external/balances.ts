@@ -4,33 +4,18 @@ import { IBalance, IBalanceUpdate } from "@/types/balance";
 import axiosClient from "@/lib/axios-client";
 
 export const getAllBalances = async (query?: Record<string, any>) => {
-    try {
-        const res = await axoisServer.get('/api/balances', { params: query });
-        return res.data;
-    } catch (e) {
-        console.error(e);
-        throw new Error("Failed to fetch Balances");
-    }
+    const res = await axoisServer.get('/api/balances', { params: query });
+    return res.data;
 }
 
 export const getBalancesTotal = async (query?: Record<string, any>) => {
-    try {
-        const res = await axoisServer.get('/api/balances/total', { params: query });
-        return res.data;
-    } catch (e) {
-        console.error(e);
-        throw new Error("Failed to fetch Balances");
-    }
+    const res = await axoisServer.get('/api/balances/total', { params: query });
+    return res.data;
 }
 
 export const getBalanceByCustomer = async (customerId: string) => {
-    try {
-        const res = await axoisServer.get(`/api/balances/customer/${customerId}`);
-        return res.data;
-    } catch (e) {
-        console.error(e);
-        throw new Error("Failed to fetch Balance");
-    }
+    const res = await axoisServer.get(`/api/balances/customer/${customerId}`);
+    return res.data;
 }
 
 // Browser-side variant; resolves to null when the customer has no balance yet.
@@ -38,38 +23,22 @@ export const getBalanceByCustomerClient = async (customerId: string): Promise<IB
     try {
         const res = await axiosClient.get(`/api/balances/customer/${customerId}`);
         return res.data || null;
-    } catch (e) {
-        console.error(e);
+    } catch {
         return null;
     }
 }
 
 export const getBalanceById = async (id: string) => {
-    try {
-        const res = await axoisServer.get(`/api/balances/${id}`);
-        return res.data;
-    } catch (e) {
-        console.error(e);
-        throw new Error("Failed to fetch Balances");
-    }
+    const res = await axoisServer.get(`/api/balances/${id}`);
+    return res.data;
 }
 
 export const addBalance = async (balance: Partial<IBalance>) => {
-    try {
-        const res = await axiosClient.post('/api/balances/add', balance);
-        return res.data;
-    } catch (e) {
-        console.error(e);
-        throw new Error("Failed to fetch Balances");
-    }
+    const res = await axiosClient.post('/api/balances/add', balance);
+    return res.data;
 }
 
 export const updateBalance = async (id: string, balance: Partial<IBalanceUpdate>) => {
-    try {
-        const res = await axiosClient.put(`/api/balances/${id}`, balance);
-        return res.data;
-    } catch (e) {
-        console.error(e);
-        throw new Error("Failed to fetch Balances");
-    }
+    const res = await axiosClient.put(`/api/balances/${id}`, balance);
+    return res.data;
 }

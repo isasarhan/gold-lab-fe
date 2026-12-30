@@ -9,6 +9,7 @@ import {
   createSupplierSchema,
   SupplierValues,
 } from "@/components/form/SupplierForm/validation";
+import { logger } from "@/lib/logging";
 
 const AddSupplierModule = () => {
   const supplierForm = useForm({
@@ -17,7 +18,7 @@ const AddSupplierModule = () => {
   });
 
   const handleError = (e: any) => {
-    console.error("error---------", e);
+    logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
     toast.error("Missing or Invalid fields!");
   };
 

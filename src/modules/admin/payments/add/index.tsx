@@ -11,6 +11,7 @@ import {
   SupplyPaymentValues,
 } from "@/components/form/SupplyPaymentForm/validation";
 import SupplyPaymentForm from "@/components/form/SupplyPaymentForm";
+import { logger } from "@/lib/logging";
 
 export interface AddPaymentModuleProps {
   suppliers: ISupplier[];
@@ -25,7 +26,7 @@ const AddPaymentModule: FC<AddPaymentModuleProps> = ({ suppliers }) => {
   });
 
   const handleError = (e: any) => {
-    console.error("error---------", e);
+    logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
     toast.error("Missing or Invalid fields!");
   };
 

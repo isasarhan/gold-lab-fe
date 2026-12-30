@@ -8,6 +8,7 @@ import FilePreview from "./file-icon"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { LoadingSpinner } from "../loading-spinner"
+import { logger } from "@/lib/logging";
 
 type FileWithPreview = File & {
     preview?: string
@@ -34,8 +35,6 @@ export function FileUpload({
     const [isUploading, setIsUploading] = useState(false)
     const hiddenInputRef = useRef<HTMLInputElement | null>(null);
 
-    console.log('file', file);
-    
     const onClickUploader = () => {
         if (hiddenInputRef.current) {
             hiddenInputRef.current.click();
@@ -48,9 +47,9 @@ export function FileUpload({
             setIsUploading(true)
             onUpload(file).then(()=>{
                 setFile(null)
-            })
+            }).catch((e) => logger.error("File upload failed", e))
         } catch (e) {
-            console.log(e);
+            logger.error("File upload failed", e);
         }
         finally {
             setTimeout(()=>{

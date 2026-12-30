@@ -11,6 +11,7 @@ import {
   CustomerValues,
 } from "@/components/form/CustomerForm/validation";
 import { addCustomer } from "@/network/external/customers";
+import { logger } from "@/lib/logging";
 
 export interface AddCustomerModuleProps {}
 const AddCustomerModule: FC<AddCustomerModuleProps> = () => {
@@ -20,7 +21,7 @@ const AddCustomerModule: FC<AddCustomerModuleProps> = () => {
   });
 
   const handleError = (e: any) => {
-    console.error("error---------", e);
+    logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
     toast.error("Missing or Invalid fields!");
   };
 

@@ -11,6 +11,7 @@ import {
   EmployeeValues,
 } from "@/components/form/EmployeeForm/validation";
 import { updateEmployee } from "@/network/external/employees";
+import { logger } from "@/lib/logging";
 
 export interface EditEmployeeModuleProps {
   employee: IEmployee;
@@ -23,7 +24,7 @@ const EditEmployeeModule: FC<EditEmployeeModuleProps> = ({ employee }) => {
   });
 
   const handleError = (e: any) => {
-    console.error("error---------", e);
+    logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
     toast.error("Missing or Invalid fields!");
   };
 
