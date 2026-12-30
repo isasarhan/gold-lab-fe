@@ -31,7 +31,7 @@ const DatePicker: FC<DatePickerProps> = ({ placeholder, onChange }) => {
                     </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
-                <Calendar mode="single" selected={value} onSelect={handleChange} initialFocus />
+                <Calendar mode="single" selected={value} onSelect={handleChange} autoFocus />
             </PopoverContent>
         </Popover>
     )

@@ -83,9 +83,9 @@ const FormDate = <T extends FieldValues>({
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
                   <Calendar
-                    {...field}
                     mode="single"
-                    selected={field.value}
+                    selected={isValid(field.value) ? field.value : undefined}
+                    defaultMonth={isValid(field.value) ? field.value : undefined}
                     onSelect={field.onChange}
                     captionLayout="dropdown"
                     {...props}

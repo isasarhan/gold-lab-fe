@@ -3,6 +3,8 @@ import { addReceiptBulk } from "@/network/external/receipts";
 import { getBalanceByCustomerClient } from "@/network/external/balances";
 import { ICustomer } from "@/types/customer";
 import React, { FC, useState } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -60,12 +62,15 @@ const AddReceiptModule: FC<AddReceiptModuleProps> = ({ customers }) => {
   const handleSave = async () => {
     const batch = withHeader();
     try {
-      await addReceiptBulk(batch.receipts);
+      const created = await addReceiptBulk(batch.receipts);
       toast.success("Payments added successfully!");
 
       const base = receiptSlip({ ...batch, customerName: customerName(batch.customer) });
       const balance = await getBalanceByCustomerClient(batch.customer);
-      flow.onSaved({ ...base, ...slipBalances(balance, base.totals, { saved: true, sign: -1 }) });
+      flow.onSaved(
+        { ...base, ...slipBalances(balance, base.totals, { saved: true, sign: -1 }) },
+        Array.isArray(created) ? created[0]?._id : undefined,
+      );
     } catch (e: any) {
       toast.error(e.message);
     }
@@ -116,6 +121,13 @@ const AddReceiptModule: FC<AddReceiptModuleProps> = ({ customers }) => {
         title="Add a new receipt?"
         description="Yes clears the form for a new receipt. No keeps this receipt on screen."
         confirmLabel="Yes, new receipt"
+        extra={
+          flow.savedId && (
+            <Button asChild variant="link" className="px-0">
+              <Link href={`/admin/receipts/${flow.savedId}`}>View receipt</Link>
+            </Button>
+          )
+        }
       />
     </>
   );
