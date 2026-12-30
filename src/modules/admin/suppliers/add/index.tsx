@@ -4,6 +4,8 @@ import { useForm } from "react-hook-form";
 import { addSupplier } from "@/network/external/supplier";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useErrorMessage } from "@/lib/errors/use-error-message";
+import { useTranslations } from "next-intl";
 import SupplierForm from "@/components/form/SupplierForm";
 import {
   createSupplierSchema,
@@ -12,6 +14,8 @@ import {
 import { logger } from "@/lib/logging";
 
 const AddSupplierModule = () => {
+  const getErrorMessage = useErrorMessage();
+  const tErrors = useTranslations("errors");
   const supplierForm = useForm({
     mode: "onBlur",
     resolver: zodResolver(createSupplierSchema()),
@@ -19,7 +23,7 @@ const AddSupplierModule = () => {
 
   const handleError = (e: any) => {
     logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
-    toast.error("Missing or Invalid fields!");
+    toast.error(tErrors("form.fixFields"));
   };
 
   const handleSubmit = async (data: SupplierValues) => {
@@ -29,7 +33,7 @@ const AddSupplierModule = () => {
       });
       toast.success("Supplier added successfully!");
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   };
 

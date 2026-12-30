@@ -9,6 +9,7 @@ import FormPassword from "@/components/common/form/password";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 export interface LoginModuleProps {}
 
@@ -20,6 +21,7 @@ const DiamondIcon = ({ className }: { className?: string }) => (
 );
 
 const LoginModule: FC<LoginModuleProps> = () => {
+  const tErrors = useTranslations("errors");
   const router = useRouter();
   const form = useForm({
     resolver: zodResolver(loginSchema),
@@ -34,7 +36,11 @@ const LoginModule: FC<LoginModuleProps> = () => {
       password,
     });
     if (result?.error) {
-      toast.error("Invalid email or password, or account not approved yet");
+      toast.error(
+        result.error === "CredentialsSignin"
+          ? tErrors("auth.invalidCredentials")
+          : tErrors("api.unexpected"),
+      );
       return;
     }
     toast.success("Logged In Successfully");

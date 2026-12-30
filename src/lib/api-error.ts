@@ -5,6 +5,8 @@ const REQUEST_ID_HEADER = "x-request-id";
 /** A failed API call, carrying what the backend said (status, message, request id). */
 export class ApiError extends Error {
   readonly status: number;
+  /** The API's messages as sent; validation errors have one per problem. */
+  readonly messages: string[];
   readonly code?: string;
   readonly requestId?: string;
   readonly method?: string;
@@ -12,11 +14,12 @@ export class ApiError extends Error {
 
   constructor(
     message: string,
-    opts: { status: number; code?: string; requestId?: string; method?: string; path?: string; cause?: unknown },
+    opts: { status: number; messages?: string[]; code?: string; requestId?: string; method?: string; path?: string; cause?: unknown },
   ) {
     super(message, { cause: opts.cause });
     this.name = "ApiError";
     this.status = opts.status;
+    this.messages = opts.messages ?? [];
     this.code = opts.code;
     this.requestId = opts.requestId;
     this.method = opts.method;
@@ -53,6 +56,7 @@ export class ApiError extends Error {
     // Authorization header, and Next/Sentry print or upload an error's cause.
     return new ApiError(message, {
       status,
+      messages: data?.message ? [data.message].flat() : [],
       code: error.code,
       requestId,
       method: error.config?.method?.toUpperCase(),

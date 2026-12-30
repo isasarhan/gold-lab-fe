@@ -7,6 +7,7 @@ import { IInvoice, IِAddInvoice } from "@/types/invoice";
 import { useRouter } from "next/navigation";
 import React, { FC, useMemo } from "react";
 import { toast } from "sonner";
+import { useErrorMessage } from "@/lib/errors/use-error-message";
 import CustomerDatesfilter from "@/components/common/customer-dates-filters";
 
 export interface InvoicesModuleProps {
@@ -21,6 +22,7 @@ export interface InvoicesModuleProps {
 }
 
 const InvoicesModule: FC<InvoicesModuleProps> = ({ data, customers, canModify = false }) => {
+  const getErrorMessage = useErrorMessage();
   const router = useRouter();
 
   const handleDelete = async (item: IInvoice) => {
@@ -30,7 +32,7 @@ const InvoicesModule: FC<InvoicesModuleProps> = ({ data, customers, canModify = 
         router.refresh();
       });
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   };
 

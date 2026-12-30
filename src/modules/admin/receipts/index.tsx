@@ -8,6 +8,7 @@ import React, { FC, useMemo } from 'react';
 import { deleteReceipt } from '@/network/external/receipts';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { useErrorMessage } from "@/lib/errors/use-error-message";
 
 export interface ReceiptsModuleProps {
     customers: ICustomer[]
@@ -21,6 +22,7 @@ export interface ReceiptsModuleProps {
 }
 
 const ReceiptsModule: FC<ReceiptsModuleProps> = ({ data, customers, canModify = false }) => {
+    const getErrorMessage = useErrorMessage();
     const router = useRouter()
 
     const handleDelete = async (item: IِReceipt) => {
@@ -31,7 +33,7 @@ const ReceiptsModule: FC<ReceiptsModuleProps> = ({ data, customers, canModify = 
             })
 
         } catch (e: any) {
-            toast.error(e.message);
+            toast.error(getErrorMessage(e));
         }
     }
 

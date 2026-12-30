@@ -6,6 +6,8 @@ import React, { FC } from "react";
 import { useForm } from "react-hook-form";
 import { Currency } from "@/types/receipts";
 import { toast } from "sonner";
+import { useErrorMessage } from "@/lib/errors/use-error-message";
+import { useTranslations } from "next-intl";
 import {
   createSupplyPaymentSchema,
   SupplyPaymentValues,
@@ -17,6 +19,8 @@ export interface AddPaymentModuleProps {
   suppliers: ISupplier[];
 }
 const AddPaymentModule: FC<AddPaymentModuleProps> = ({ suppliers }) => {
+  const getErrorMessage = useErrorMessage();
+  const tErrors = useTranslations("errors");
   const supplyPaymentForm = useForm({
     resolver: zodResolver(createSupplyPaymentSchema()),
     defaultValues: {
@@ -27,7 +31,7 @@ const AddPaymentModule: FC<AddPaymentModuleProps> = ({ suppliers }) => {
 
   const handleError = (e: any) => {
     logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
-    toast.error("Missing or Invalid fields!");
+    toast.error(tErrors("form.fixFields"));
   };
 
   const handleSave = async (payments: SupplyPaymentValues[]) => {
@@ -36,7 +40,7 @@ const AddPaymentModule: FC<AddPaymentModuleProps> = ({ suppliers }) => {
         toast.success("Payments added successfully!");
       });
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   };
 

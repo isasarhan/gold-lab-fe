@@ -7,6 +7,7 @@ import { dateFormatter } from '@/lib/dateFormatter';
 import { Badge } from '@/components/ui/badge';
 import { deleteOrder } from '@/network/external/orders';
 import { toast } from 'sonner';
+import { useErrorMessage } from "@/lib/errors/use-error-message";
 import { useRouter } from 'next/navigation';
 import { IBalance } from '@/types/balance';
 import PrintSlipDialog from '@/components/print/print-slip-dialog';
@@ -18,6 +19,7 @@ export interface ViewInvoiceModuleProps {
   balance: IBalance | null;
 }
 const ViewInvoiceModule: FC<ViewInvoiceModuleProps> = ({ invoice, balance }) => {
+  const getErrorMessage = useErrorMessage();
   const router = useRouter()
   const t = useTranslations('print.dialog');
   const slip = useMemo(() => {
@@ -40,7 +42,7 @@ const ViewInvoiceModule: FC<ViewInvoiceModuleProps> = ({ invoice, balance }) => 
       })
 
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   }
   return (

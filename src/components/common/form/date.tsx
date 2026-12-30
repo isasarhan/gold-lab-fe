@@ -16,7 +16,18 @@ import { Control, Controller, FieldValues, Path } from "react-hook-form";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { format, isValid } from "date-fns";
+import { format, isValid, parse } from "date-fns";
+
+/**
+ * A complete, real dd/mm/yyyy date becomes a Date; anything else stays as typed.
+ * Empty is null, not undefined: react-hook-form shows the default value again for undefined.
+ */
+const parseDateInput = (text: string) => {
+  if (!text) return null;
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(text)) return text;
+  const date = parse(text, "dd/MM/yyyy", new Date());
+  return isValid(date) ? date : text;
+};
 
 export interface FormDateProps<T extends FieldValues> {
   control: Control<T>;
@@ -52,23 +63,11 @@ const FormDate = <T extends FieldValues>({
                 value={
                   field.value && isValid(field.value)
                     ? format(field.value, "dd/MM/yyyy")
-                    : field.value
+                    : (field.value ?? "")
                 }
                 placeholder={format(new Date(), "dd/MM/yyyy")}
                 className="bg-background pr-10"
-                onChange={(e) => {
-                  const date = e.target.value;
-                  const [day, month, year] = date.split("/");
-
-                  const validDate = new Date(
-                    Number(year),
-                    Number(month) - 1,
-                    Number(day),
-                  );
-
-                  if (isValid(validDate)) field.onChange(validDate);
-                  field.onChange(date);
-                }}
+                onChange={(e) => field.onChange(parseDateInput(e.target.value))}
               />
               <Popover>
                 <PopoverTrigger asChild>
@@ -86,7 +85,7 @@ const FormDate = <T extends FieldValues>({
                     mode="single"
                     selected={isValid(field.value) ? field.value : undefined}
                     defaultMonth={isValid(field.value) ? field.value : undefined}
-                    onSelect={field.onChange}
+                    onSelect={(date) => field.onChange(date ?? null)}
                     captionLayout="dropdown"
                     {...props}
                   />

@@ -5,6 +5,8 @@ import { useForm } from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useErrorMessage } from "@/lib/errors/use-error-message";
+import { useTranslations } from "next-intl";
 import CustomerForm from "@/components/form/CustomerForm";
 import {
   createCustomerSchema,
@@ -15,6 +17,8 @@ import { logger } from "@/lib/logging";
 
 export interface AddCustomerModuleProps {}
 const AddCustomerModule: FC<AddCustomerModuleProps> = () => {
+  const getErrorMessage = useErrorMessage();
+  const tErrors = useTranslations("errors");
   const customerForm = useForm({
     mode: "onBlur",
     resolver: zodResolver(createCustomerSchema()),
@@ -22,7 +26,7 @@ const AddCustomerModule: FC<AddCustomerModuleProps> = () => {
 
   const handleError = (e: any) => {
     logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
-    toast.error("Missing or Invalid fields!");
+    toast.error(tErrors("form.fixFields"));
   };
 
   const handleSubmit = async (data: CustomerValues) => {
@@ -30,7 +34,7 @@ const AddCustomerModule: FC<AddCustomerModuleProps> = () => {
       await addCustomer(data);
       toast.success("Customer added successfully!");
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   };
 

@@ -5,6 +5,8 @@ import { Card, CardDescription, CardHeader } from "@/components/ui/card";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useErrorMessage } from "@/lib/errors/use-error-message";
+import { useTranslations } from "next-intl";
 import { IEmployee } from "@/types/employee";
 import { months } from "@/lib/dates";
 import { addSalaryPayment } from "@/network/external/salary-payment";
@@ -21,6 +23,8 @@ export interface AddSalaryPaymentModuleProps {
 const AddSalaryPaymentModule: FC<AddSalaryPaymentModuleProps> = ({
   employees,
 }) => {
+  const getErrorMessage = useErrorMessage();
+  const tErrors = useTranslations("errors");
   const salaryPaymentForm = useForm({
     resolver: zodResolver(createSalaryPaymentSchema()),
     defaultValues: {
@@ -31,7 +35,7 @@ const AddSalaryPaymentModule: FC<AddSalaryPaymentModuleProps> = ({
 
   const handleError = (e: any) => {
     logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
-    toast.error("Missing or Invalid fields!");
+    toast.error(tErrors("form.fixFields"));
   };
 
   const onSubmit = async (data: SalaryPaymentValues) => {
@@ -39,7 +43,7 @@ const AddSalaryPaymentModule: FC<AddSalaryPaymentModuleProps> = ({
       await addSalaryPayment(data);
       toast.success("salary payment added successfully!");
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   };
 

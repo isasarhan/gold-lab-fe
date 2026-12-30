@@ -8,6 +8,7 @@ import React, { FC, useMemo } from 'react';
 import { deleteSupply } from '@/network/external/supplies';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { useErrorMessage } from "@/lib/errors/use-error-message";
 
 export interface SuppliesModuleProps {
     suppliers: ISupplier[]
@@ -21,6 +22,7 @@ export interface SuppliesModuleProps {
 }
 
 const SuppliesModule: FC<SuppliesModuleProps> = ({ data, suppliers, canModify = false }) => {
+    const getErrorMessage = useErrorMessage();
     const router = useRouter()
 
     const handleDelete = async (item: ISupply) => {
@@ -31,7 +33,7 @@ const SuppliesModule: FC<SuppliesModuleProps> = ({ data, suppliers, canModify = 
             })
 
         } catch (e: any) {
-            toast.error(e.message);
+            toast.error(getErrorMessage(e));
         }
     }
 

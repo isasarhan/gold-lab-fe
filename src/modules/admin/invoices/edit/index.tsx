@@ -4,6 +4,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useErrorMessage } from "@/lib/errors/use-error-message";
+import { useTranslations } from "next-intl";
 import { updateInvoice } from "@/network/external/invoices";
 import { ICustomer } from "@/types/customer";
 import { IInvoice, IOrder, Karat } from "@/types/invoice";
@@ -20,6 +22,8 @@ const EditInvoiceModule: FC<EditInvoiceModuleProps> = ({
   customers,
   invoice,
 }) => {
+  const getErrorMessage = useErrorMessage();
+  const tErrors = useTranslations("errors");
   const router = useRouter();
 
   const [orders, setOrders] = useState<IOrder[]>(() =>
@@ -45,7 +49,7 @@ const EditInvoiceModule: FC<EditInvoiceModuleProps> = ({
 
   const handleError = (e: any) => {
     logger.debug("Form validation failed", { fields: Object.keys(e ?? {}) });
-    toast.error("Missing or Invalid fields!");
+    toast.error(tErrors("form.fixFields"));
   };
 
   const handleSave = async () => {
@@ -62,7 +66,7 @@ const EditInvoiceModule: FC<EditInvoiceModuleProps> = ({
         router.refresh();
       });
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   };
 

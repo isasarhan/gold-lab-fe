@@ -3,6 +3,7 @@ import React, { FC, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { useErrorMessage } from "@/lib/errors/use-error-message";
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Table from '@/components/common/table';
@@ -24,6 +25,7 @@ export interface ViewReceiptModuleProps {
 }
 
 const ViewReceiptModule: FC<ViewReceiptModuleProps> = ({ receipt, lines, balance, canModify = false }) => {
+  const getErrorMessage = useErrorMessage();
   const router = useRouter();
   const t = useTranslations('print.dialog');
 
@@ -45,7 +47,7 @@ const ViewReceiptModule: FC<ViewReceiptModuleProps> = ({ receipt, lines, balance
       if (item._id === receipt._id) router.push('/admin/receipts');
       else router.refresh();
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(getErrorMessage(e));
     }
   };
 

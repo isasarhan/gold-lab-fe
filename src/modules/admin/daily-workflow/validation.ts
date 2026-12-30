@@ -5,9 +5,9 @@ import { Karat } from "@/types/invoice";
 
 const dailyReportSchema = z.object({
     date: z.date(),
-    from: z.nativeEnum(Sector),
-    to: z.nativeEnum(Sector),
-    karat: z.nativeEnum(Karat),
+    from: z.enum(Sector),
+    to: z.enum(Sector),
+    karat: z.enum(Karat),
     weight: z.coerce.number(),
     quantity: z.coerce.number().optional(),
     description: z.string().optional(),
