@@ -21,7 +21,7 @@ const toFilter = (supplier: string | null, startDate: string | null, endDate: st
 });
 
 const SupplierDatesfilter = () => {
-  const { searchParams, setFilters } = useUrlFilters(true);
+  const { searchParams, setFilters } = useUrlFilters();
   const suppliers = useSupplierSelect();
   const supplier = searchParams.get("supplier");
   const startDate = searchParams.get("startDate");

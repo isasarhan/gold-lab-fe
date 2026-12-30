@@ -1,3 +1,6 @@
+import { months } from "@/lib/dates";
+
+
 /** Next's `searchParams` page prop. */
 export type PageSearchParams = Record<string, string | string[] | undefined>;
 
@@ -25,7 +28,8 @@ export const balanceFilters = (params: PageSearchParams | URLSearchParams) => {
   return { searchTerm: get("query"), sort: get("sort"), page: get("page") };
 };
 
-export const customerFilters = (params: PageSearchParams | URLSearchParams) => {
+/** Filters of the plain lists (customers, employees). */
+export const listFilters = (params: PageSearchParams | URLSearchParams) => {
   const get = reader(params);
   return { searchTerm: get("query"), page: get("page") };
 };
@@ -48,3 +52,22 @@ export const supplierTransactionFilters = (params: PageSearchParams | URLSearchP
 };
 
 export type SupplierTransactionFilters = ReturnType<typeof supplierTransactionFilters>;
+
+export const attendanceFilters = (params: PageSearchParams | URLSearchParams) => {
+  const get = reader(params);
+  return { employee: get("employee"), month: get("month"), year: get("year") };
+};
+
+/** Defaults to the current month. The API stores months by name. */
+export const salaryFilters = (params: PageSearchParams | URLSearchParams) => {
+  const get = reader(params);
+  const today = new Date();
+  return {
+    year: get("year") ?? today.getFullYear().toString(),
+    month: get("month") ?? months[today.getMonth()],
+  };
+};
+
+export type SalaryFilters = ReturnType<typeof salaryFilters>;
+
+export const userFilters = (params: PageSearchParams | URLSearchParams) => ({ searchTerm: reader(params)("query") });

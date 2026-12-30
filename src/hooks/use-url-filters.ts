@@ -1,25 +1,19 @@
 import { useCallback } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 /**
- * Reads and writes the page's filters in the URL.
- *
- * `shallow` changes the URL without asking the Next server for the page again. Use it when the
- * page loads its data in the browser (TanStack Query). Pages that still read `searchParams` on
- * the server need the default.
+ * Reads and writes the page's filters in the URL. The page loads its data in the browser, so changing
+ * the URL doesn't ask the Next server for the page again.
  */
-export const useUrlFilters = (shallow = false) => {
+export const useUrlFilters = () => {
   const pathname = usePathname();
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const setFilters = useCallback(
     (params: URLSearchParams) => {
-      const url = `${pathname}?${params.toString()}`;
-      if (shallow) window.history.pushState(null, "", url);
-      else router.push(url);
+      window.history.pushState(null, "", `${pathname}?${params.toString()}`);
     },
-    [pathname, router, shallow],
+    [pathname],
   );
 
   /** Changes one filter and keeps the others. */

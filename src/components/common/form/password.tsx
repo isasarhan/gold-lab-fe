@@ -56,6 +56,8 @@ const FormPassword = <T extends FieldValues>({
             <div className="relative">
               <Input
                 {...field}
+              // A cleared field is undefined, and React would leave the old text on screen.
+              value={field.value ?? ""}
                 {...props}
                 type={showPassword ? "text" : "password"}
                 id={id}

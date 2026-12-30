@@ -39,6 +39,8 @@ const FormInput = <T extends FieldValues>({
             <FieldLabel htmlFor={formId}>{label}</FieldLabel>
             <Input
               {...field}
+              // A cleared field is undefined, and React would leave the old text on screen.
+              value={field.value ?? ""}
               id={formId}
               {...props}
               aria-invalid={fieldState.invalid}

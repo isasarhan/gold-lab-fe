@@ -176,7 +176,7 @@ const SupplyForm: FC<SupplyFormProps> = ({
                 type="button"
                 onClick={handleSave}
                 loading={isLoading}
-                disabled={isLoading || supplies.length === 0}
+                disabled={supplies.length === 0}
               >
                 Save Receipt
               </Button>

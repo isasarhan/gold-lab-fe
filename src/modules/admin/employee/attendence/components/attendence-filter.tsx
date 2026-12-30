@@ -1,32 +1,29 @@
 "use client";
 import FormSelect from "@/components/common/form/select";
 import { Button } from "@/components/ui/button";
-import { Form } from "@/components/ui/form";
-import { MonthEnum, months, years } from "@/lib/dates";
-import { IEmployee } from "@/types/employee";
-import { usePathname, useRouter } from "next/navigation";
-import React, { FC } from "react";
+import { months, years } from "@/lib/dates";
+import { useEmployeeSelect } from "@/hooks/use-employee-select";
+import { useUrlFilters } from "@/hooks/use-url-filters";
+import React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-export interface AttendenceFiltersProps {
-  employees: IEmployee[];
-}
-
 interface Filter {
   employee: string;
-  month?: number;
-  year?: number;
+  month?: string;
+  year?: string;
 }
 
-const AttendenceFilters: FC<AttendenceFiltersProps> = ({ employees }) => {
-  const pathName = usePathname();
-  const router = useRouter();
+const AttendenceFilters = () => {
+  const { searchParams, setFilters } = useUrlFilters();
+  const employees = useEmployeeSelect();
   const form = useForm<Filter>({
     mode: "onBlur",
     defaultValues: {
-      month: new Date().getMonth(),
-      year: new Date().getFullYear(),
+      employee: searchParams.get("employee") ?? undefined,
+      // The API counts months from 1.
+      month: searchParams.get("month") ?? `${new Date().getMonth() + 1}`,
+      year: searchParams.get("year") ?? `${new Date().getFullYear()}`,
     },
   });
   const { handleSubmit } = form;
@@ -38,10 +35,10 @@ const AttendenceFilters: FC<AttendenceFiltersProps> = ({ employees }) => {
     }
     const params = new URLSearchParams();
     if (data.employee) params.append("employee", data.employee);
-    if (data.month) params.append("month", data.month.toString());
-    if (data.year) params.append("year", data.year.toString());
+    if (data.month) params.append("month", data.month);
+    if (data.year) params.append("year", data.year);
 
-    router.push(`${pathName}?${params.toString()}`);
+    setFilters(params);
   };
 
   return (
@@ -51,18 +48,13 @@ const AttendenceFilters: FC<AttendenceFiltersProps> = ({ employees }) => {
             control={form.control}
             name="employee"
             label="Employee"
-            placeholder="Select employee"
-            options={employees.map((employee) => ({
-              key: employee._id,
-              value: employee._id!,
-              label: employee.name,
-            }))}
+            placeholder={employees.emptyText ?? "Select employee"}
+            options={employees.options}
           />
           <FormSelect
             control={form.control}
             name="year"
             label="Year"
-            defaultValue={new Date().getFullYear().toString()}
             placeholder="Select year"
             options={years.map((year) => ({
               key: `${year}`,
@@ -75,12 +67,8 @@ const AttendenceFilters: FC<AttendenceFiltersProps> = ({ employees }) => {
             control={form.control}
             name="month"
             label="Month"
-            placeholder="Select Type"
-            defaultValue={months[new Date().getMonth()]}
-            options={Object.values(MonthEnum).map((month) => ({
-              label: month,
-              value: month,
-            }))}
+            placeholder="Select month"
+            options={months.map((month, index) => ({ label: month, value: `${index + 1}` }))}
           />
 
           <Button className="mt-3" type="submit">

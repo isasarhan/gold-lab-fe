@@ -13,13 +13,14 @@ import Link from "next/link";
 import { Download } from "lucide-react";
 import { toast } from "sonner";
 import { useErrorMessage } from "@/lib/errors/use-error-message";
-import { uploadAttendenceXlsx } from "@/network/external/attendences";
+import { useUploadAttendances } from "@/queries/attendances";
 export interface EmployeeAttendeceUploadModuleProps {}
 
 const EmployeeAttendeceUploadModule: FC<
   EmployeeAttendeceUploadModuleProps
 > = () => {
   const getErrorMessage = useErrorMessage();
+  const { mutateAsync: uploadAttendenceXlsx } = useUploadAttendances();
   const handleUpload = async (file: File) => {
     try {
       await uploadAttendenceXlsx(file);

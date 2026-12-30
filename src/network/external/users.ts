@@ -1,14 +1,14 @@
+import type { AxiosInstance } from "axios";
 import axiosClient from "@/lib/axios-client";
-import axoisServer from "@/lib/axios-server";
 import { IUser } from "@/types/user";
 
-export const getAllUsers = async (query?: Record<string, any>) => {
-    const res = await axoisServer.get('/api/users', { params: query });
+export const getAllUsers = async (query?: Record<string, any>, http: AxiosInstance = axiosClient) => {
+    const res = await http.get('/api/users', { params: query });
     return res.data;
 }
 
-export const getUserById = async (id: string) => {
-    const res = await axoisServer.get(`/api/users/${id}`);
+export const getUserById = async (id: string, http: AxiosInstance = axiosClient) => {
+    const res = await http.get(`/api/users/${id}`);
     return res.data;
 }
 

@@ -4,7 +4,6 @@ import React, { FC, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { AddDailyReportSchema } from "../validation";
-import { Form } from "@/components/ui/form";
 import { Card } from "@/components/ui/card";
 import FormSelect from "@/components/common/form/select";
 import { IReport, Sector } from "@/types/daily-workflow";
@@ -17,17 +16,21 @@ import ConfirmDialog from "@/components/common/discard-dialog";
 import ReportTable from "../components/report-table";
 import { toast } from "sonner";
 import { useErrorMessage } from "@/lib/errors/use-error-message";
-import { addDailyWorkflow } from "@/network/external/daily-workflow";
+import { startOfToday } from "date-fns";
+import { useAddDailyReport } from "@/queries/daily-reports";
 
 export interface AddDailyWorkflowModuleProps {}
 
 const AddDailyWorkflowModule: FC<AddDailyWorkflowModuleProps> = () => {
   const getErrorMessage = useErrorMessage();
+  const { mutateAsync: addDailyWorkflow, isPending } = useAddDailyReport();
   const [reports, setReports] = useState<IReport[]>([]);
 
   const form = useForm({
     mode: "onBlur",
     resolver: zodResolver(AddDailyReportSchema),
+    // Midnight, like a date picked in the filter: the API looks reports up by day.
+    defaultValues: { karat: Karat.K18, date: startOfToday() },
   });
   const { handleSubmit, watch } = form;
 
@@ -43,10 +46,10 @@ const AddDailyWorkflowModule: FC<AddDailyWorkflowModuleProps> = () => {
       await addDailyWorkflow({
         reports,
         date: watch("date"),
-      }).then(() => {
-        toast.success("Report added successfully!");
-        // handleDiscardInvoice()
       });
+      toast.success("Report added successfully!");
+      // Saved items leave the list, so a second click can't save them again.
+      setReports([]);
     } catch (e: any) {
       toast.error(getErrorMessage(e));
     }
@@ -55,6 +58,7 @@ const AddDailyWorkflowModule: FC<AddDailyWorkflowModuleProps> = () => {
     setReports([]);
     form.reset({
       karat: Karat.K18,
+      date: watch("date"),
     });
   };
   const handleEditReport = (report: IReport, index: number) => {
@@ -97,7 +101,6 @@ const AddDailyWorkflowModule: FC<AddDailyWorkflowModuleProps> = () => {
                 control={form.control}
                 name="date"
                 label="Date"
-                defaultValue={new Date()}
                 placeholder="Pick a date"
               />
             </div>
@@ -158,7 +161,7 @@ const AddDailyWorkflowModule: FC<AddDailyWorkflowModuleProps> = () => {
                   Discard Report
                 </Button>
               </ConfirmDialog>
-              <Button type="button" onClick={handleSave}>
+              <Button type="button" onClick={handleSave} loading={isPending} disabled={reports.length === 0}>
                 Save Report
               </Button>
             </div>

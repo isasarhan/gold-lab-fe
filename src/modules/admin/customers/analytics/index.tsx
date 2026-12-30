@@ -44,7 +44,7 @@ export interface CustomerAnalyticsSectionProps {
 }
 
 const CustomerAnalytics: FC<CustomerAnalyticsSectionProps> = ({ customerId }) => {
-  const { searchParams } = useUrlFilters(true);
+  const { searchParams } = useUrlFilters();
   const filters = analyticsFilters(searchParams);
   const revenue = useQuery(customerRevenueOptions(customerId, filters.year));
   const receipts = useQuery(customerReceiptsOptions(customerId, filters.year));

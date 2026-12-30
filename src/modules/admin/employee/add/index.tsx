@@ -12,13 +12,14 @@ import {
   createEmployeeSchema,
   EmployeeValues,
 } from "@/components/form/EmployeeForm/validation";
-import { addEmployee } from "@/network/external/employees";
+import { useAddEmployee } from "@/queries/employees";
 import { logger } from "@/lib/logging";
 
 export interface AddEmployeeModuleProps {}
 const AddEmployeeModule: FC<AddEmployeeModuleProps> = () => {
   const getErrorMessage = useErrorMessage();
   const tErrors = useTranslations("errors");
+  const { mutateAsync: addEmployee, isPending } = useAddEmployee();
   const employeeForm = useForm({
     mode: "onBlur",
     resolver: zodResolver(createEmployeeSchema()),
@@ -49,6 +50,7 @@ const AddEmployeeModule: FC<AddEmployeeModuleProps> = () => {
         form={employeeForm}
         onSubmit={handleSubmit}
         onError={handleError}
+        isLoading={isPending}
       />
     </Card>
   );

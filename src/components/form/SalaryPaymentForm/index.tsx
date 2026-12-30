@@ -4,7 +4,7 @@ import { CardContent } from "@/components/ui/card";
 import FormInput from "@/components/common/form/input";
 import { Button } from "@/components/ui/button";
 import { SalaryPaymentValues } from "./validation";
-import { IEmployee } from "@/types/employee";
+import { useEmployeeSelect } from "@/hooks/use-employee-select";
 import FormAutocomplete from "@/components/common/form/autocomplete";
 import FormDate from "@/components/common/form/date";
 import FormSelect from "@/components/common/form/select";
@@ -12,18 +12,14 @@ import { MonthEnum, months, years } from "@/lib/dates";
 import { PaymentTypeEnum } from "@/types/salary-payment";
 import FormTextArea from "@/components/common/form/textarea";
 
-interface SalaryPaymentFormProps extends FormTypes<SalaryPaymentValues> {
-  employees: IEmployee[];
-}
-
-const SalaryPaymentForm: FC<SalaryPaymentFormProps> = ({
+const SalaryPaymentForm: FC<FormTypes<SalaryPaymentValues>> = ({
   form,
-  employees,
   onSubmit,
   onError,
   isLoading,
 }) => {
   const { control, handleSubmit } = form;
+  const employees = useEmployeeSelect();
   return (
     <>
       <form onSubmit={handleSubmit(onSubmit, onError)}>
@@ -35,16 +31,12 @@ const SalaryPaymentForm: FC<SalaryPaymentFormProps> = ({
                 name="employee"
                 label="Employeer"
                 placeholder="Select employee"
-                options={employees.map((customer) => ({
-                  key: customer._id,
-                  value: customer._id!,
-                  label: customer.name,
-                }))}
+                options={employees.options}
+                emptyText={employees.emptyText}
               />
               <FormDate
                 control={control}
                 name="date"
-                defaultValue={new Date()}
                 label="Date"
                 placeholder="Pick a date"
               />

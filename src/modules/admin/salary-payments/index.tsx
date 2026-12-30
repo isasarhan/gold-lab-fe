@@ -1,23 +1,37 @@
-import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card';
-import { ISalaryReport } from '@/types/salary-payment';
+"use client";
+import { Card, CardContent } from '@/components/ui/card';
+import QueryContent from '@/components/common/query-content';
+import { useUrlFilters } from '@/hooks/use-url-filters';
+import { salaryFilters } from '@/queries/filters';
+import { salaryReportsOptions } from '@/queries/salaries';
+import { useQuery } from '@tanstack/react-query';
 import React, { FC } from 'react';
 import PaymentsDialog from './components/payments-dialog';
 import { Pen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import ReportsFilter from './components/reports-filter';
+import SalaryCardsSkeleton, { SALARY_GRID } from './skeleton';
+import { cn } from '@/lib/utils';
 
 export interface EmployeePaymentsModuleProps {
-    reports: ISalaryReport[]
     canModify?: boolean;
 }
 
-const EmployeePaymentsModule: FC<EmployeePaymentsModuleProps> = ({ reports, canModify = false }) => {
+const EmployeePaymentsModule: FC<EmployeePaymentsModuleProps> = ({ canModify = false }) => {
+    const { searchParams } = useUrlFilters();
+    const query = useQuery(salaryReportsOptions(salaryFilters(searchParams)));
 
     return (
         <div className='flex flex-col gap-5'>
-            <ReportsFilter />
-            <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
+            {/* The key makes the form follow the URL, e.g. when going back. */}
+            <ReportsFilter key={searchParams.toString()} />
+            <QueryContent query={query} skeleton={<SalaryCardsSkeleton />}>
+                {(reports) => (
+            <div aria-busy={query.isPlaceholderData} className={cn(SALARY_GRID, query.isPlaceholderData && 'opacity-60')}>
+                {reports.length === 0 && (
+                    <p className="col-span-full py-10 text-center text-sm text-muted-foreground">No salary payments for this month.</p>
+                )}
                 {
                     reports.map((report) => {
                         return (
@@ -42,6 +56,8 @@ const EmployeePaymentsModule: FC<EmployeePaymentsModuleProps> = ({ reports, canM
                     })
                 }
             </div>
+                )}
+            </QueryContent>
         </div>
     );
 };

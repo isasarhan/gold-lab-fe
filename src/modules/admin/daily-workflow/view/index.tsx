@@ -6,7 +6,6 @@ import FormSelect from "@/components/common/form/select";
 import FormTextArea from "@/components/common/form/textarea";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Form } from "@/components/ui/form";
 import { IDailyWorkflow, IReport, Sector } from "@/types/daily-workflow";
 import { Karat } from "@/types/invoice";
 import React, { FC, useState } from "react";
@@ -17,15 +16,27 @@ import ReportTable from "../components/report-table";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AddDailyReportSchema } from "../validation";
 import * as z from "zod";
-import { updateDailyWorkflow } from "@/network/external/daily-workflow";
+import { useQuery } from "@tanstack/react-query";
+import QueryContent from "@/components/common/query-content";
+import FormSkeleton from "@/components/common/skeletons/form-skeleton";
+import { dailyReportEditOptions, useUpdateDailyReport } from "@/queries/daily-reports";
 
 export interface ViewDailyWorkflowModuleProps {
-  report: IDailyWorkflow;
+  id: string;
 }
 
-const ViewDailyWorkflowModule: FC<ViewDailyWorkflowModuleProps> = ({
-  report,
-}) => {
+const ViewDailyWorkflowModule: FC<ViewDailyWorkflowModuleProps> = ({ id }) => {
+  const query = useQuery(dailyReportEditOptions(id));
+
+  return (
+    <QueryContent query={query} skeleton={<FormSkeleton heading={false} cards={[3, 5]} />}>
+      {(report) => <EditDailyReportForm report={report} />}
+    </QueryContent>
+  );
+};
+
+const EditDailyReportForm: FC<{ report: IDailyWorkflow }> = ({ report }) => {
+  const { mutateAsync: updateDailyWorkflow, isPending } = useUpdateDailyReport();
   const getErrorMessage = useErrorMessage();
   const [reports, setReports] = useState<IReport[]>(report.reports);
 
@@ -33,7 +44,8 @@ const ViewDailyWorkflowModule: FC<ViewDailyWorkflowModuleProps> = ({
     mode: "onBlur",
     resolver: zodResolver(AddDailyReportSchema),
     defaultValues: {
-      date: report.date,
+      karat: Karat.K18,
+      date: new Date(report.date),
     },
   });
   const { handleSubmit, watch } = form;
@@ -47,13 +59,8 @@ const ViewDailyWorkflowModule: FC<ViewDailyWorkflowModuleProps> = ({
 
   const handleSave = async () => {
     try {
-      await updateDailyWorkflow(report._id!, {
-        reports,
-        date: watch("date"),
-      }).then(() => {
-        toast.success("Report updated successfully!");
-        // handleDiscardInvoice()
-      });
+      await updateDailyWorkflow({ id: report._id!, report: { reports, date: watch("date") } });
+      toast.success("Report updated successfully!");
     } catch (e: any) {
       toast.error(getErrorMessage(e));
     }
@@ -62,6 +69,7 @@ const ViewDailyWorkflowModule: FC<ViewDailyWorkflowModuleProps> = ({
     setReports([]);
     form.reset({
       karat: Karat.K18,
+      date: watch("date"),
     });
   };
   const handleEditReport = (report: IReport, index: number) => {
@@ -103,7 +111,6 @@ const ViewDailyWorkflowModule: FC<ViewDailyWorkflowModuleProps> = ({
             <FormDate
               control={form.control}
               name="date"
-              defaultValue={report.date}
               label="Date"
               placeholder="Pick a date"
             />
@@ -165,7 +172,7 @@ const ViewDailyWorkflowModule: FC<ViewDailyWorkflowModuleProps> = ({
                 Discard Report
               </Button>
             </ConfirmDialog>
-            <Button type="button" onClick={handleSave}>
+            <Button type="button" onClick={handleSave} loading={isPending} disabled={reports.length === 0}>
               Update Report
             </Button>
           </div>

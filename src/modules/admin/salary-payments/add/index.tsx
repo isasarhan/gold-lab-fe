@@ -7,9 +7,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useErrorMessage } from "@/lib/errors/use-error-message";
 import { useTranslations } from "next-intl";
-import { IEmployee } from "@/types/employee";
 import { months } from "@/lib/dates";
-import { addSalaryPayment } from "@/network/external/salary-payment";
+import { useAddSalaryPayment } from "@/queries/salaries";
 import {
   createSalaryPaymentSchema,
   SalaryPaymentValues,
@@ -17,12 +16,8 @@ import {
 import SalaryPaymentForm from "@/components/form/SalaryPaymentForm";
 import { logger } from "@/lib/logging";
 
-export interface AddSalaryPaymentModuleProps {
-  employees: IEmployee[];
-}
-const AddSalaryPaymentModule: FC<AddSalaryPaymentModuleProps> = ({
-  employees,
-}) => {
+const AddSalaryPaymentModule: FC = () => {
+  const { mutateAsync: addSalaryPayment, isPending } = useAddSalaryPayment();
   const getErrorMessage = useErrorMessage();
   const tErrors = useTranslations("errors");
   const salaryPaymentForm = useForm({
@@ -30,6 +25,7 @@ const AddSalaryPaymentModule: FC<AddSalaryPaymentModuleProps> = ({
     defaultValues: {
       month: months[new Date().getMonth()],
       year: new Date().getFullYear().toString(),
+      date: new Date(),
     },
   });
 
@@ -41,6 +37,8 @@ const AddSalaryPaymentModule: FC<AddSalaryPaymentModuleProps> = ({
   const onSubmit = async (data: SalaryPaymentValues) => {
     try {
       await addSalaryPayment(data);
+      // Empty the form, so a second click can't pay twice.
+      salaryPaymentForm.reset();
       toast.success("salary payment added successfully!");
     } catch (e: any) {
       toast.error(getErrorMessage(e));
@@ -58,7 +56,7 @@ const AddSalaryPaymentModule: FC<AddSalaryPaymentModuleProps> = ({
         form={salaryPaymentForm}
         onSubmit={onSubmit}
         onError={handleError}
-        employees={employees}
+        isLoading={isPending}
       />
     </Card>
   );

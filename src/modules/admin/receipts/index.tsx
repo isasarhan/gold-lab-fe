@@ -19,7 +19,7 @@ export interface ReceiptsModuleProps {
 
 const ReceiptsModule: FC<ReceiptsModuleProps> = ({ canModify = false }) => {
     const getErrorMessage = useErrorMessage();
-    const { searchParams } = useUrlFilters(true);
+    const { searchParams } = useUrlFilters();
     const { mutateAsync: deleteReceipt } = useDeleteReceipt();
 
     const filters = transactionFilters(searchParams);
@@ -38,7 +38,7 @@ const ReceiptsModule: FC<ReceiptsModuleProps> = ({ canModify = false }) => {
 
     return (
         <div className="flex flex-col gap-3 pb-7">
-            <CustomerDatesfilter shallow />
+            <CustomerDatesfilter />
             <QueryContent
                 query={query}
                 // The API only lists receipts once a customer is chosen, so there's no total bar before that.
@@ -52,7 +52,6 @@ const ReceiptsModule: FC<ReceiptsModuleProps> = ({ canModify = false }) => {
                         pages={receipts.pages}
                         total={receipts.total}
                         isUpdating={query.isPlaceholderData}
-                        shallow
                     />
                 )}
             </QueryContent>
