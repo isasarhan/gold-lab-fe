@@ -2,12 +2,14 @@ import { ColumnDef } from '@tanstack/react-table';
 import { IِReceipt } from '@/types/receipts';
 import { dateFormatter } from '@/lib/dateFormatter';
 import ConfirmDialog from '@/components/common/discard-dialog';
-import { Trash } from 'lucide-react';
+import { Eye, Trash } from 'lucide-react';
+import Link from 'next/link';
 import React from 'react';
 
 export const createReceiptColumns = (
   onDelete: (item: IِReceipt) => void,
   canModify: boolean = false,
+  { showView = true }: { showView?: boolean } = {},
 ): ColumnDef<IِReceipt>[] => [
   {
     header: 'Invoice #',
@@ -34,6 +36,17 @@ export const createReceiptColumns = (
     header: 'Date',
     cell: ({ row }) => <div>{dateFormatter(row.original.date.toString())}</div>,
   },
+  ...(showView ? [
+    {
+      id: 'view',
+      header: 'View',
+      cell: ({ row }: { row: any }) => (
+        <Link href={`/admin/receipts/${row.original._id}`}>
+          <Eye />
+        </Link>
+      ),
+    } as ColumnDef<IِReceipt>,
+  ] : []),
   ...(canModify ? [
     {
       id: 'delete',
