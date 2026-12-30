@@ -4,11 +4,11 @@ import {
   defaultShouldDehydrateQuery,
   dehydrate,
   FetchQueryOptions,
-  HydrationBoundary,
   QueryClient,
 } from "@tanstack/react-query";
 import type { AxiosInstance } from "axios";
 import axoisServer from "@/lib/axios-server";
+import PrefetchBoundary from "./prefetch-boundary";
 
 export interface PrefetchProps {
   /**
@@ -39,7 +39,7 @@ const Prefetch: FC<PrefetchProps> = ({ queries, children }) => {
 
   for (const query of queries(axoisServer)) void client.prefetchQuery(query);
 
-  return <HydrationBoundary state={dehydrate(client)}>{children}</HydrationBoundary>;
+  return <PrefetchBoundary state={dehydrate(client)}>{children}</PrefetchBoundary>;
 };
 
 export default Prefetch;
