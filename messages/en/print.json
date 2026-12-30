@@ -1,0 +1,55 @@
+{
+  "slip": {
+    "title": "Goods delivery / receipt",
+    "number": "No.",
+    "customer": "Customer",
+    "date": "Date",
+    "totalGold": "Total ramli",
+    "totalCash": "Total amount",
+    "previousBalance": "Previous balance",
+    "currentBalance": "Current balance",
+    "perItem": "per item"
+  },
+  "invoiceColumns": {
+    "item": "Item",
+    "ramli": "Ramli",
+    "karat": "Karat",
+    "grossWeight": "Gross weight",
+    "fee": "Fee",
+    "amount": "Amount"
+  },
+  "receiptColumns": {
+    "description": "Description",
+    "weight": "Weight",
+    "karat": "Karat",
+    "ramli": "Ramli",
+    "amount": "Amount",
+    "currency": "Currency"
+  },
+  "itemTypes": {
+    "gormet": "Gourmet",
+    "lazer": "Laser",
+    "boul": "Boul",
+    "lock": "Lock",
+    "stamp": "Stamp",
+    "ramle": "Ramli",
+    "forza": "Forza",
+    "weddingRing": "Wedding ring",
+    "ring": "Ring",
+    "bracelet": "Bracelet",
+    "necklace": "Necklace",
+    "bangle": "Bangle",
+    "other": "Other"
+  },
+  "dialog": {
+    "paperSize": "Paper size",
+    "print": "Print",
+    "preview": "Preview",
+    "draftNotice": "Draft — not saved yet.",
+    "sizes": {
+      "a5Landscape": "A5 (landscape)",
+      "a5": "A5",
+      "a4": "A4"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "slip": {
+    "title": "تسليم / استلام بضاعة",
+    "number": "Nr.",
+    "customer": "حضرة السيد",
+    "date": "في",
+    "totalGold": "مجموع الرملي",
+    "totalCash": "مجموع المبلغ",
+    "previousBalance": "رصيد سابق",
+    "currentBalance": "رصيد حالي",
+    "perItem": "قطعة"
+  },
+  "invoiceColumns": {
+    "item": "الصنف",
+    "ramli": "الرملي",
+    "karat": "عيار",
+    "grossWeight": "وزن قائم",
+    "fee": "أجرة",
+    "amount": "المبلغ"
+  },
+  "receiptColumns": {
+    "description": "البيان",
+    "weight": "الوزن",
+    "karat": "العيار",
+    "ramli": "الرملي",
+    "amount": "المبلغ",
+    "currency": "العملة"
+  },
+  "itemTypes": {
+    "gormet": "غورميت",
+    "lazer": "ليزر",
+    "boul": "بول",
+    "lock": "قفل",
+    "stamp": "دمغة",
+    "ramle": "رملي",
+    "forza": "فورزا",
+    "weddingRing": "محبس",
+    "ring": "خاتم",
+    "bracelet": "إسوارة",
+    "necklace": "سنسال",
+    "bangle": "مبرومة",
+    "other": "أخرى"
+  },
+  "dialog": {
+    "paperSize": "حجم الورق",
+    "print": "طباعة",
+    "preview": "معاينة",
+    "draftNotice": "مسودة — لم تُحفظ بعد.",
+    "sizes": {
+      "a5Landscape": "A5 (أفقي)",
+      "a5": "A5",
+      "a4": "A4"
+    }
+  }
+}

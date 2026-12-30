@@ -8,6 +8,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { RefreshCcw, Search } from "lucide-react";
 import { usePathname, useRouter } from 'next/navigation';
 import { ModeToggle } from './mode-toggle';
+import { LocaleSwitcher } from './locale-switcher';
 
 interface AdminHeaderProps { }
 
@@ -40,6 +41,7 @@ const AdminHeader: FC<AdminHeaderProps> = () => {
                     variant="outline" size="icon" onClick={handleRefresh}>
                     <RefreshCcw />
                 </Button>
+                <LocaleSwitcher />
                 <ModeToggle />
             </div>
         </header>

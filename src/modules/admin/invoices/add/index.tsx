@@ -1,59 +1,132 @@
 "use client";
-import React, { FC } from "react";
+import React, { FC, useState } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { addInvoice } from "@/network/external/invoices";
+import { getBalanceByCustomerClient } from "@/network/external/balances";
 import { ICustomer } from "@/types/customer";
-import { Karat } from "@/types/invoice";
+import { IOrder } from "@/types/invoice";
 import {
   createOrderSchema,
   OrderValues,
 } from "@/components/form/InvoiceForm/validation";
-import InvoiceForm from "@/components/form/InvoiceForm";
+import InvoiceForm, { INVOICE_ITEM_DEFAULTS } from "@/components/form/InvoiceForm";
+import { Button } from "@/components/ui/button";
+import AddAnotherDialog from "@/components/common/add-another-dialog";
+import PrintSlipDialog from "@/components/print/print-slip-dialog";
+import SlipPreviewButton from "@/components/print/slip-preview-button";
+import { useSavePrintFlow } from "@/hooks/use-save-print-flow";
+import { slipBalances } from "@/components/print/slip-balances";
+import { invoiceSlip } from "@/modules/admin/invoices/components/invoice-slip";
 
 interface AddInvoiceModuleProps {
   customers: ICustomer[];
 }
 
 const AddInvoiceModule: FC<AddInvoiceModuleProps> = ({ customers }) => {
-  const orderForm = useForm({
+  const orderForm = useForm<OrderValues>({
     resolver: zodResolver(createOrderSchema()),
-    defaultValues: {
-      karat: Karat.K18,
-      perItem: 0,
-      quantity: 1,
-      weight: 0,
-    },
+    defaultValues: INVOICE_ITEM_DEFAULTS,
   });
+
+  const [orders, setOrders] = useState<IOrder[]>([]);
+  const flow = useSavePrintFlow();
+
+  const handleOrdersChange = (next: IOrder[]) => {
+    setOrders(next);
+    flow.onItemsChange();
+  };
+
+  const customerName = (id?: string) =>
+    customers.find((c) => c._id === id)?.name ?? "";
+
+  // Customer / invoice # / date come from the details card and apply to every item.
+  const withHeader = () => {
+    const { customer, invoiceNb, date } = orderForm.getValues();
+    return {
+      customer,
+      invoiceNb,
+      date,
+      orders: orders.map((order) => ({ ...order, customer, invoiceNb, date })),
+    };
+  };
 
   const handleError = (e: any) => {
     console.error("error---------", e);
     toast.error("Missing or Invalid fields!");
   };
 
-  const handleSave = async (orders: OrderValues[]) => {
+  const handleSave = async () => {
+    const invoice = withHeader();
     try {
-      await addInvoice({
-        orders,
-        invoiceNb: orders[0].invoiceNb,
-        customer: orders[0].customer,
-        date: orders[0].date,
-      }).then(() => {
-        toast.success("Invoice added successfully!");
-      });
+      const created = await addInvoice(invoice);
+      toast.success("Invoice added successfully!");
+
+      const base = invoiceSlip({ ...invoice, customerName: customerName(invoice.customer) });
+      const balance = await getBalanceByCustomerClient(invoice.customer);
+      flow.onSaved(
+        { ...base, ...slipBalances(balance, base.totals, { saved: true, sign: 1 }) },
+        created?._id,
+      );
     } catch (e: any) {
       toast.error(e.message);
     }
+  };
+
+  const startNewInvoice = () => {
+    setOrders([]);
+    orderForm.reset({ ...INVOICE_ITEM_DEFAULTS, date: new Date() });
+    flow.startNew();
   };
 
   return (
     <>
       <InvoiceForm
         form={orderForm}
+        orders={orders}
+        onOrdersChange={handleOrdersChange}
         customers={customers}
         onSubmit={handleSave}
         onError={handleError}
+        saved={flow.saved}
+        preview={
+          <SlipPreviewButton
+            title="Invoice preview"
+            sign={1}
+            disabled={orders.length === 0}
+            getSlip={() => {
+              const invoice = withHeader();
+              return {
+                slip: invoiceSlip({ ...invoice, customerName: customerName(invoice.customer) }),
+                customerId: invoice.customer,
+              };
+            }}
+          />
+        }
+      />
+      <PrintSlipDialog
+        slip={flow.slip}
+        title={`Invoice #${flow.slip?.number ?? ""} saved`}
+        description="The invoice was saved. Print it now, or close this window to continue."
+        open={flow.printOpen}
+        onOpenChange={flow.onPrintOpenChange}
+      />
+      <AddAnotherDialog
+        open={flow.askOpen}
+        onOpenChange={flow.onAskOpenChange}
+        onConfirm={startNewInvoice}
+        title="Add a new invoice?"
+        description="Yes clears the form for a new invoice. No keeps this invoice on screen."
+        confirmLabel="Yes, new invoice"
+        extra={
+          flow.savedId && (
+            <Button asChild variant="link" className="px-0">
+              <Link href={`/admin/invoices/${flow.savedId}`}>View invoice</Link>
+            </Button>
+          )
+        }
       />
     </>
   );

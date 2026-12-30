@@ -1,6 +1,6 @@
 'use client'
 import { IInvoice, IOrder } from '@/types/invoice';
-import React, { FC } from 'react';
+import React, { FC, useMemo } from 'react';
 import OrderTable from '../components/order-table';
 import { Card, CardContent } from '@/components/ui/card';
 import { dateFormatter } from '@/lib/dateFormatter';
@@ -8,11 +8,27 @@ import { Badge } from '@/components/ui/badge';
 import { deleteOrder } from '@/network/external/orders';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
+import { IBalance } from '@/types/balance';
+import PrintSlipDialog from '@/components/print/print-slip-dialog';
+import { slipBalances } from '@/components/print/slip-balances';
+import { invoiceSlip } from '../components/invoice-slip';
+import { useTranslations } from 'next-intl';
 export interface ViewInvoiceModuleProps {
   invoice: IInvoice;
+  balance: IBalance | null;
 }
-const ViewInvoiceModule: FC<ViewInvoiceModuleProps> = ({ invoice }) => {
+const ViewInvoiceModule: FC<ViewInvoiceModuleProps> = ({ invoice, balance }) => {
   const router = useRouter()
+  const t = useTranslations('print.dialog');
+  const slip = useMemo(() => {
+    const base = invoiceSlip({
+      invoiceNb: invoice.invoiceNb,
+      customerName: invoice.customer?.name ?? '',
+      date: invoice.date,
+      orders: invoice.orders,
+    });
+    return { ...base, ...slipBalances(balance, base.totals, { saved: true, sign: 1 }) };
+  }, [invoice, balance]);
   const handleEditOrder = async (data: IOrder, index: number) => {
 
   }
@@ -29,6 +45,14 @@ const ViewInvoiceModule: FC<ViewInvoiceModuleProps> = ({ invoice }) => {
   }
   return (
     <div>
+      <div className="mb-4 flex justify-end">
+        <PrintSlipDialog
+          slip={slip}
+          title={`Invoice #${invoice.invoiceNb}`}
+          triggerLabel={t("print")}
+          description="Previous balance is calculated as current balance minus this invoice, so it is only exact for the customer's latest invoice."
+        />
+      </div>
       <div className="grid w-full grid-cols-1 gap-3 mb-6 sm:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardContent className="text-center text-sm font-medium">

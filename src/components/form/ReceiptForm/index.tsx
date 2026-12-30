@@ -1,4 +1,4 @@
-import { useState, type FC } from "react";
+import { useState, type FC, type ReactNode } from "react";
 import { ReceiptValues } from "./validation";
 import { Card } from "@/components/ui/card";
 import FormInput from "@/components/common/form/input";
@@ -6,20 +6,35 @@ import { Button } from "@/components/ui/button";
 import FormAutocomplete from "@/components/common/form/autocomplete";
 import FormDate from "@/components/common/form/date";
 import FormSelect from "@/components/common/form/select";
-import ConfirmDialog from "@/components/common/discard-dialog";
+import FormActionBar from "@/components/common/form-action-bar";
 import FormTextArea from "@/components/common/form/textarea";
-import { parseReceiptKarat } from "@/lib/parseKarat";
+import { computeReceiptTotals } from "@/lib/invoiceTotals";
 import { UseFormReturn } from "react-hook-form";
 import { Currency } from "@/types/receipts";
 import { ICustomer } from "@/types/customer";
 import ReceiptTable from "@/modules/admin/receipts/components/receipt-table";
+import { Plus } from "lucide-react";
+
+export const RECEIPT_ITEM_DEFAULTS: Partial<ReceiptValues> = {
+  karat: 995,
+  weight: 0,
+  cash: 0,
+  currency: Currency.Usd,
+};
 
 interface ReceiptFormProps {
   isLoading?: boolean;
   form: UseFormReturn<ReceiptValues>;
-  onSubmit: (receipts: ReceiptValues[]) => void | Promise<void>;
+  /** The receipt's items; owned by the page. */
+  receipts: ReceiptValues[];
+  onReceiptsChange: (receipts: ReceiptValues[]) => void;
+  onSubmit: () => void | Promise<void>;
   onError?: (error: any) => void;
   customers: ICustomer[];
+  /** Extra page-level actions (e.g. a Preview button), shown in the top bar. */
+  preview?: ReactNode;
+  /** The current items were already saved: Save is disabled until they change. */
+  saved?: boolean;
 }
 const ReceiptForm: FC<ReceiptFormProps> = ({
   form,
@@ -27,55 +42,72 @@ const ReceiptForm: FC<ReceiptFormProps> = ({
   onSubmit,
   onError,
   isLoading,
+  receipts,
+  onReceiptsChange,
+  preview,
+  saved,
 }) => {
   const { control, handleSubmit, reset } = form;
-  const [receipts, setReceipts] = useState<ReceiptValues[]>([]);
+  const [saving, setSaving] = useState(false);
 
   const addToReceipts = async (data: ReceiptValues) => {
     reset({
+      ...RECEIPT_ITEM_DEFAULTS,
       customer: data.customer,
       date: data.date,
       invoiceNb: data.invoiceNb,
-      karat: 995,
-      currency: Currency.Usd,
     });
-    setReceipts((prev) => [...prev, data]);
+    onReceiptsChange([...receipts, data]);
   };
   const handleEditReceipt = (receipt: ReceiptValues, index: number) => {
-    setReceipts((prevReceipts) => prevReceipts.filter((_, i) => i !== index));
+    onReceiptsChange(receipts.filter((_, i) => i !== index));
     reset(receipt);
   };
   const handleDeleteReceipt = (index: number) => {
-    setReceipts((prevReceipts) => prevReceipts.filter((_, i) => i !== index));
+    onReceiptsChange(receipts.filter((_, i) => i !== index));
   };
   const handleDiscardReceipt = () => {
-    setReceipts([]);
-    reset({
-      karat: 995,
-    });
+    onReceiptsChange([]);
+    reset({ ...RECEIPT_ITEM_DEFAULTS, date: new Date() });
   };
-  const getTotals = () => {
-    return receipts.reduce(
-      (total, receipt) => {
-        return {
-          gold:
-            total.gold +
-            (receipt?.weight
-              ? receipt?.weight * parseReceiptKarat(receipt.karat!)
-              : 0),
-          cash: total.cash + (receipt?.cash || 0),
-        };
-      },
-      { gold: 0, cash: 0 },
-    );
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await onSubmit();
+    } finally {
+      setSaving(false);
+    }
   };
+
+  const totals = computeReceiptTotals(receipts);
+
   return (
     <>
       <form
         onSubmit={handleSubmit(addToReceipts, onError)}
         className="space-y-3"
       >
+        <FormActionBar
+          summary={
+            <>
+              <span className="font-semibold text-foreground">{receipts.length}</span>{" "}
+              {receipts.length === 1 ? "item" : "items"} ·{" "}
+              <span className="font-semibold text-foreground">{totals.gold.toFixed(2)} gr</span> ·{" "}
+              <span className="font-semibold text-foreground">{totals.cash.toFixed(2)} $</span>
+            </>
+          }
+          extra={preview}
+          saveLabel="Save Receipt"
+          onSave={handleSave}
+          saving={saving || isLoading}
+          saved={saved}
+          canSave={receipts.length > 0}
+          discardTitle="Discard Receipt"
+          discardDescription="Are you sure you want to discard this receipt? All items will be removed."
+          onDiscard={handleDiscardReceipt}
+        />
         <Card className="p-5">
+          <h2 className="text-base font-semibold">Receipt details</h2>
           <div className="flex gap-3 flex-col lg:flex-row">
             <div className="flex items-start lg:w-1/3 ">
               <FormAutocomplete
@@ -110,6 +142,7 @@ const ReceiptForm: FC<ReceiptFormProps> = ({
           </div>
         </Card>
         <Card className="p-5">
+          <h2 className="text-base font-semibold">Add item</h2>
           <div className="flex gap-3 flex-col lg:flex-row">
             <div className="flex items-end lg:w-1/3">
               <FormInput
@@ -158,41 +191,10 @@ const ReceiptForm: FC<ReceiptFormProps> = ({
             placeholder="Enter description"
           />
 
-          <div className="flex justify-between flex-col lg:flex-row">
-            <div className="mb-3 lg:mb-0">
-              <Button variant={"secondary"} type="submit">
-                Add
-              </Button>
-            </div>
-            <div className="flex gap-3">
-              <ConfirmDialog
-                onConfirm={handleDiscardReceipt}
-                text="Discard Receipt"
-                title="Discard Receipt"
-                description="Are you sure you want to discard receipt?"
-              >
-                <Button type="button" variant={"destructive"}>
-                  Discard Receipt
-                </Button>
-              </ConfirmDialog>
-              <Button
-                type="button"
-                onClick={() => onSubmit(receipts)}
-                loading={isLoading}
-              >
-                Save Receipt
-              </Button>
-            </div>
-          </div>
-        </Card>
-        <Card className="flex flex-col gap-4 lg:flex-row lg:gap-10 px-3 py-4 justify-center items-center">
-          <div className="flex items-center gap-5 justify-center text-center">
-            <span className="font-semibold">Total Weight:</span>
-            <span>{getTotals().gold.toFixed(2)} gr</span>
-          </div>
-          <div className="flex items-center gap-5 justify-center text-center">
-            <span className="font-semibold">Total Cash:</span>
-            <span>{getTotals().cash.toFixed(2)} $</span>
+          <div className="flex justify-end">
+            <Button variant={"secondary"} type="submit">
+              <Plus /> Add item
+            </Button>
           </div>
         </Card>
         <ReceiptTable

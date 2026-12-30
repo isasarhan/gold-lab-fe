@@ -1,5 +1,5 @@
 "use client";
-import { FC } from "react";
+import { FC, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -7,10 +7,7 @@ import { toast } from "sonner";
 import { updateInvoice } from "@/network/external/invoices";
 import { ICustomer } from "@/types/customer";
 import { IInvoice, IOrder, Karat } from "@/types/invoice";
-import {
-  createOrderSchema,
-  OrderValues,
-} from "@/components/form/InvoiceForm/validation";
+import { createOrderSchema } from "@/components/form/InvoiceForm/validation";
 import InvoiceForm from "@/components/form/InvoiceForm";
 
 interface EditInvoiceModuleProps {
@@ -24,11 +21,13 @@ const EditInvoiceModule: FC<EditInvoiceModuleProps> = ({
 }) => {
   const router = useRouter();
 
-  const initialOrders: IOrder[] = invoice.orders.map((order) => ({
-    ...order,
-    customer: invoice.customer._id!,
-    date: new Date(order.date),
-  }));
+  const [orders, setOrders] = useState<IOrder[]>(() =>
+    invoice.orders.map((order) => ({
+      ...order,
+      customer: invoice.customer._id!,
+      date: new Date(order.date),
+    })),
+  );
 
   const orderForm = useForm({
     resolver: zodResolver(createOrderSchema()),
@@ -48,7 +47,7 @@ const EditInvoiceModule: FC<EditInvoiceModuleProps> = ({
     toast.error("Missing or Invalid fields!");
   };
 
-  const handleSave = async (orders: OrderValues[]) => {
+  const handleSave = async () => {
     try {
       const { customer, invoiceNb, date } = orderForm.getValues();
       await updateInvoice(invoice._id, {
@@ -72,7 +71,8 @@ const EditInvoiceModule: FC<EditInvoiceModuleProps> = ({
       customers={customers}
       onSubmit={handleSave}
       onError={handleError}
-      initialOrders={initialOrders}
+      orders={orders}
+      onOrdersChange={setOrders}
       submitLabel="Update Invoice"
     />
   );

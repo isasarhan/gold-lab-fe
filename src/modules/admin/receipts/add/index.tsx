@@ -1,53 +1,120 @@
 "use client";
 import { addReceiptBulk } from "@/network/external/receipts";
+import { getBalanceByCustomerClient } from "@/network/external/balances";
 import { ICustomer } from "@/types/customer";
-import React, { FC } from "react";
+import React, { FC, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import ReceiptForm from "@/components/form/ReceiptForm";
+import ReceiptForm, { RECEIPT_ITEM_DEFAULTS } from "@/components/form/ReceiptForm";
 import {
   createReceiptSchema,
   ReceiptValues,
 } from "@/components/form/ReceiptForm/validation";
+import AddAnotherDialog from "@/components/common/add-another-dialog";
+import PrintSlipDialog from "@/components/print/print-slip-dialog";
+import SlipPreviewButton from "@/components/print/slip-preview-button";
+import { useSavePrintFlow } from "@/hooks/use-save-print-flow";
+import { slipBalances } from "@/components/print/slip-balances";
+import { receiptSlip } from "@/modules/admin/receipts/components/receipt-slip";
 
 export interface AddReceiptModuleProps {
   customers: ICustomer[];
 }
 
 const AddReceiptModule: FC<AddReceiptModuleProps> = ({ customers }) => {
-  const receiptForm = useForm({
+  const receiptForm = useForm<ReceiptValues>({
     mode: "onBlur",
     resolver: zodResolver(createReceiptSchema()),
-    defaultValues: {
-      karat: 995,
-      weight: 0,
-      cash: 0,
-    },
+    defaultValues: RECEIPT_ITEM_DEFAULTS,
   });
+
+  const [receipts, setReceipts] = useState<ReceiptValues[]>([]);
+  const flow = useSavePrintFlow();
+
+  const handleReceiptsChange = (next: ReceiptValues[]) => {
+    setReceipts(next);
+    flow.onItemsChange();
+  };
+
+  const customerName = (id?: string) =>
+    customers.find((c) => c._id === id)?.name ?? "";
+
+  // Customer / invoice # / date come from the details card and apply to every item.
+  const withHeader = () => {
+    const { customer, invoiceNb, date } = receiptForm.getValues();
+    return {
+      customer,
+      invoiceNb,
+      date,
+      receipts: receipts.map((receipt) => ({ ...receipt, customer, invoiceNb, date })),
+    };
+  };
 
   const handleError = (e: any) => {
     console.error("error---------", e);
     toast.error("Missing or Invalid fields!");
   };
 
-  const handleSave = async (receipts: ReceiptValues[]) => {
+  const handleSave = async () => {
+    const batch = withHeader();
     try {
-      await addReceiptBulk(receipts).then(() => {
-        toast.success("Payments added successfully!");
-      });
+      await addReceiptBulk(batch.receipts);
+      toast.success("Payments added successfully!");
+
+      const base = receiptSlip({ ...batch, customerName: customerName(batch.customer) });
+      const balance = await getBalanceByCustomerClient(batch.customer);
+      flow.onSaved({ ...base, ...slipBalances(balance, base.totals, { saved: true, sign: -1 }) });
     } catch (e: any) {
       toast.error(e.message);
     }
+  };
+
+  const startNewReceipt = () => {
+    setReceipts([]);
+    receiptForm.reset({ ...RECEIPT_ITEM_DEFAULTS, date: new Date() });
+    flow.startNew();
   };
 
   return (
     <>
       <ReceiptForm
         form={receiptForm}
+        receipts={receipts}
+        onReceiptsChange={handleReceiptsChange}
         customers={customers}
         onSubmit={handleSave}
         onError={handleError}
+        saved={flow.saved}
+        preview={
+          <SlipPreviewButton
+            title="Receipt preview"
+            sign={-1}
+            disabled={receipts.length === 0}
+            getSlip={() => {
+              const batch = withHeader();
+              return {
+                slip: receiptSlip({ ...batch, customerName: customerName(batch.customer) }),
+                customerId: batch.customer,
+              };
+            }}
+          />
+        }
+      />
+      <PrintSlipDialog
+        slip={flow.slip}
+        title={`Receipt #${flow.slip?.number ?? ""} saved`}
+        description="The receipt was saved. Print it now, or close this window to continue."
+        open={flow.printOpen}
+        onOpenChange={flow.onPrintOpenChange}
+      />
+      <AddAnotherDialog
+        open={flow.askOpen}
+        onOpenChange={flow.onAskOpenChange}
+        onConfirm={startNewReceipt}
+        title="Add a new receipt?"
+        description="Yes clears the form for a new receipt. No keeps this receipt on screen."
+        confirmLabel="Yes, new receipt"
       />
     </>
   );
