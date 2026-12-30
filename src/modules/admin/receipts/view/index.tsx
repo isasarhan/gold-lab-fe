@@ -1,5 +1,6 @@
 'use client'
-import React, { FC, useMemo } from 'react';
+import React, { FC, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -8,45 +9,75 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Table from '@/components/common/table';
 import { createReceiptColumns } from '@/components/columns/receipts-columns';
-import PrintSlipDialog from '@/components/print/print-slip-dialog';
-import { slipBalances } from '@/components/print/slip-balances';
+import BalanceSlipDialog from '@/components/print/balance-slip-dialog';
+import QueryContent from '@/components/common/query-content';
 import { dateFormatter } from '@/lib/dateFormatter';
-import { deleteReceipt } from '@/network/external/receipts';
-import { IBalance } from '@/types/balance';
+import { receiptBatchOptions, useDeleteReceipt } from '@/queries/receipts';
 import { IِReceipt } from '@/types/receipts';
 import { receiptSlip } from '../components/receipt-slip';
+import ReceiptViewSkeleton from './skeleton';
 
 export interface ViewReceiptModuleProps {
-  receipt: IِReceipt;
-  /** All receipt lines with the same customer + invoice # (includes `receipt`). */
-  lines: IِReceipt[];
-  balance: IBalance | null;
+  id: string;
   canModify?: boolean;
 }
 
-const ViewReceiptModule: FC<ViewReceiptModuleProps> = ({ receipt, lines, balance, canModify = false }) => {
+const ViewReceiptModule: FC<ViewReceiptModuleProps> = ({ id, canModify = false }) => {
+  // Deleting the opened line: stop refreshing it, since it's about to disappear.
+  const [closing, setClosing] = useState(false);
+  const query = useQuery({ ...receiptBatchOptions(id), enabled: !closing });
+
+  return (
+    <QueryContent query={query} skeleton={<ReceiptViewSkeleton />}>
+      {({ receipt, lines }) => (
+        <ReceiptDetails
+          receipt={receipt}
+          lines={lines}
+          canModify={canModify}
+          updating={query.isFetching || query.isError}
+          onClosingChange={setClosing}
+        />
+      )}
+    </QueryContent>
+  );
+};
+
+interface ReceiptDetailsProps {
+  receipt: IِReceipt;
+  lines: IِReceipt[];
+  canModify: boolean;
+  /** The lines on screen may be out of date, so they can't be printed yet. */
+  updating: boolean;
+  onClosingChange: (closing: boolean) => void;
+}
+
+const ReceiptDetails: FC<ReceiptDetailsProps> = ({ receipt, lines, canModify, updating, onClosingChange }) => {
   const getErrorMessage = useErrorMessage();
   const router = useRouter();
+  const { mutateAsync: deleteReceipt } = useDeleteReceipt();
   const t = useTranslations('print.dialog');
 
-  const slip = useMemo(() => {
-    const base = receiptSlip({
-      invoiceNb: receipt.invoiceNb,
-      customerName: receipt.customer?.name ?? '',
-      date: receipt.date,
-      receipts: lines,
-    });
-    return { ...base, ...slipBalances(balance, base.totals, { saved: true, sign: -1 }) };
-  }, [receipt, lines, balance]);
+  const slip = useMemo(
+    () =>
+      receiptSlip({
+        invoiceNb: receipt.invoiceNb,
+        customerName: receipt.customer?.name ?? '',
+        date: receipt.date,
+        receipts: lines,
+      }),
+    [receipt, lines],
+  );
 
   const handleDelete = async (item: IِReceipt) => {
+    const isOpenedLine = item._id === receipt._id;
+    if (isOpenedLine) onClosingChange(true);
     try {
       await deleteReceipt(item._id!);
       toast.success('Receipt line removed successfully!');
       // The opened line itself is gone: go back to the list instead of a missing page.
-      if (item._id === receipt._id) router.push('/admin/receipts');
-      else router.refresh();
+      if (isOpenedLine) router.push('/admin/receipts');
     } catch (e: any) {
+      onClosingChange(false);
       toast.error(getErrorMessage(e));
     }
   };
@@ -60,8 +91,12 @@ const ViewReceiptModule: FC<ViewReceiptModuleProps> = ({ receipt, lines, balance
   return (
     <div>
       <div className="mb-4 flex justify-end">
-        <PrintSlipDialog
+        <BalanceSlipDialog
           slip={slip}
+          customerId={receipt.customer?._id}
+          saved
+          sign={-1}
+          disabled={updating}
           title={`Receipt #${receipt.invoiceNb}`}
           triggerLabel={t('print')}
           description="Previous balance is calculated as current balance plus this receipt, so it is only exact for the customer's latest document."

@@ -1,14 +1,13 @@
-import axoisServer from "@/lib/axios-server";
 import axiosClient from "@/lib/axios-client";
 import { IِAddReceipt } from "@/types/receipts";
 
 export const getAllReceipts = async (query?: Record<string, any>) => {
-    const res = await axoisServer.get('/api/receipts', { params: query });
+    const res = await axiosClient.get('/api/receipts', { params: query });
     return res.data;
 }
 
 export const getReceiptById = async (id: string) => {
-    const res = await axoisServer.get(`/api/receipts/${id}`);
+    const res = await axiosClient.get(`/api/receipts/${id}`);
     return res.data;
 }
 

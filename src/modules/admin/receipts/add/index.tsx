@@ -1,6 +1,6 @@
 "use client";
-import { addReceiptBulk } from "@/network/external/receipts";
-import { ICustomer } from "@/types/customer";
+import { useCustomerSelect } from "@/queries/customers";
+import { useAddReceipts } from "@/queries/receipts";
 import React, { FC, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -21,13 +21,11 @@ import { useSavePrintFlow } from "@/hooks/use-save-print-flow";
 import { receiptSlip } from "@/modules/admin/receipts/components/receipt-slip";
 import { logger } from "@/lib/logging";
 
-export interface AddReceiptModuleProps {
-  customers: ICustomer[];
-}
-
-const AddReceiptModule: FC<AddReceiptModuleProps> = ({ customers }) => {
+const AddReceiptModule: FC = () => {
   const getErrorMessage = useErrorMessage();
   const tErrors = useTranslations("errors");
+  const { customers, emptyText } = useCustomerSelect();
+  const { mutateAsync: addReceipts } = useAddReceipts();
   const receiptForm = useForm<ReceiptValues>({
     mode: "onBlur",
     resolver: zodResolver(createReceiptSchema()),
@@ -65,7 +63,7 @@ const AddReceiptModule: FC<AddReceiptModuleProps> = ({ customers }) => {
   const handleSave = async () => {
     const batch = withHeader();
     try {
-      const created = await addReceiptBulk(batch.receipts);
+      const created = await addReceipts(batch.receipts);
       toast.success("Payments added successfully!");
 
       setSavedCustomer(batch.customer);
@@ -92,6 +90,7 @@ const AddReceiptModule: FC<AddReceiptModuleProps> = ({ customers }) => {
         receipts={receipts}
         onReceiptsChange={handleReceiptsChange}
         customers={customers}
+        customersEmptyText={emptyText}
         onSubmit={handleSave}
         onError={handleError}
         saved={flow.saved}
