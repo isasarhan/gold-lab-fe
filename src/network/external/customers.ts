@@ -7,6 +7,12 @@ export const getAllCustomers = async (query?: Record<string, any>) => {
     return res.data;
 }
 
+// Browser-side variant, until the pages that call getAllCustomers on the server have moved to TanStack Query.
+export const getAllCustomersClient = async (query?: Record<string, any>) => {
+    const res = await axiosClient.get('/api/customers', { params: query });
+    return res.data;
+}
+
 export const getCustomerById = async (id: string) => {
     const res = await axoisServer.get(`/api/customers/${id}`);
     return res.data;

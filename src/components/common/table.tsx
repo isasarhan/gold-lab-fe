@@ -31,6 +31,10 @@ export interface TablePropsComp<TData, TValue> {
   page?: number;
   pages?: number;
   sortOptions?: { label: string; value: string }[];
+  /** The rows are from the previous filters or page while the new ones load. */
+  isUpdating?: boolean;
+  /** See useUrlFilters: set it when the page loads its data in the browser. */
+  shallow?: boolean;
 }
 
 const TableComp = <TData, TValue>({
@@ -42,6 +46,8 @@ const TableComp = <TData, TValue>({
   pages,
   total,
   sortOptions,
+  isUpdating = false,
+  shallow = false,
 }: TablePropsComp<TData, TValue>) => {
   const table = useReactTable({
     data,
@@ -52,7 +58,14 @@ const TableComp = <TData, TValue>({
   const hasPagination = page && pages && total;
 
   return (
-    <div className={cn("w-full space-y-3", className)}>
+    <div
+      aria-busy={isUpdating}
+      className={cn(
+        "w-full space-y-3 transition-opacity motion-reduce:transition-none",
+        isUpdating && "opacity-60",
+        className,
+      )}
+    >
       {/* Toolbar */}
       {hasPagination ? (
         <div className="flex flex-col items-center gap-3 rounded-xl border bg-card px-4 py-2.5 shadow-sm sm:flex-row sm:justify-between">
@@ -62,11 +75,11 @@ const TableComp = <TData, TValue>({
               {total}
             </span>
           </div>
-          <PaginationComp page={page} pages={pages} total={total} />
+          <PaginationComp page={page} pages={pages} total={total} shallow={shallow} />
           {sortOptions ? (
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Sort</span>
-              <SortFilter options={sortOptions} />
+              <SortFilter options={sortOptions} shallow={shallow} />
             </div>
           ) : (
             <div className="hidden sm:block" />

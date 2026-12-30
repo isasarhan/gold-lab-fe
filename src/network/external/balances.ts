@@ -1,5 +1,4 @@
 import axoisServer from "@/lib/axios-server";
-import axios from "axios";
 import { IBalance, IBalanceUpdate } from "@/types/balance";
 import axiosClient from "@/lib/axios-client";
 
@@ -18,14 +17,10 @@ export const getBalanceByCustomer = async (customerId: string) => {
     return res.data;
 }
 
-// Browser-side variant; resolves to null when the customer has no balance yet.
+// Browser-side variant; resolves to null when the customer has no balance yet, and throws when the request fails.
 export const getBalanceByCustomerClient = async (customerId: string): Promise<IBalance | null> => {
-    try {
-        const res = await axiosClient.get(`/api/balances/customer/${customerId}`);
-        return res.data || null;
-    } catch {
-        return null;
-    }
+    const res = await axiosClient.get(`/api/balances/customer/${customerId}`);
+    return res.data || null;
 }
 
 export const getBalanceById = async (id: string) => {

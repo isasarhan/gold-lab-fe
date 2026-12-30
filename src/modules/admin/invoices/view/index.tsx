@@ -1,46 +1,62 @@
 'use client'
 import { IInvoice, IOrder } from '@/types/invoice';
 import React, { FC, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import OrderTable from '../components/order-table';
 import { Card, CardContent } from '@/components/ui/card';
 import { dateFormatter } from '@/lib/dateFormatter';
 import { Badge } from '@/components/ui/badge';
-import { deleteOrder } from '@/network/external/orders';
 import { toast } from 'sonner';
 import { useErrorMessage } from "@/lib/errors/use-error-message";
-import { useRouter } from 'next/navigation';
-import { IBalance } from '@/types/balance';
-import PrintSlipDialog from '@/components/print/print-slip-dialog';
-import { slipBalances } from '@/components/print/slip-balances';
+import BalanceSlipDialog from '@/components/print/balance-slip-dialog';
+import QueryContent from '@/components/common/query-content';
+import { invoiceOptions, useDeleteInvoiceOrder } from '@/queries/invoices';
 import { invoiceSlip } from '../components/invoice-slip';
+import InvoiceViewSkeleton from './skeleton';
 import { useTranslations } from 'next-intl';
+
 export interface ViewInvoiceModuleProps {
-  invoice: IInvoice;
-  balance: IBalance | null;
+  id: string;
 }
-const ViewInvoiceModule: FC<ViewInvoiceModuleProps> = ({ invoice, balance }) => {
+
+const ViewInvoiceModule: FC<ViewInvoiceModuleProps> = ({ id }) => {
+  const query = useQuery(invoiceOptions(id));
+
+  return (
+    <QueryContent query={query} skeleton={<InvoiceViewSkeleton />}>
+      {(invoice) => <InvoiceDetails invoice={invoice} updating={query.isFetching || query.isError} />}
+    </QueryContent>
+  );
+};
+
+interface InvoiceDetailsProps {
+  invoice: IInvoice;
+  /** The invoice on screen may be out of date, so it can't be printed yet. */
+  updating: boolean;
+}
+
+const InvoiceDetails: FC<InvoiceDetailsProps> = ({ invoice, updating }) => {
   const getErrorMessage = useErrorMessage();
-  const router = useRouter()
   const t = useTranslations('print.dialog');
-  const slip = useMemo(() => {
-    const base = invoiceSlip({
-      invoiceNb: invoice.invoiceNb,
-      customerName: invoice.customer?.name ?? '',
-      date: invoice.date,
-      orders: invoice.orders,
-    });
-    return { ...base, ...slipBalances(balance, base.totals, { saved: true, sign: 1 }) };
-  }, [invoice, balance]);
+  const { mutateAsync: deleteOrder } = useDeleteInvoiceOrder();
+
+  const slip = useMemo(
+    () =>
+      invoiceSlip({
+        invoiceNb: invoice.invoiceNb,
+        customerName: invoice.customer?.name ?? '',
+        date: invoice.date,
+        orders: invoice.orders,
+      }),
+    [invoice],
+  );
   const handleEditOrder = async (data: IOrder, index: number) => {
 
   }
   const handleDeleteOrder = async (index: number, value?: IOrder) => {
     try {
-      await deleteOrder(value?._id!, { invoiceId: invoice._id! }).then(() => {
-        toast.success("Order removed successfully!");
-        router.refresh()
-      })
-
+      await deleteOrder({ orderId: value?._id!, invoiceId: invoice._id });
+      toast.success("Order removed successfully!");
     } catch (e: any) {
       toast.error(getErrorMessage(e));
     }
@@ -48,8 +64,12 @@ const ViewInvoiceModule: FC<ViewInvoiceModuleProps> = ({ invoice, balance }) => 
   return (
     <div>
       <div className="mb-4 flex justify-end">
-        <PrintSlipDialog
+        <BalanceSlipDialog
           slip={slip}
+          customerId={invoice.customer?._id}
+          saved
+          sign={1}
+          disabled={updating}
           title={`Invoice #${invoice.invoiceNb}`}
           triggerLabel={t("print")}
           description="Previous balance is calculated as current balance minus this invoice, so it is only exact for the customer's latest invoice."
@@ -58,7 +78,7 @@ const ViewInvoiceModule: FC<ViewInvoiceModuleProps> = ({ invoice, balance }) => 
       <div className="grid w-full grid-cols-1 gap-3 mb-6 sm:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardContent className="text-center text-sm font-medium">
-            Customer Name: <span className="font-semibold">{invoice.customer.name}</span>
+            Customer Name: <span className="font-semibold">{invoice.customer?.name}</span>
           </CardContent>
         </Card>
         <Card>

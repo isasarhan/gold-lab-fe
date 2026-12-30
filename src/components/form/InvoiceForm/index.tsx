@@ -31,6 +31,8 @@ interface InvoiceFormProps {
   onSubmit: () => void | Promise<void>;
   onError?: (error: any) => void;
   customers: ICustomer[];
+  /** What the customer list says while it's empty, e.g. while loading. */
+  customersEmptyText?: string;
   submitLabel?: string;
   /** Extra page-level actions (e.g. a Preview button), shown in the top bar. */
   preview?: ReactNode;
@@ -40,6 +42,7 @@ interface InvoiceFormProps {
 const InvoiceForm: FC<InvoiceFormProps> = ({
   form,
   customers,
+  customersEmptyText,
   onSubmit,
   onError,
   isLoading,
@@ -109,6 +112,7 @@ const InvoiceForm: FC<InvoiceFormProps> = ({
                 name="customer"
                 label="Customer"
                 placeholder="Select customer"
+                emptyText={customersEmptyText}
                 options={customers.map((customer) => ({
                   key: customer._id,
                   value: customer._id!,

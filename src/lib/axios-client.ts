@@ -1,12 +1,12 @@
 import axios from "axios";
 import { attachInterceptors } from "./axios-interceptors";
-import { getSession } from "next-auth/react";
+import { getAccessToken } from "./access-token";
 
 const axiosClient = axios.create({ baseURL: process.env.NEXT_PUBLIC_API });
 axiosClient.interceptors.request.use(async (config) => {
-  const session = await getSession();
-  if (session?.accessToken) {
-    config.headers.Authorization = `Bearer ${session?.accessToken}`;
+  const token = await getAccessToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
 
   return config;

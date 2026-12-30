@@ -1,14 +1,13 @@
-import axoisServer from "@/lib/axios-server";
 import axiosClient from "@/lib/axios-client";
 import { IِAddInvoice } from "@/types/invoice";
 
 export const getAllInvoices = async (query?: Record<string, any>) => {
-    const res = await axoisServer.get('/api/invoices', { params: query });
+    const res = await axiosClient.get('/api/invoices', { params: query });
     return res.data;
 }
 
 export const getInvoiceById = async (id: string) => {
-    const res = await axoisServer.get(`/api/invoices/${id}`);
+    const res = await axiosClient.get(`/api/invoices/${id}`);
     return res.data;
 }
 

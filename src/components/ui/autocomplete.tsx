@@ -21,9 +21,10 @@ export interface AutocompleteProps {
     className?: string
     options: { label: string, value: any }[]
     onChange?(v: any): void
+    emptyText?: string
 }
 
-const Autocomplete: FC<AutocompleteProps> = ({ options, onChange }) => {
+const Autocomplete: FC<AutocompleteProps> = ({ options, onChange, emptyText = "No option found." }) => {
     const [open, setOpen] = useState(false)
     const [value, setValue] = useState("")
     return (
@@ -45,7 +46,7 @@ const Autocomplete: FC<AutocompleteProps> = ({ options, onChange }) => {
                 <Command>
                     <CommandInput placeholder="Search option..." />
                     <CommandList>
-                        <CommandEmpty>No option found.</CommandEmpty>
+                        <CommandEmpty>{emptyText}</CommandEmpty>
                         <CommandGroup>
                             {options.map((option) => (
                                 <CommandItem

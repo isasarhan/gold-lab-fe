@@ -3,5 +3,12 @@
     "label": "Language",
     "en": "English",
     "ar": "العربية"
+  },
+  "data": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "loadFailed": "Couldn't load this data",
+    "refreshFailed": "Couldn't refresh this data. You may be seeing older information.",
+    "optionsFailed": "Couldn't load the options"
   }
 }

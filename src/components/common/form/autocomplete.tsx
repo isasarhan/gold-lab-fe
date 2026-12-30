@@ -16,6 +16,8 @@ export interface FormAutocompleteProps<T extends FieldValues> {
   placeholder: string;
   className?: string;
   options: { label: string; value: any }[];
+  /** Shown when there are no options to pick, e.g. while they load. */
+  emptyText?: string;
 }
 
 const FormAutocomplete = <T extends FieldValues>({
@@ -26,6 +28,7 @@ const FormAutocomplete = <T extends FieldValues>({
   className,
   label,
   placeholder,
+  emptyText,
   ...props
 }: FormAutocompleteProps<T>) => {
   const formId = id ?? name;
@@ -38,7 +41,7 @@ const FormAutocomplete = <T extends FieldValues>({
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor={formId}>{label}</FieldLabel>
-            <Autocomplete options={options} {...field} />
+            <Autocomplete options={options} emptyText={emptyText} {...field} />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )}

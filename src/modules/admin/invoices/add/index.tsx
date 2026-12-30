@@ -6,9 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useErrorMessage } from "@/lib/errors/use-error-message";
 import { useTranslations } from "next-intl";
-import { addInvoice } from "@/network/external/invoices";
-import { getBalanceByCustomerClient } from "@/network/external/balances";
-import { ICustomer } from "@/types/customer";
+import { useAddInvoice } from "@/queries/invoices";
+import { useCustomerSelect } from "@/queries/customers";
 import { IOrder } from "@/types/invoice";
 import {
   createOrderSchema,
@@ -17,20 +16,17 @@ import {
 import InvoiceForm, { INVOICE_ITEM_DEFAULTS } from "@/components/form/InvoiceForm";
 import { Button } from "@/components/ui/button";
 import AddAnotherDialog from "@/components/common/add-another-dialog";
-import PrintSlipDialog from "@/components/print/print-slip-dialog";
+import BalanceSlipDialog from "@/components/print/balance-slip-dialog";
 import SlipPreviewButton from "@/components/print/slip-preview-button";
 import { useSavePrintFlow } from "@/hooks/use-save-print-flow";
-import { slipBalances } from "@/components/print/slip-balances";
 import { invoiceSlip } from "@/modules/admin/invoices/components/invoice-slip";
 import { logger } from "@/lib/logging";
 
-interface AddInvoiceModuleProps {
-  customers: ICustomer[];
-}
-
-const AddInvoiceModule: FC<AddInvoiceModuleProps> = ({ customers }) => {
+const AddInvoiceModule: FC = () => {
   const getErrorMessage = useErrorMessage();
   const tErrors = useTranslations("errors");
+  const { customers, emptyText } = useCustomerSelect();
+  const { mutateAsync: addInvoice } = useAddInvoice();
   const orderForm = useForm<OrderValues>({
     resolver: zodResolver(createOrderSchema()),
     defaultValues: { ...INVOICE_ITEM_DEFAULTS, date: new Date() },
@@ -38,6 +34,7 @@ const AddInvoiceModule: FC<AddInvoiceModuleProps> = ({ customers }) => {
 
   const [orders, setOrders] = useState<IOrder[]>([]);
   const flow = useSavePrintFlow();
+  const [savedCustomer, setSavedCustomer] = useState<string>();
 
   const handleOrdersChange = (next: IOrder[]) => {
     setOrders(next);
@@ -69,10 +66,10 @@ const AddInvoiceModule: FC<AddInvoiceModuleProps> = ({ customers }) => {
       const created = await addInvoice(invoice);
       toast.success("Invoice added successfully!");
 
-      const base = invoiceSlip({ ...invoice, customerName: customerName(invoice.customer) });
-      const balance = await getBalanceByCustomerClient(invoice.customer);
+      setSavedCustomer(invoice.customer);
+      // The print dialog fetches the new balance itself, so a failure there never looks like a failed save.
       flow.onSaved(
-        { ...base, ...slipBalances(balance, base.totals, { saved: true, sign: 1 }) },
+        invoiceSlip({ ...invoice, customerName: customerName(invoice.customer) }),
         created?._id,
       );
     } catch (e: any) {
@@ -93,6 +90,7 @@ const AddInvoiceModule: FC<AddInvoiceModuleProps> = ({ customers }) => {
         orders={orders}
         onOrdersChange={handleOrdersChange}
         customers={customers}
+        customersEmptyText={emptyText}
         onSubmit={handleSave}
         onError={handleError}
         saved={flow.saved}
@@ -111,8 +109,11 @@ const AddInvoiceModule: FC<AddInvoiceModuleProps> = ({ customers }) => {
           />
         }
       />
-      <PrintSlipDialog
+      <BalanceSlipDialog
         slip={flow.slip}
+        customerId={savedCustomer}
+        saved
+        sign={1}
         title={`Invoice #${flow.slip?.number ?? ""} saved`}
         description="The invoice was saved. Print it now, or close this window to continue."
         open={flow.printOpen}

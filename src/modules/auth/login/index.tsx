@@ -1,12 +1,13 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import React, { FC } from "react";
+import React, { FC, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema } from "./validation";
 import FormInput from "@/components/common/form/input";
 import FormPassword from "@/components/common/form/password";
-import { signIn } from "next-auth/react";
+import { signIn, signOut, useSession } from "next-auth/react";
+import { SIGNED_OUT_PARAM } from "@/lib/signed-out-param";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
@@ -27,6 +28,16 @@ const LoginModule: FC<LoginModuleProps> = () => {
     resolver: zodResolver(loginSchema),
   });
   const { handleSubmit } = form;
+
+  // Finishes a sign-out (see lib/end-session.ts). Checked once, so it can't undo the next sign-in.
+  const { status } = useSession();
+  const checked = useRef(false);
+  useEffect(() => {
+    if (status === "loading" || checked.current) return;
+    checked.current = true;
+    const signedOut = new URLSearchParams(window.location.search).has(SIGNED_OUT_PARAM);
+    if (signedOut && status === "authenticated") void signOut({ redirect: false });
+  }, [status]);
 
   const onSubmit = async (data: { email: string; password: string }) => {
     const { email, password } = data;
