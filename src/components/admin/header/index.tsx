@@ -24,7 +24,7 @@ const AdminHeader: FC<AdminHeaderProps> = () => {
         <header className="flex h-16 justify-between shrink-0 items-center gap-2 border-b mx-4">
             <div className="flex items-center">
                     <SidebarTrigger />
-                <Separator orientation="vertical" className="mr-2 h-4" />
+                <Separator orientation="vertical" className="me-2 h-4" />
             </div>
             <div className="flex justify-start gap-5">
                 <Popover>
