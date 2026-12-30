@@ -29,6 +29,8 @@ export interface EntityPickerProps<E extends Entity> {
   value?: string;
   onChange: (id: string) => void;
   onPick?: (entity: E) => void;
+  /** Adds a button with this text that empties the field, for optional fields. */
+  clearText?: string;
   placeholder: string;
   invalid?: boolean;
   /** The matches for a search; an empty search gives the first records. */
@@ -49,6 +51,7 @@ const EntityPicker = <E extends Entity>({
   value,
   onChange,
   onPick,
+  clearText,
   placeholder,
   invalid,
   searchOptions,
@@ -87,6 +90,12 @@ const EntityPicker = <E extends Entity>({
     setPicked(entity);
     onChange(entity._id!);
     onPick?.(entity);
+    handleOpenChange(false);
+  };
+
+  const handleClear = () => {
+    setPicked(null);
+    onChange("");
     handleOpenChange(false);
   };
 
@@ -150,6 +159,11 @@ const EntityPicker = <E extends Entity>({
           </CommandList>
           {entities.length === pageSize && (
             <p className="border-t px-3 py-2 text-xs text-muted-foreground">{t(`${messages}.more`)}</p>
+          )}
+          {clearText && value && (
+            <Button type="button" variant="ghost" className="rounded-none border-t" onClick={handleClear}>
+              {clearText}
+            </Button>
           )}
         </Command>
       </PopoverContent>

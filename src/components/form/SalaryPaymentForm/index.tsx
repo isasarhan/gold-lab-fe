@@ -7,15 +7,20 @@ import { SalaryPaymentValues } from "./validation";
 import FormEmployeePicker from "@/components/common/form/employee-picker";
 import FormDate from "@/components/common/form/date";
 import FormSelect from "@/components/common/form/select";
-import { MonthEnum, months, years } from "@/lib/dates";
 import { PaymentTypeEnum } from "@/types/salary-payment";
 import FormTextArea from "@/components/common/form/textarea";
 
-const SalaryPaymentForm: FC<FormTypes<SalaryPaymentValues>> = ({
+interface SalaryPaymentFormProps extends FormTypes<SalaryPaymentValues> {
+  submitText?: string;
+}
+
+const SalaryPaymentForm: FC<SalaryPaymentFormProps> = ({
   form,
   onSubmit,
   onError,
   isLoading,
+  hiddenInputs = [],
+  submitText = "Add",
 }) => {
   const { control, handleSubmit } = form;
   return (
@@ -24,47 +29,20 @@ const SalaryPaymentForm: FC<FormTypes<SalaryPaymentValues>> = ({
         <CardContent className="space-y-3">
           <div className="flex flex-col gap-3">
             <div className="flex gap-3">
-              <FormEmployeePicker
-                control={control}
-                name="employee"
-                label="Employee"
-                placeholder="Select employee"
-              />
+              {!hiddenInputs.includes("employee") && (
+                <FormEmployeePicker
+                  control={control}
+                  name="employee"
+                  label="Employee"
+                  placeholder="Select employee"
+                />
+              )}
               <FormDate
                 control={control}
                 name="date"
                 label="Date"
                 placeholder="Pick a date"
               />
-            </div>
-            <div className="flex gap-3">
-              <div className="flex-1">
-                <FormSelect
-                  control={control}
-                  name="year"
-                  label="Year"
-                  defaultValue={new Date().getFullYear().toString()}
-                  placeholder="Select year"
-                  options={years.map((year) => ({
-                    key: `${year}`,
-                    value: `${year}`,
-                    label: `${year}`,
-                  }))}
-                />
-              </div>
-              <div className="flex-1">
-                <FormSelect
-                  control={control}
-                  name="month"
-                  label="Month"
-                  defaultValue={months[new Date().getMonth()]}
-                  placeholder="Select Month"
-                  options={Object.values(MonthEnum).map((month) => ({
-                    label: month,
-                    value: month,
-                  }))}
-                />
-              </div>
             </div>
             <div className="flex gap-3">
               <FormInput
@@ -78,9 +56,9 @@ const SalaryPaymentForm: FC<FormTypes<SalaryPaymentValues>> = ({
                 name="type"
                 label="Payment Type"
                 placeholder="Select Type"
-                options={Object.values(PaymentTypeEnum).map((month) => ({
-                  label: month,
-                  value: month,
+                options={Object.values(PaymentTypeEnum).map((type) => ({
+                  label: type,
+                  value: type,
                 }))}
               />
             </div>
@@ -92,7 +70,7 @@ const SalaryPaymentForm: FC<FormTypes<SalaryPaymentValues>> = ({
             />
           </div>
           <Button type="submit" className="w-full" loading={isLoading}>
-            Add
+            {submitText}
           </Button>
         </CardContent>
       </form>

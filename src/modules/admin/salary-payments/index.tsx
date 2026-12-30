@@ -1,65 +1,53 @@
 "use client";
-import { Card, CardContent } from '@/components/ui/card';
-import QueryContent from '@/components/common/query-content';
-import { useUrlFilters } from '@/hooks/use-url-filters';
-import { salaryFilters } from '@/queries/filters';
-import { salaryReportsOptions } from '@/queries/salaries';
-import { useQuery } from '@tanstack/react-query';
-import React, { FC } from 'react';
-import PaymentsDialog from './components/payments-dialog';
-import { Pen } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import ReportsFilter from './components/reports-filter';
-import SalaryCardsSkeleton, { SALARY_GRID } from './skeleton';
-import { cn } from '@/lib/utils';
+import React, { FC, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { createSalaryPaymentColumns } from "@/components/columns/salary-payments-columns";
+import QueryContent from "@/components/common/query-content";
+import TableSkeleton from "@/components/common/skeletons/table-skeleton";
+import Table from "@/components/common/table";
+import { useUrlFilters } from "@/hooks/use-url-filters";
+import { salaryFilters } from "@/queries/filters";
+import { salaryPaymentsOptions } from "@/queries/salaries";
+import { ISalaryPayment } from "@/types/salary-payment";
+import DeletePaymentDialog from "./components/delete-payment-dialog";
+import EditPaymentDialog from "./components/edit-payment-dialog";
+import PaymentsFilter from "./components/payments-filter";
 
-export interface EmployeePaymentsModuleProps {
-    canModify?: boolean;
+export interface SalaryPaymentsModuleProps {
+  canModify?: boolean;
 }
 
-const EmployeePaymentsModule: FC<EmployeePaymentsModuleProps> = ({ canModify = false }) => {
-    const { searchParams } = useUrlFilters();
-    const query = useQuery(salaryReportsOptions(salaryFilters(searchParams)));
+const SalaryPaymentsModule: FC<SalaryPaymentsModuleProps> = ({ canModify = false }) => {
+  const { searchParams } = useUrlFilters();
+  const query = useQuery(salaryPaymentsOptions(salaryFilters(searchParams)));
+  // Kept here and not in the rows: a refresh can move another payment into the row of an open dialog.
+  const [editing, setEditing] = useState<ISalaryPayment | null>(null);
+  const [deleting, setDeleting] = useState<ISalaryPayment | null>(null);
+  const columns = useMemo(
+    () => createSalaryPaymentColumns(canModify ? { onEdit: setEditing, onDelete: setDeleting } : undefined),
+    [canModify],
+  );
 
-    return (
-        <div className='flex flex-col gap-5'>
-            {/* The key makes the form follow the URL, e.g. when going back. */}
-            <ReportsFilter key={searchParams.toString()} />
-            <QueryContent query={query} skeleton={<SalaryCardsSkeleton />}>
-                {(reports) => (
-            <div aria-busy={query.isPlaceholderData} className={cn(SALARY_GRID, query.isPlaceholderData && 'opacity-60')}>
-                {reports.length === 0 && (
-                    <p className="col-span-full py-10 text-center text-sm text-muted-foreground">No salary payments for this month.</p>
-                )}
-                {
-                    reports.map((report) => {
-                        return (
-                            <Card key={report._id} >
-                                <CardContent>
-                                    <div className='flex justify-between items-center mb-3'>
-                                        <div className='font-bold text-lg'>{report.employee.name}</div>
-                                        <div className='flex gap-3'>
-                                            {canModify && <Button variant="outline" size={'icon'}><Pen /></Button>}
-                                            <PaymentsDialog report={report} />
-                                        </div>
-                                    </div>
-                                    <div>{report.date.month} - {report.date.year}</div>
-                                    <div> Salary: <span className='text-green-700'>{report.employee.salary}$</span></div>
-                                    <div className="flex justify-between">
-                                        <div>Number of Payments: </div>
-                                        <Badge>{report.payments.length}</Badge>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        )
-                    })
-                }
-            </div>
-                )}
-            </QueryContent>
-        </div>
-    );
+  return (
+    <div className="flex flex-col gap-3 pb-7">
+      {/* The key makes the form follow the URL, e.g. when going back. */}
+      <PaymentsFilter key={searchParams.toString()} />
+      <QueryContent query={query} skeleton={<TableSkeleton columns={columns.length} toolbar />}>
+        {(payments) => (
+          <Table
+            data={payments.data}
+            columns={columns}
+            page={payments.page}
+            pages={payments.pages}
+            total={payments.total}
+            isUpdating={query.isPlaceholderData}
+          />
+        )}
+      </QueryContent>
+      {editing && <EditPaymentDialog payment={editing} onClose={() => setEditing(null)} />}
+      {deleting && <DeletePaymentDialog payment={deleting} onClose={() => setDeleting(null)} />}
+    </div>
+  );
 };
 
-export default EmployeePaymentsModule;
+export default SalaryPaymentsModule;

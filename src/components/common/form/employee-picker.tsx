@@ -11,6 +11,8 @@ export interface FormEmployeePickerProps<T extends FieldValues> {
   id?: string;
   label: string;
   placeholder: string;
+  /** For optional fields: the text of the button that empties the field. */
+  clearText?: string;
 }
 
 const FormEmployeePicker = <T extends FieldValues>({
@@ -19,6 +21,7 @@ const FormEmployeePicker = <T extends FieldValues>({
   id,
   label,
   placeholder,
+  clearText,
 }: FormEmployeePickerProps<T>) => {
   const formId = id ?? name;
 
@@ -35,6 +38,7 @@ const FormEmployeePicker = <T extends FieldValues>({
               value={field.value}
               onChange={field.onChange}
               placeholder={placeholder}
+              clearText={clearText}
               invalid={fieldState.invalid}
               searchOptions={(search) => employeePickerOptions(search)}
               detailOptions={(id) => employeeOptions(id)}
