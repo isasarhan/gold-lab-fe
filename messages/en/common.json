@@ -10,5 +10,11 @@
     "loadFailed": "Couldn't load this data",
     "refreshFailed": "Couldn't refresh this data. You may be seeing older information.",
     "optionsFailed": "Couldn't load the options"
+  },
+  "customerPicker": {
+    "search": "Search by name, phone or email…",
+    "none": "No customer found",
+    "more": "Showing the first matches. Type to narrow the list.",
+    "unknown": "Couldn't load the customer's name"
   }
 }

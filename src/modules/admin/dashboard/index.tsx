@@ -1,66 +1,20 @@
 "use client";
-import SummaryCard from "@/components/common/summary-card";
-import { IBalanceTotals } from "@/types/balance";
-import { Banknote, Weight } from "lucide-react";
-import { FC } from "react";
 import CustomerPieChart from "./customer-pie-chart";
 import CustomersModule from "../customers";
-import { ICustomer } from "@/types/customer";
+import DashboardTotals from "./totals";
 
-export interface AdminDashboardModuleProps {
-  balanceTotal: IBalanceTotals;
-  customersAnalytics: { _id: string; count: number }[];
-  customers: {
-    data: ICustomer[];
-    total: number;
-    page: number;
-    pages: number;
-  };
-}
+import { DASHBOARD_PAGE_SIZE } from "./page-size";
 
-const AdminDashboardModule: FC<AdminDashboardModuleProps> = ({
-  balanceTotal,
-  customersAnalytics,
-  customers,
-}) => {
+const AdminDashboardModule = () => {
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 relative">
-        <SummaryCard
-          title="Debit Gold in Market"
-          icon={<Weight size={22} />}
-          positive={true}
-          symbol="gr"
-          value={`${balanceTotal.totalGoldPositive.toFixed(2)}`}
-        />
-
-        <SummaryCard
-          title="Debit Cash in Market"
-          icon={<Weight size={22} />}
-          positive={false}
-          value={`${balanceTotal.totalGoldNegative.toFixed(2)}`}
-        />
-
-        <SummaryCard
-          title="Debit Cash in Market"
-          icon={<Banknote size={25} />}
-          positive={true}
-          value={`$ ${balanceTotal.totalCashPositive.toFixed(2)}`}
-        />
-
-        <SummaryCard
-          title="Credit Cash in Market"
-          icon={<Banknote size={25} />}
-          positive={false}
-          value={`$ ${balanceTotal.totalCashNegative.toFixed(2)}`}
-        />
-      </div>
+      <DashboardTotals />
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 relative items-center">
         <div className="lg:col-span-1">
-          <CustomerPieChart customersAnalytics={customersAnalytics} />
+          <CustomerPieChart />
         </div>
         <div className="lg:col-span-3">
-          <CustomersModule data={customers} />
+          <CustomersModule pageSize={DASHBOARD_PAGE_SIZE} />
         </div>
       </div>
     </div>

@@ -1,24 +1,19 @@
 import Title from "@/components/common/title";
 import CustomersModule from "@/modules/admin/customers";
-import axoisServer from "@/lib/axios-server";
-import { getAllCustomers } from "@/network/external/customers";
 import { auth } from "@/auth";
 import { canWrite } from "@/lib/permissions";
-import { ISearch } from "@/types/filter";
+import { customerListOptions } from "@/queries/customers";
+import { customerFilters, PageSearchParams } from "@/queries/filters";
+import Prefetch from "@/queries/prefetch";
 import React, { FC } from "react";
 
 export interface CustomersPageProps {
-  searchParams: Promise<ISearch>;
+  searchParams: Promise<PageSearchParams>;
 }
 
 const CustomersPage: FC<CustomersPageProps> = async ({ searchParams }) => {
-  const { query, page } = await searchParams;
-
-  const session = await auth();
-  const role = session?.user?.role;
-  const canAdd = canWrite(role, 'customers');
-
-  const data = await getAllCustomers({ searchTerm: query, page }, axoisServer);
+  const [params, session] = await Promise.all([searchParams, auth()]);
+  const canAdd = canWrite(session?.user?.role, 'customers');
 
   return (
     <>
@@ -27,7 +22,9 @@ const CustomersPage: FC<CustomersPageProps> = async ({ searchParams }) => {
         buttonText={canAdd ? "Add Customer" : undefined}
         url={canAdd ? "/admin/customers/add" : undefined}
       />
-      <CustomersModule data={data} canModify={canAdd} />
+      <Prefetch queries={(http) => [customerListOptions(customerFilters(params), http)]}>
+        <CustomersModule canModify={canAdd} />
+      </Prefetch>
     </>
   );
 };

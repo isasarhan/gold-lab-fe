@@ -1,47 +1,49 @@
 import Title from "@/components/common/title";
 import CustomerAnalytics from "@/modules/admin/customers/analytics";
 import ViewCustomerModule from "@/modules/admin/customers/view";
+import { auth } from "@/auth";
+import { canRead } from "@/lib/permissions";
 import {
-  findCustomerOrderTypes,
-  findTotalYearPayments,
-  findTotalYearRevenue,
-} from "@/network/external/analytics";
-import { getCustomerById } from "@/network/external/customers";
+  customerOrderTypesOptions,
+  customerReceiptsOptions,
+  customerRevenueOptions,
+} from "@/queries/analytics";
+import { customerOptions } from "@/queries/customers";
+import { analyticsFilters, PageSearchParams } from "@/queries/filters";
+import Prefetch from "@/queries/prefetch";
 import React, { FC } from "react";
 
-export interface UsersPageProps {
+export interface CustomerPageProps {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{
-    year?: string;
-    month?: string;
-    startDate?: string;
-    endDate?: string;
-  }>;
+  searchParams: Promise<PageSearchParams>;
 }
 
-const UserPage: FC<UsersPageProps> = async ({ searchParams, params }) => {
-  const { id } = await params;
-  const { year, month, startDate, endDate } = await searchParams;
-
-  const [customer, revenue, receipts, orderTypes] = await Promise.all([
-    getCustomerById(id),
-    findTotalYearRevenue({ customerId: id, year }),
-    findTotalYearPayments({ customerId: id, year }),
-    findCustomerOrderTypes({ customerId: id, year, month, startDate, endDate }),
-  ]);
+const CustomerPage: FC<CustomerPageProps> = async ({ searchParams, params }) => {
+  const [{ id }, search, session] = await Promise.all([params, searchParams, auth()]);
+  const filters = analyticsFilters(search);
+  // The API only gives the charts to some roles; the others still see the customer.
+  const showAnalytics = !!session?.user?.isSuperAdmin || canRead(session?.user?.role, "analytics");
 
   return (
     <>
       <Title text="Customer Info" goBack={true} />
-      <ViewCustomerModule customer={customer} />
-
-      <CustomerAnalytics
-        revenue={revenue}
-        receipts={receipts}
-        orderTypes={orderTypes}
-      />
+      <Prefetch
+        queries={(http) => [
+          customerOptions(id, http),
+          ...(showAnalytics
+            ? [
+                customerRevenueOptions(id, filters.year, http),
+                customerReceiptsOptions(id, filters.year, http),
+                customerOrderTypesOptions(id, filters, http),
+              ]
+            : []),
+        ]}
+      >
+        <ViewCustomerModule key={id} id={id} />
+        {showAnalytics && <CustomerAnalytics key={`${id}-charts`} customerId={id} />}
+      </Prefetch>
     </>
   );
 };
 
-export default UserPage;
+export default CustomerPage;

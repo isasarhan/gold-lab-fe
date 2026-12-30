@@ -24,3 +24,13 @@ export const balanceFilters = (params: PageSearchParams | URLSearchParams) => {
   const get = reader(params);
   return { searchTerm: get("query"), sort: get("sort"), page: get("page") };
 };
+
+export const customerFilters = (params: PageSearchParams | URLSearchParams) => {
+  const get = reader(params);
+  return { searchTerm: get("query"), page: get("page") };
+};
+
+export const analyticsFilters = (params: PageSearchParams | URLSearchParams) => {
+  const get = reader(params);
+  return { year: get("year"), month: get("month"), startDate: get("startDate"), endDate: get("endDate") };
+};

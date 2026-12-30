@@ -12,13 +12,14 @@ import {
   createCustomerSchema,
   CustomerValues,
 } from "@/components/form/CustomerForm/validation";
-import { addCustomer } from "@/network/external/customers";
+import { useAddCustomer } from "@/queries/customers";
 import { logger } from "@/lib/logging";
 
 export interface AddCustomerModuleProps {}
 const AddCustomerModule: FC<AddCustomerModuleProps> = () => {
   const getErrorMessage = useErrorMessage();
   const tErrors = useTranslations("errors");
+  const { mutateAsync: addCustomer, isPending } = useAddCustomer();
   const customerForm = useForm({
     mode: "onBlur",
     resolver: zodResolver(createCustomerSchema()),
@@ -49,6 +50,7 @@ const AddCustomerModule: FC<AddCustomerModuleProps> = () => {
         form={customerForm}
         onSubmit={handleSubmit}
         onError={handleError}
+        isLoading={isPending}
       />
     </Card>
   );

@@ -2,7 +2,7 @@ import Title from "@/components/common/title";
 import InvoicesModule from "@/modules/admin/invoices";
 import { auth } from "@/auth";
 import { canRead, canWrite } from "@/lib/permissions";
-import { customerSelectOptions } from "@/queries/customers";
+import { customerOptions, customerPickerOptions } from "@/queries/customers";
 import { PageSearchParams, transactionFilters } from "@/queries/filters";
 import { invoiceListOptions } from "@/queries/invoices";
 import Prefetch from "@/queries/prefetch";
@@ -15,6 +15,7 @@ export interface InvoicesPageProps {
 const InvoicesPage: FC<InvoicesPageProps> = async ({ searchParams }) => {
   const [params, session] = await Promise.all([searchParams, auth()]);
   const role = session?.user?.role;
+  const filters = transactionFilters(params);
   const canAdd = canWrite(role, 'invoices');
 
   return (
@@ -26,8 +27,9 @@ const InvoicesPage: FC<InvoicesPageProps> = async ({ searchParams }) => {
       />
       <Prefetch
         queries={(http) => [
-          customerSelectOptions(http),
-          ...(canRead(role, 'invoices') ? [invoiceListOptions(transactionFilters(params), http)] : []),
+          customerPickerOptions("", http),
+          ...(filters.customer ? [customerOptions(filters.customer, http)] : []),
+          ...(canRead(role, 'invoices') ? [invoiceListOptions(filters, http)] : []),
         ]}
       >
         <InvoicesModule canModify={canAdd} />

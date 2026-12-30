@@ -1,6 +1,5 @@
 import Title from "@/components/common/title";
 import EditCustomerModule from "@/modules/admin/customers/edit";
-import { getCustomerById } from "@/network/external/customers";
 import React, { FC } from "react";
 
 export interface EditCustomerPageProps {
@@ -9,11 +8,10 @@ export interface EditCustomerPageProps {
 
 const EditCustomerPage: FC<EditCustomerPageProps> = async ({ params }) => {
   const { id } = await params;
-  const customer = await getCustomerById(id);
   return (
     <>
       <Title text="Edit Customer" goBack={true} />
-      <EditCustomerModule customer={customer} />
+      <EditCustomerModule key={id} id={id} />
     </>
   );
 };
