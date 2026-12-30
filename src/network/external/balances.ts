@@ -3,7 +3,7 @@ import { IBalance, IBalanceUpdate } from "@/types/balance";
 import axiosClient from "@/lib/axios-client";
 
 export const getAllBalances = async (query?: Record<string, any>) => {
-    const res = await axoisServer.get('/api/balances', { params: query });
+    const res = await axiosClient.get('/api/balances', { params: query });
     return res.data;
 }
 
@@ -12,19 +12,20 @@ export const getBalancesTotal = async (query?: Record<string, any>) => {
     return res.data;
 }
 
-export const getBalanceByCustomer = async (customerId: string) => {
-    const res = await axoisServer.get(`/api/balances/customer/${customerId}`);
+// Browser-side variant, until the dashboard has moved to TanStack Query.
+export const getBalancesTotalClient = async () => {
+    const res = await axiosClient.get('/api/balances/total');
     return res.data;
 }
 
-// Browser-side variant; resolves to null when the customer has no balance yet, and throws when the request fails.
-export const getBalanceByCustomerClient = async (customerId: string): Promise<IBalance | null> => {
+// Resolves to null when the customer has no balance yet, and throws when the request fails.
+export const getBalanceByCustomer = async (customerId: string): Promise<IBalance | null> => {
     const res = await axiosClient.get(`/api/balances/customer/${customerId}`);
     return res.data || null;
 }
 
 export const getBalanceById = async (id: string) => {
-    const res = await axoisServer.get(`/api/balances/${id}`);
+    const res = await axiosClient.get(`/api/balances/${id}`);
     return res.data;
 }
 

@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { IBalance } from "@/types/balance";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { FC } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useErrorMessage } from "@/lib/errors/use-error-message";
@@ -12,14 +13,32 @@ import {
   BalanceValues,
   creatBalanceSchema,
 } from "@/components/form/BalanceForm/validation";
-import { updateBalance } from "@/network/external/balances";
+import QueryContent from "@/components/common/query-content";
+import FormSkeleton from "@/components/common/skeletons/form-skeleton";
+import Title from "@/components/common/title";
+import { balanceEditOptions, useUpdateBalance } from "@/queries/balances";
 import { logger } from "@/lib/logging";
 
 export interface EditBalanceModuleProps {
-  balance: IBalance;
+  id: string;
 }
 
-const EditBalanceModule: FC<EditBalanceModuleProps> = ({ balance }) => {
+const EditBalanceModule: FC<EditBalanceModuleProps> = ({ id }) => {
+  const query = useQuery(balanceEditOptions(id));
+  const customer = query.data?.customer?.name;
+
+  return (
+    <>
+      <Title text={customer ? `Edit Balance for ${customer}` : "Edit Balance"} goBack={true} />
+      <QueryContent query={query} skeleton={<FormSkeleton stacked cards={[2]} />}>
+        {(balance) => <EditBalanceForm balance={balance} />}
+      </QueryContent>
+    </>
+  );
+};
+
+const EditBalanceForm: FC<{ balance: IBalance }> = ({ balance }) => {
+  const { mutateAsync: updateBalance, isPending } = useUpdateBalance();
   const getErrorMessage = useErrorMessage();
   const tErrors = useTranslations("errors");
   const balanceForm = useForm({
@@ -37,10 +56,9 @@ const EditBalanceModule: FC<EditBalanceModuleProps> = ({ balance }) => {
 
   const handleSubmit = async (data: BalanceValues) => {
     try {
-      await updateBalance(balance._id!, {
-        customer: balance.customer._id,
-        gold: data.gold,
-        cash: data.cash,
+      await updateBalance({
+        id: balance._id,
+        balance: { customer: balance.customer._id!, gold: data.gold, cash: data.cash },
       });
       toast.success("Balance updated successfully!");
     } catch (e: any) {
@@ -53,6 +71,7 @@ const EditBalanceModule: FC<EditBalanceModuleProps> = ({ balance }) => {
         onSubmit={handleSubmit}
         form={balanceForm}
         onError={handleError}
+        isLoading={isPending}
       />
     </Card>
   );

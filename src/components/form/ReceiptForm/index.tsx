@@ -31,6 +31,8 @@ interface ReceiptFormProps {
   onSubmit: () => void | Promise<void>;
   onError?: (error: any) => void;
   customers: ICustomer[];
+  /** What the customer list says while it's empty, e.g. while loading. */
+  customersEmptyText?: string;
   /** Extra page-level actions (e.g. a Preview button), shown in the top bar. */
   preview?: ReactNode;
   /** The current items were already saved: Save is disabled until they change. */
@@ -39,6 +41,7 @@ interface ReceiptFormProps {
 const ReceiptForm: FC<ReceiptFormProps> = ({
   form,
   customers,
+  customersEmptyText,
   onSubmit,
   onError,
   isLoading,
@@ -115,6 +118,7 @@ const ReceiptForm: FC<ReceiptFormProps> = ({
                 name="customer"
                 label="Customer"
                 placeholder="Select customer"
+                emptyText={customersEmptyText}
                 options={customers.map((customer) => ({
                   key: customer._id,
                   value: customer._id!,
