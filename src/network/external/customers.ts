@@ -1,15 +1,10 @@
+import type { AxiosInstance } from "axios";
 import axoisServer from "@/lib/axios-server";
 import axiosClient from "@/lib/axios-client";
 import { ICustomer } from "@/types/customer";
 
-export const getAllCustomers = async (query?: Record<string, any>) => {
-    const res = await axoisServer.get('/api/customers', { params: query });
-    return res.data;
-}
-
-// Browser-side variant, until the pages that call getAllCustomers on the server have moved to TanStack Query.
-export const getAllCustomersClient = async (query?: Record<string, any>) => {
-    const res = await axiosClient.get('/api/customers', { params: query });
+export const getAllCustomers = async (query?: Record<string, any>, http: AxiosInstance = axiosClient) => {
+    const res = await http.get('/api/customers', { params: query });
     return res.data;
 }
 

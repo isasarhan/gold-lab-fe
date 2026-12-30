@@ -1,17 +1,23 @@
 import ViewInvoiceModule from "@/modules/admin/invoices/view";
 import Title from "@/components/common/title";
+import { auth } from "@/auth";
+import { canRead } from "@/lib/permissions";
+import { invoiceOptions } from "@/queries/invoices";
+import Prefetch from "@/queries/prefetch";
 import React, { FC } from "react";
 export interface ViewInvoicePageProps {
   params: Promise<{ id: string }>;
 }
 
 const ViewInvoicePage: FC<ViewInvoicePageProps> = async ({ params }) => {
-  const { id } = await params;
+  const [{ id }, session] = await Promise.all([params, auth()]);
 
   return (
     <>
       <Title text="Invoice Details" goBack={true} />
-      <ViewInvoiceModule key={id} id={id} />
+      <Prefetch queries={(http) => (canRead(session?.user?.role, "invoices") ? [invoiceOptions(id, http)] : [])}>
+        <ViewInvoiceModule key={id} id={id} />
+      </Prefetch>
     </>
   );
 };

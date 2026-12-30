@@ -1,3 +1,4 @@
+import type { AxiosInstance } from "axios";
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api-error";
 import { addReceiptBulk, deleteReceipt, getAllReceipts, getReceiptById } from "@/network/external/receipts";
@@ -25,31 +26,30 @@ export interface ReceiptBatch {
   lines: IِReceipt[];
 }
 
-const fetchReceiptBatch = async (id: string): Promise<ReceiptBatch> => {
-  const receipt: IِReceipt | undefined = await getReceiptById(id);
+const fetchReceiptBatch = async (id: string, http?: AxiosInstance): Promise<ReceiptBatch> => {
+  const receipt: IِReceipt | undefined = await getReceiptById(id, http);
   // The API answers 200 with an empty body when the receipt doesn't exist.
   if (!receipt) throw new ApiError("Receipt not found", { status: 404, messages: ["Receipt not found"] });
 
   const customer = receipt.customer?._id;
   if (!customer) return { receipt, lines: [receipt] };
 
-  const batch: IPaginatedResponse<IِReceipt> = await getAllReceipts({
-    customer,
-    invoiceNb: receipt.invoiceNb,
-    pageSize: 100,
-  });
+  const batch: IPaginatedResponse<IِReceipt> = await getAllReceipts(
+    { customer, invoiceNb: receipt.invoiceNb, pageSize: 100 },
+    http,
+  );
   return { receipt, lines: batch.data?.length ? batch.data : [receipt] };
 };
 
-export const receiptListOptions = (filters: ReceiptFilters) =>
+export const receiptListOptions = (filters: ReceiptFilters, http?: AxiosInstance) =>
   queryOptions({
     queryKey: receiptKeys.list(filters),
-    queryFn: (): Promise<IPaginatedResponse<IِReceipt>> => getAllReceipts(filters),
+    queryFn: (): Promise<IPaginatedResponse<IِReceipt>> => getAllReceipts(filters, http),
     placeholderData: keepPreviousData,
   });
 
-export const receiptBatchOptions = (id: string) =>
-  queryOptions({ queryKey: receiptKeys.batch(id), queryFn: () => fetchReceiptBatch(id) });
+export const receiptBatchOptions = (id: string, http?: AxiosInstance) =>
+  queryOptions({ queryKey: receiptKeys.batch(id), queryFn: () => fetchReceiptBatch(id, http) });
 
 /** Every receipt change also moves the customer's balance and the charts. */
 const useRefreshReceipts = () => useRefreshAfterSave(["receipts", "balances", "analytics"]);

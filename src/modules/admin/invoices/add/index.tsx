@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { useErrorMessage } from "@/lib/errors/use-error-message";
 import { useTranslations } from "next-intl";
 import { useAddInvoice } from "@/queries/invoices";
-import { useCustomerSelect } from "@/queries/customers";
+import { useCustomerSelect } from "@/hooks/use-customer-select";
 import { IOrder } from "@/types/invoice";
 import {
   createOrderSchema,

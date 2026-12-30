@@ -1,5 +1,6 @@
 import Title from "@/components/common/title";
 import CustomersModule from "@/modules/admin/customers";
+import axoisServer from "@/lib/axios-server";
 import { getAllCustomers } from "@/network/external/customers";
 import { auth } from "@/auth";
 import { canWrite } from "@/lib/permissions";
@@ -17,7 +18,7 @@ const CustomersPage: FC<CustomersPageProps> = async ({ searchParams }) => {
   const role = session?.user?.role;
   const canAdd = canWrite(role, 'customers');
 
-  const data = await getAllCustomers({ searchTerm: query, page });
+  const data = await getAllCustomers({ searchTerm: query, page }, axoisServer);
 
   return (
     <>

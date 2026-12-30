@@ -10,7 +10,8 @@ import CustomerDatesfilter from "@/components/common/customer-dates-filters";
 import QueryContent from "@/components/common/query-content";
 import TableSkeleton from "@/components/common/skeletons/table-skeleton";
 import { useUrlFilters } from "@/hooks/use-url-filters";
-import { useCustomerSelect } from "@/queries/customers";
+import { transactionFilters } from "@/queries/filters";
+import { useCustomerSelect } from "@/hooks/use-customer-select";
 import { invoiceListOptions, useDeleteInvoice } from "@/queries/invoices";
 
 export interface InvoicesModuleProps {
@@ -23,17 +24,8 @@ const InvoicesModule: FC<InvoicesModuleProps> = ({ canModify = false }) => {
   const { customers, emptyText } = useCustomerSelect();
   const { mutateAsync: deleteInvoice } = useDeleteInvoice();
 
-  const filter = (name: string) => searchParams.get(name) ?? undefined;
-  const customer = filter("customer");
-  const query = useQuery(
-    invoiceListOptions({
-      searchTerm: filter("query"),
-      customer,
-      startDate: filter("startDate"),
-      endDate: filter("endDate"),
-      page: filter("page"),
-    }),
-  );
+  const filters = transactionFilters(searchParams);
+  const query = useQuery(invoiceListOptions(filters));
 
   const handleDelete = async (item: IInvoice) => {
     try {
@@ -52,7 +44,7 @@ const InvoicesModule: FC<InvoicesModuleProps> = ({ canModify = false }) => {
       <QueryContent
         query={query}
         // The API only lists invoices once a customer is chosen, so there's no total bar before that.
-        skeleton={<TableSkeleton columns={columns.length} toolbar={!!customer} />}
+        skeleton={<TableSkeleton columns={columns.length} toolbar={!!filters.customer} />}
       >
         {(invoices) => (
           <Table
