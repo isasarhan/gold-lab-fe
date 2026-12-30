@@ -1,5 +1,6 @@
-import { useState, type FC } from "react";
+import { useState, type FC, type ReactNode } from "react";
 import { OrderValues } from "./validation";
+import { computeInvoiceTotals } from "@/lib/invoiceTotals";
 import { Card } from "@/components/ui/card";
 import FormInput from "@/components/common/form/input";
 import { Button } from "@/components/ui/button";
@@ -7,21 +8,34 @@ import FormAutocomplete from "@/components/common/form/autocomplete";
 import { ICustomer } from "@/types/customer";
 import FormDate from "@/components/common/form/date";
 import FormSelect from "@/components/common/form/select";
-import ConfirmDialog from "@/components/common/discard-dialog";
+import FormActionBar from "@/components/common/form-action-bar";
 import { IOrder, ItemType, Karat } from "@/types/invoice";
 import FormTextArea from "@/components/common/form/textarea";
 import OrderTable from "@/modules/admin/invoices/components/order-table";
-import { parseInvoiceKarat } from "@/lib/parseKarat";
 import { UseFormReturn } from "react-hook-form";
+import { Plus } from "lucide-react";
+
+export const INVOICE_ITEM_DEFAULTS: Partial<OrderValues> = {
+  karat: Karat.K18,
+  perItem: 0,
+  quantity: 1,
+  weight: 0,
+};
 
 interface InvoiceFormProps {
   isLoading?: boolean;
   form: UseFormReturn<OrderValues>;
-  onSubmit: (orders: OrderValues[]) => void | Promise<void>;
+  /** The invoice's items; owned by the page. */
+  orders: IOrder[];
+  onOrdersChange: (orders: IOrder[]) => void;
+  onSubmit: () => void | Promise<void>;
   onError?: (error: any) => void;
   customers: ICustomer[];
-  initialOrders?: IOrder[];
   submitLabel?: string;
+  /** Extra page-level actions (e.g. a Preview button), shown in the top bar. */
+  preview?: ReactNode;
+  /** The current items were already saved: Save is disabled until they change. */
+  saved?: boolean;
 }
 const InvoiceForm: FC<InvoiceFormProps> = ({
   form,
@@ -29,49 +43,65 @@ const InvoiceForm: FC<InvoiceFormProps> = ({
   onSubmit,
   onError,
   isLoading,
-  initialOrders = [],
+  orders,
+  onOrdersChange,
   submitLabel = "Save Invoice",
+  preview,
+  saved,
 }) => {
   const { control, handleSubmit, watch } = form;
-  const [orders, setOrders] = useState<IOrder[]>(initialOrders);
+  const [saving, setSaving] = useState(false);
 
   const handleEditOrder = (order: IOrder, index: number) => {
-    setOrders((prevOrders) => prevOrders.filter((_, i) => i !== index));
+    onOrdersChange(orders.filter((_, i) => i !== index));
     form.reset(order);
   };
   const handleDeleteOrder = (index: number) => {
-    setOrders((prevOrders) => prevOrders.filter((_, i) => i !== index));
+    onOrdersChange(orders.filter((_, i) => i !== index));
   };
   const handleDiscardInvoice = () => {
-    setOrders([]);
-    form.reset({
-      karat: Karat.K18,
-    });
+    onOrdersChange([]);
+    form.reset({ ...INVOICE_ITEM_DEFAULTS, date: new Date() });
   };
   const addToOrder = async (data: OrderValues) => {
     form.setValue("weight", 0);
-    setOrders((prev) => [...prev, data]);
+    onOrdersChange([...orders, data]);
+  };
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await onSubmit();
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const getTotals = () => {
-    return orders.reduce(
-      (total, order) => {
-        return {
-          gold:
-            total.gold + (order.weight * parseInvoiceKarat(order.karat!)) / 995,
-          cash:
-            total.cash +
-            (order.weight * order.perGram + order.quantity * order.perItem),
-        };
-      },
-      { gold: 0, cash: 0 },
-    );
-  };
+  const totals = computeInvoiceTotals(orders);
 
   return (
     <>
       <form onSubmit={handleSubmit(addToOrder, onError)} className="space-y-3">
+        <FormActionBar
+          summary={
+            <>
+              <span className="font-semibold text-foreground">{orders.length}</span>{" "}
+              {orders.length === 1 ? "item" : "items"} ·{" "}
+              <span className="font-semibold text-foreground">{totals.gold.toFixed(2)} gr</span> ·{" "}
+              <span className="font-semibold text-foreground">{totals.cash.toFixed(2)} $</span>
+            </>
+          }
+          extra={preview}
+          saveLabel={submitLabel}
+          onSave={handleSave}
+          saving={saving || isLoading}
+          saved={saved}
+          canSave={orders.length > 0}
+          discardTitle="Discard Invoice"
+          discardDescription="Are you sure you want to discard this invoice? All items will be removed."
+          onDiscard={handleDiscardInvoice}
+        />
         <Card className="p-5">
+          <h2 className="text-base font-semibold">Invoice details</h2>
           <div className="flex gap-3 flex-col lg:flex-row ">
             <div className="flex items-start lg:w-1/3">
               <FormAutocomplete
@@ -106,6 +136,7 @@ const InvoiceForm: FC<InvoiceFormProps> = ({
           </div>
         </Card>
         <Card className="p-5">
+          <h2 className="text-base font-semibold">Add item</h2>
           <div className="flex gap-3 flex-col lg:flex-row">
             <div className="flex lg:w-1/3">
               <FormSelect
@@ -177,41 +208,10 @@ const InvoiceForm: FC<InvoiceFormProps> = ({
             placeholder="Enter description"
           />
 
-          <div className="flex justify-between flex-col lg:flex-row">
-            <div className="mb-3 lg:mb-0">
-              <Button variant={"secondary"} type="submit">
-                Add
-              </Button>
-            </div>
-            <div className="flex gap-3">
-              <ConfirmDialog
-                onConfirm={handleDiscardInvoice}
-                text="Discard Invoice"
-                title="Discard Invoice"
-                description="Are you sure you want to discard invoice?"
-              >
-                <Button type="button" variant={"destructive"}>
-                  Discard Invoice
-                </Button>
-              </ConfirmDialog>
-              <Button
-                type="button"
-                onClick={() => onSubmit(orders)}
-                loading={isLoading}
-              >
-                {submitLabel}
-              </Button>
-            </div>
-          </div>
-        </Card>
-        <Card className="flex flex-col gap-4 lg:flex-row lg:gap-10 px-3 py-4 justify-center items-center">
-          <div className="flex items-center gap-5 justify-center text-center">
-            <span className="font-semibold">Total Weight:</span>
-            <span>{getTotals().gold.toFixed(2)} gr</span>
-          </div>
-          <div className="flex items-center gap-5 justify-center text-center">
-            <span className="font-semibold">Total Cash:</span>
-            <span>{getTotals().cash.toFixed(2)} $</span>
+          <div className="flex justify-end">
+            <Button variant={"secondary"} type="submit">
+              <Plus /> Add item
+            </Button>
           </div>
         </Card>
         <OrderTable

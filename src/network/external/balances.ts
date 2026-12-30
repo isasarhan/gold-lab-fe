@@ -23,6 +23,27 @@ export const getBalancesTotal = async (query?: Record<string, any>) => {
     }
 }
 
+export const getBalanceByCustomer = async (customerId: string) => {
+    try {
+        const res = await axoisServer.get(`/api/balances/customer/${customerId}`);
+        return res.data;
+    } catch (e) {
+        console.error(e);
+        throw new Error("Failed to fetch Balance");
+    }
+}
+
+// Browser-side variant; resolves to null when the customer has no balance yet.
+export const getBalanceByCustomerClient = async (customerId: string): Promise<IBalance | null> => {
+    try {
+        const res = await axiosClient.get(`/api/balances/customer/${customerId}`);
+        return res.data || null;
+    } catch (e) {
+        console.error(e);
+        return null;
+    }
+}
+
 export const getBalanceById = async (id: string) => {
     try {
         const res = await axoisServer.get(`/api/balances/${id}`);
