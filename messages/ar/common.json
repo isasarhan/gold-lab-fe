@@ -11,7 +11,35 @@
     "system": "حسب النظام"
   },
   "sidebar": {
-    "toggle": "توسيع أو طي القائمة الجانبية"
+    "toggle": "توسيع أو طي القائمة الجانبية",
+    "groups": {
+      "users": "المستخدمون",
+      "customers": "الزبائن",
+      "transactions": "المعاملات",
+      "supplies": "التوريدات",
+      "expenses": "المصاريف",
+      "dailyWorkflow": "العمل اليومي",
+      "employees": "الموظفون"
+    },
+    "pages": {
+      "dashboard": "لوحة التحكم",
+      "users": "عرض المستخدمين",
+      "newUser": "مستخدم جديد",
+      "customers": "عرض الزبائن",
+      "balances": "عرض الأرصدة",
+      "invoices": "الفواتير",
+      "receipts": "سندات القبض",
+      "suppliers": "عرض الموردين",
+      "supplies": "عرض التوريدات",
+      "supplierPayments": "دفعات الموردين",
+      "expenses": "عرض المصاريف",
+      "expenseCategories": "فئات المصاريف",
+      "dailyReport": "عرض التقرير اليومي",
+      "employees": "عرض الموظفين",
+      "salaryPayments": "دفع الرواتب",
+      "attendances": "عرض الحضور",
+      "uploadAttendances": "رفع ملف الحضور"
+    }
   },
   "account": {
     "menu": "قائمة الحساب",

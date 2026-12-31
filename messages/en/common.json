@@ -11,7 +11,35 @@
     "system": "System"
   },
   "sidebar": {
-    "toggle": "Toggle sidebar"
+    "toggle": "Toggle sidebar",
+    "groups": {
+      "users": "Users",
+      "customers": "Customers",
+      "transactions": "Transactions",
+      "supplies": "Supplies",
+      "expenses": "Expenses",
+      "dailyWorkflow": "Daily Workflow",
+      "employees": "Employees"
+    },
+    "pages": {
+      "dashboard": "Dashboard",
+      "users": "View Users",
+      "newUser": "New User",
+      "customers": "View Customers",
+      "balances": "View Balances",
+      "invoices": "Invoices",
+      "receipts": "Receipts",
+      "suppliers": "View Suppliers",
+      "supplies": "View Supplies",
+      "supplierPayments": "Payments",
+      "expenses": "View Expenses",
+      "expenseCategories": "Categories",
+      "dailyReport": "View Daily Report",
+      "employees": "View Employees",
+      "salaryPayments": "Salary Payment",
+      "attendances": "View Attendances",
+      "uploadAttendances": "Upload Attendances"
+    }
   },
   "account": {
     "menu": "Account menu",
