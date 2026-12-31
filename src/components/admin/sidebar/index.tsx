@@ -15,10 +15,13 @@ import {
   SidebarMenuItem,
   SidebarMenuSub,
   SidebarRail,
+  SidebarSeparator,
+  SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
-import { generateSidebar } from "./data";
-import { Button } from "../../ui/button";
+import { generateSidebar, type NavLink } from "./data";
+import { UserMenu } from "./user-menu";
 import {
   Collapsible,
   CollapsibleContent,
@@ -26,102 +29,126 @@ import {
 } from "@/components/ui/collapsible";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { useQueryClient } from "@tanstack/react-query";
-import { endSession } from "@/lib/end-session";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { isRtl } from "@/i18n/config";
+import type { SessionUser } from "@/types/user";
 
-export function AdminSidebar({
-  ...props
-}: React.ComponentProps<typeof Sidebar>) {
+interface AdminSidebarProps extends React.ComponentProps<typeof Sidebar> {
+  /** From the server, so the name and links are there before the browser has loaded the session. */
+  initialUser?: SessionUser;
+}
+
+export function AdminSidebar({ initialUser, ...props }: AdminSidebarProps) {
+  const t = useTranslations("common.sidebar");
   const pathName = usePathname();
   const side = isRtl(useLocale()) ? "right" : "left";
   const { data: session } = useSession();
-  const role = session?.user?.role;
-  const data = generateSidebar(pathName, role);
-  const queryClient = useQueryClient();
+  const user = session?.user ?? initialUser;
+  const { navMain } = generateSidebar(pathName, user?.role);
+  const { state, isMobile, setOpenMobile } = useSidebar();
+  const collapsed = state === "collapsed" && !isMobile;
+  // Kept here, because the groups unmount when the sidebar collapses to icons.
+  const [closedGroups, setClosedGroups] = React.useState<string[]>([]);
+
+  const renderLink = (link: NavLink) => (
+    <SidebarMenuItem key={link.url}>
+      <SidebarMenuButton
+        asChild
+        isActive={link.isActive}
+        tooltip={{ children: link.title, side: side === "right" ? "left" : "right" }}
+      >
+        <Link
+          href={link.url}
+          aria-current={link.isActive ? "page" : undefined}
+          onClick={() => setOpenMobile(false)}
+        >
+          {link.icon}
+          <span>{link.title}</span>
+        </Link>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
 
   return (
-    <Sidebar side={side} {...props}>
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link href={"/admin/dashboard"}>
-                <Button variant="default" size="icon">
-                  <GalleryVerticalEnd />
-                </Button>
-                <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="font-semibold">Gold Lab Management App</span>
-                </div>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+    <Sidebar side={side} collapsible="icon" {...props}>
+      <SidebarHeader className="flex-row items-center">
+        {!collapsed && (
+          <Link
+            href="/admin/dashboard"
+            onClick={() => setOpenMobile(false)}
+            className="ring-sidebar-ring flex min-w-0 flex-1 items-center gap-2 rounded-md p-1 outline-hidden focus-visible:ring-2"
+          >
+            <span className="bg-sidebar-primary text-sidebar-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-md">
+              <GalleryVerticalEnd className="size-4" />
+            </span>
+            <span className="truncate font-semibold">Gold Lab</span>
+          </Link>
+        )}
+        <SidebarTrigger
+          label={t("toggle")}
+          variant="ghost"
+          className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:hover:bg-sidebar-accent size-8"
+        />
       </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarMenu>
-            {data.navMain.map((item) => (
-              <Collapsible
-                key={item.title}
-                title={item.title}
-                defaultOpen
-                className="group/collapsible"
-              >
-                <SidebarGroup>
-                  <SidebarGroupLabel
-                    asChild
-                    className="group/label text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                  >
-                    <CollapsibleTrigger>
-                      <SidebarMenuButton asChild>
-                        <Link href={item.url}>
-                          {"icon" in item && item.icon} {item.title}
-                        </Link>
-                      </SidebarMenuButton>
 
-                      {item?.items && (
-                        <ChevronRight className="ms-auto transition-transform rtl:rotate-180 group-data-[state=open]/collapsible:rotate-90" />
-                      )}
-                    </CollapsibleTrigger>
-                  </SidebarGroupLabel>
-                  {item?.items && (
-                    <CollapsibleContent>
-                      <SidebarGroupContent>
-                        <SidebarMenuSub>
-                          {item?.items?.map((item) => (
-                            <SidebarMenuItem
-                              key={item.title}
-                              className="my-1.5 "
-                            >
-                              <SidebarMenuButton
-                                asChild
-                                isActive={item.isActive}
-                              >
-                                <Link href={item.url}>
-                                  {"icon" in item && item.icon}
-                                  <span> {item.title}</span>
-                                </Link>
-                              </SidebarMenuButton>
-                            </SidebarMenuItem>
-                          ))}
-                        </SidebarMenuSub>
-                      </SidebarGroupContent>
-                    </CollapsibleContent>
-                  )}
+      <SidebarContent className="gap-0 group-data-[collapsible=icon]:overflow-auto group-data-[collapsible=icon]:[scrollbar-width:none]">
+        {navMain.map((item, index) => {
+          // Dashboard: a page of its own, not a group.
+          if (!("items" in item)) {
+            return (
+              <SidebarGroup key={item.title} className="py-1">
+                <SidebarMenu>{renderLink(item)}</SidebarMenu>
+              </SidebarGroup>
+            );
+          }
+
+          if (collapsed) {
+            return (
+              <React.Fragment key={item.title}>
+                {index > 0 && <SidebarSeparator className="data-[orientation=horizontal]:w-auto" />}
+                <SidebarGroup className="py-1">
+                  <SidebarMenu aria-label={item.title}>{item.items.map(renderLink)}</SidebarMenu>
                 </SidebarGroup>
-              </Collapsible>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
+              </React.Fragment>
+            );
+          }
+
+          return (
+            <Collapsible
+              key={item.title}
+              open={!closedGroups.includes(item.title)}
+              onOpenChange={(open) =>
+                setClosedGroups((closed) =>
+                  open ? closed.filter((title) => title !== item.title) : [...closed, item.title]
+                )
+              }
+              className="group/collapsible"
+            >
+              <SidebarGroup className="py-1">
+                <SidebarGroupLabel
+                  asChild
+                  className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-sm"
+                >
+                  <CollapsibleTrigger>
+                    {item.title}
+                    <ChevronRight className="ms-auto transition-transform group-data-[state=open]/collapsible:rotate-90 rtl:rotate-180 rtl:group-data-[state=open]/collapsible:rotate-90" />
+                  </CollapsibleTrigger>
+                </SidebarGroupLabel>
+                <CollapsibleContent>
+                  <SidebarGroupContent>
+                    <SidebarMenuSub>{item.items.map(renderLink)}</SidebarMenuSub>
+                  </SidebarGroupContent>
+                </CollapsibleContent>
+              </SidebarGroup>
+            </Collapsible>
+          );
+        })}
       </SidebarContent>
-      <SidebarRail />
-      <SidebarFooter>
-        <Button className="m-4" onClick={() => endSession(queryClient)}>
-          LOGOUT
-        </Button>
+
+      <SidebarFooter className="border-sidebar-border border-t">
+        <UserMenu user={user} />
       </SidebarFooter>
+      <SidebarRail aria-label={t("toggle")} title={t("toggle")} />
     </Sidebar>
   );
 }

@@ -1,39 +1,52 @@
-import { CircleDollarSign, Clock, CreditCard, LayoutDashboard, Package, ReceiptText, Tags, Upload, Wallet, User, Users, Weight } from "lucide-react"
+import type { ReactNode } from "react"
+import { Banknote, CircleDollarSign, ClipboardList, Clock, CreditCard, IdCard, LayoutDashboard, Package, ReceiptText, Tags, Truck, Upload, UserCog, UserPlus, Users, Wallet, Weight } from "lucide-react"
 import { Role } from "@/types/user"
 import { canRead, canWrite, isAdmin } from "@/lib/permissions"
 
-export const generateSidebar = (pathName: string, role?: Role | string) => {
+export interface NavLink {
+    title: string
+    url: string
+    isActive: boolean
+    /** Shown alone when the sidebar is collapsed, so give each page its own. */
+    icon: ReactNode
+}
+
+interface NavGroup {
+    title: string
+    items: NavLink[]
+}
+
+export const generateSidebar = (pathName: string, role?: Role | string): { navMain: (NavLink | NavGroup)[] } => {
     return {
         navMain: [
             {
                 title: "Dashboard",
-                url: "/",
+                url: "/admin/dashboard",
+                isActive: pathName === "/admin/dashboard",
                 icon: <LayoutDashboard />
             },
 
             // Users — Admin only
             ...(isAdmin(role) ? [{
                 title: "Users",
-                url: "#",
                 items: [
                     {
                         title: "View Users",
                         url: "/admin/users",
                         isActive: pathName === "/admin/users",
-                        icon: <Users />
+                        icon: <UserCog />
                     },
                     {
                         title: "New User",
                         url: "/admin/users/add",
                         isActive: pathName === "/admin/users/add",
-                        icon: <User />
+                        icon: <UserPlus />
                     },
                 ],
             }] : []),
 
             {
                 title: "Customers",
-                url: "#",
                 items: [
                     {
                         title: "View Customers",
@@ -53,7 +66,6 @@ export const generateSidebar = (pathName: string, role?: Role | string) => {
             // Transactions — Admin, Manager, Moderator only
             ...(canRead(role, 'invoices') ? [{
                 title: "Transactions",
-                url: "#",
                 items: [
                     {
                         title: "Invoices",
@@ -72,25 +84,24 @@ export const generateSidebar = (pathName: string, role?: Role | string) => {
 
             {
                 title: "Supplies",
-                url: "#",
                 items: [
                     {
                         title: "View Suppliers",
                         url: "/admin/suppliers",
                         isActive: pathName === "/admin/suppliers",
-                        icon: <Package />
+                        icon: <Truck />
                     },
                     {
                         title: "View Supplies",
                         url: "/admin/supplies",
                         isActive: pathName === "/admin/supplies",
-                        icon: <Users />
+                        icon: <Package />
                     },
                     {
                         title: "Payments",
                         url: "/admin/payments",
                         isActive: pathName === "/admin/payments",
-                        icon: <Package />
+                        icon: <Banknote />
                     },
                 ],
             },
@@ -98,7 +109,6 @@ export const generateSidebar = (pathName: string, role?: Role | string) => {
             // Expenses — Admin, Manager, Moderator only
             ...(canRead(role, 'expenses') ? [{
                 title: "Expenses",
-                url: "#",
                 items: [
                     {
                         title: "View Expenses",
@@ -117,26 +127,24 @@ export const generateSidebar = (pathName: string, role?: Role | string) => {
 
             {
                 title: "Daily Workflow",
-                url: "#",
                 items: [
                     {
                         title: "View Daily Report",
                         url: "/admin/daily-workflow",
                         isActive: pathName === "/admin/daily-workflow",
-                        icon: <Users />
+                        icon: <ClipboardList />
                     },
                 ],
             },
 
             {
                 title: "Employees",
-                url: "#",
                 items: [
                     {
                         title: "View Employees",
                         url: "/admin/employees",
                         isActive: pathName === "/admin/employees",
-                        icon: <Users />
+                        icon: <IdCard />
                     },
                     // Salary Payment — Admin and Manager only (financial)
                     ...(canRead(role, 'salary-payment') ? [{

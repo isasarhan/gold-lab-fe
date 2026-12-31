@@ -1,5 +1,6 @@
-import AdminHeader from "@/components/admin/header";
+import { cookies } from "next/headers";
 import { AdminSidebar } from "@/components/admin/sidebar";
+import { MobileBar } from "@/components/admin/sidebar/mobile-bar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { auth } from "@/auth";
 import { logger } from "@/lib/logging";
@@ -15,11 +16,14 @@ export default async function AdminLayout({
     const session = await auth();
     logger.setUser(session?.user?._id ? { id: session.user._id, role: session.user.role?.toString() } : null);
 
+    // Written by ui/sidebar.tsx. Read here so a collapsed sidebar doesn't open and close on load.
+    const sidebarOpen = (await cookies()).get("sidebar_state")?.value !== "false";
+
     return (
-        <SidebarProvider>
-            <AdminSidebar />
+        <SidebarProvider defaultOpen={sidebarOpen}>
+            <AdminSidebar initialUser={session?.user} />
             <SidebarInset>
-               <AdminHeader/>
+                <MobileBar />
                 <div className="w-full p-7">
                     {children}
                 </div>
