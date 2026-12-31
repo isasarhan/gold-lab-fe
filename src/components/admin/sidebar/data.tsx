@@ -1,4 +1,4 @@
-import { CircleDollarSign, Clock, CreditCard, LayoutDashboard, Package, ReceiptText, Upload, User, Users, Weight } from "lucide-react"
+import { CircleDollarSign, Clock, CreditCard, LayoutDashboard, Package, ReceiptText, Tags, Upload, Wallet, User, Users, Weight } from "lucide-react"
 import { Role } from "@/types/user"
 import { canRead, canWrite, isAdmin } from "@/lib/permissions"
 
@@ -94,6 +94,26 @@ export const generateSidebar = (pathName: string, role?: Role | string) => {
                     },
                 ],
             },
+
+            // Expenses — Admin, Manager, Moderator only
+            ...(canRead(role, 'expenses') ? [{
+                title: "Expenses",
+                url: "#",
+                items: [
+                    {
+                        title: "View Expenses",
+                        url: "/admin/expenses",
+                        isActive: pathName === "/admin/expenses",
+                        icon: <Wallet />
+                    },
+                    {
+                        title: "Categories",
+                        url: "/admin/expenses/categories",
+                        isActive: pathName === "/admin/expenses/categories",
+                        icon: <Tags />
+                    },
+                ],
+            }] : []),
 
             {
                 title: "Daily Workflow",

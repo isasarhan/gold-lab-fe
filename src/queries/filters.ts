@@ -71,4 +71,22 @@ export const salaryFilters = (params: PageSearchParams | URLSearchParams) => {
 
 export type SalaryFilters = ReturnType<typeof salaryFilters>;
 
+/**
+ * Days as yyyy-MM-dd, both included. Without dates: the current month, or every date for
+ * `period=all` and for a search from the header.
+ */
+export const expenseFilters = (params: PageSearchParams | URLSearchParams) => {
+  const get = reader(params);
+  const [searchTerm, startDate, endDate] = [get("query") || undefined, get("startDate"), get("endDate")];
+  const dates =
+    startDate && endDate
+      ? { startDate, endDate }
+      : get("period") === "all" || searchTerm
+        ? { startDate: undefined, endDate: undefined }
+        : monthRange(new Date());
+  return { searchTerm, ...dates, category: get("category"), type: get("type"), page: get("page") };
+};
+
+export type ExpenseFilters = ReturnType<typeof expenseFilters>;
+
 export const userFilters = (params: PageSearchParams | URLSearchParams) => ({ searchTerm: reader(params)("query") });
