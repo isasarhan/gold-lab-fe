@@ -1,13 +1,13 @@
 import type { AxiosInstance } from "axios";
 import { keepPreviousData, queryOptions, useMutation } from "@tanstack/react-query";
 import {
-  addBroken, addClosing, addGoldMovement, addMelt, addOpeningBalance, getClosings, getFactoryLines, getFactorySections,
-  getFactorySettings, getGoldBalances, getGoldMovements, getLatestClosings, getMelts, getSectionContents, reverseClosing,
+  addBroken, addClosing, addGoldMovement, addMelt, addOpeningBalance, addRecovery, getClosings, getFactoryLines, getFactorySections,
+  getFactorySettings, getGoldBalances, getGoldMovements, getLatestClosings, getLossReport, getMelts, getSectionContents, reverseClosing,
   reverseGoldMovement, reverseMelt,
 } from "@/network/external/factory";
 import { ISaveMovement, ISaveOpening } from "@/types/factory";
 import { employeeListOptions } from "./employees";
-import type { FactoryRecordFilters, GoldMovementFilters } from "./filters";
+import type { FactoryRecordFilters, GoldMovementFilters, LossFilters } from "./filters";
 import { useRefreshAfterSave } from "./helpers";
 import { queryRoots } from "./keys";
 
@@ -93,8 +93,16 @@ export const closingsOptions = (filters: FactoryRecordFilters, http?: AxiosInsta
 export const latestClosingsOptions = (http?: AxiosInstance) =>
   queryOptions({ queryKey: [...queryRoots.factory, "closings-latest"], queryFn: () => getLatestClosings(http) });
 
+export const lossReportOptions = (filters: LossFilters, http?: AxiosInstance) =>
+  queryOptions({
+    queryKey: [...queryRoots.factory, "losses", filters],
+    queryFn: () => getLossReport(filters, http),
+    placeholderData: keepPreviousData,
+  });
+
 export const useAddMelt = () => useGoldMutation(addMelt);
 export const useReverseMelt = () => useGoldMutation(({ id, ...body }: Reversal) => reverseMelt(id, body));
 export const useAddClosing = () => useGoldMutation(addClosing);
 export const useReverseClosing = () => useGoldMutation(({ id, ...body }: Reversal) => reverseClosing(id, body));
 export const useAddBroken = () => useGoldMutation(addBroken);
+export const useAddRecovery = () => useGoldMutation(addRecovery);
