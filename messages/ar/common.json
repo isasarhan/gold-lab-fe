@@ -19,7 +19,8 @@
       "supplies": "التوريدات",
       "expenses": "المصاريف",
       "dailyWorkflow": "العمل اليومي",
-      "employees": "الموظفون"
+      "employees": "الموظفون",
+      "factory": "المعمل"
     },
     "pages": {
       "dashboard": "لوحة التحكم",
@@ -38,7 +39,9 @@
       "employees": "عرض الموظفين",
       "salaryPayments": "دفع الرواتب",
       "attendances": "عرض الحضور",
-      "uploadAttendances": "رفع ملف الحضور"
+      "uploadAttendances": "رفع ملف الحضور",
+      "handover": "من / إلى",
+      "goldHistory": "سجل الذهب"
     }
   },
   "account": {
@@ -94,7 +97,8 @@
       "supplier": "ابحث بالاسم أو الهاتف…",
       "name": "ابحث بالاسم…",
       "salary": "ابحث بالموظف أو الوصف…",
-      "description": "ابحث في الوصف…"
+      "description": "ابحث في الوصف…",
+      "gold": "ابحث برقم الدفعة أو الشرح أو رقم القيد…"
     }
   }
 }

@@ -1,3 +1,10 @@
+import { Karat } from "./invoice";
+
+/** Codes come from the API and can grow in the settings: show them with `useFactoryName`. */
+export interface IFactoryLine {
+  code: string;
+  mode: "handover" | "job" | "pure";
+}
 
 export type SectionKind = "vault" | "production" | "finished" | "external" | "loss";
 
@@ -9,3 +16,85 @@ export interface IFactorySection {
   routesTo: string[];
   needsWorker: boolean;
 }
+
+export interface IFactorySettings {
+  karatRanges: { group: Karat; defaultKarat: number; min: number; max: number }[];
+  colors: string[];
+  forms: string[];
+  goLiveDate: string | null;
+}
+
+export interface IPerson {
+  _id: string;
+  name: string;
+}
+
+/** Grams; `karat` is the average and `pure` is in 995. */
+interface IGoldAmounts {
+  weight: number;
+  pure: number;
+  karat: number;
+  count: number;
+}
+
+export interface IGoldBalance extends IGoldAmounts {
+  section: string;
+  /** Null when the section itself holds the gold. */
+  employee: IPerson | null;
+  karatGroup: Karat;
+}
+
+export interface IGoldHolder {
+  section: string;
+  employee: IPerson | null;
+}
+
+export interface IGoldMovement {
+  _id: string;
+  no: number;
+  kind: string;
+  from: IGoldHolder | null;
+  to: IGoldHolder | null;
+  line: string;
+  karatGroup: Karat;
+  weight: number;
+  karat: number;
+  pure: number;
+  count: number | null;
+  form: string;
+  color: string | null;
+  batchNo: string | null;
+  note: string | null;
+  date: string;
+  createdBy: IPerson | null;
+  reversalOf: string | null;
+  reversedBy: string | null;
+}
+
+interface ISaveHolder {
+  section: string;
+  employee?: string;
+}
+
+export interface ISaveGold {
+  line: string;
+  weight: number;
+  karatGroup?: Karat;
+  /** Only for gold from outside, and for the opening balance. */
+  karat?: number;
+  count?: number;
+  form: string;
+  color?: string;
+  batchNo?: string;
+  note?: string;
+}
+
+export interface ISaveMovement extends ISaveGold {
+  requestId: string;
+  date?: string;
+  from: ISaveHolder;
+  to: ISaveHolder;
+}
+
+/** Descriptions that are counted as well as weighed. The API has the same list in factory.constants.ts. */
+export const COUNTED_FORMS = ["rings", "pieces"];

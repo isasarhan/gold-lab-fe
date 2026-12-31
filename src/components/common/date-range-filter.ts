@@ -10,7 +10,7 @@ export interface DateRange {
   endDate: DateField;
 }
 
-const HALF_TYPED = "Enter a full date (dd/mm/yyyy)";
+const ENGLISH = { incomplete: "Enter a full date (dd/mm/yyyy)", order: "Must be on or after the start date" };
 
 const read = (params: URLSearchParams, name: keyof DateRange) => {
   const value = params.get(name);
@@ -29,17 +29,18 @@ export const writeDateRange = (
   { startDate, endDate }: DateRange,
   params: URLSearchParams,
   setError: UseFormSetError<DateRange>,
+  messages = ENGLISH,
 ) => {
   if (!startDate) return true;
   const fail = (name: keyof DateRange, message: string) => {
     setError(name, { message });
     return false;
   };
-  if (!(startDate instanceof Date)) return fail("startDate", HALF_TYPED);
-  if (!(endDate instanceof Date)) return fail("endDate", HALF_TYPED);
+  if (!(startDate instanceof Date)) return fail("startDate", messages.incomplete);
+  if (!(endDate instanceof Date)) return fail("endDate", messages.incomplete);
   // The picked day is included, up to its last moment.
   const end = endOfDay(endDate);
-  if (startDate > end) return fail("endDate", "Must be on or after the start date");
+  if (startDate > end) return fail("endDate", messages.order);
   params.set("startDate", startDate.toISOString());
   params.set("endDate", end.toISOString());
   return true;

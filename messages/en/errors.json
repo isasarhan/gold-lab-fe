@@ -37,5 +37,26 @@
     "phone": "phone number",
     "name": "name",
     "invoiceNb": "invoice number"
+  },
+  "codes": {
+    "FACTORY_INSUFFICIENT_GOLD": "{section} holds only {held} g of {karat}",
+    "FACTORY_INSUFFICIENT_COUNT": "{section} holds only {held, plural, one {# piece} other {# pieces}} of {karat}",
+    "FACTORY_ROUTE_NOT_ALLOWED": "Gold can't go from {from} to {to}",
+    "FACTORY_LINE_NOT_ALLOWED": "{section} isn't used by {line}",
+    "FACTORY_LINE_NOT_READY": "{line} work can't be entered as handovers",
+    "FACTORY_UNKNOWN_SECTION": "The section {section} doesn't exist",
+    "FACTORY_UNKNOWN_VALUE": "{value} isn't one of the choices",
+    "FACTORY_WORKER_REQUIRED": "Choose a worker in {section}",
+    "FACTORY_WORKER_NOT_ALLOWED": "{section} has no workers",
+    "FACTORY_WORKER_NOT_IN_SECTION": "{name} doesn't work in {section}",
+    "FACTORY_COUNT_REQUIRED": "Enter how many pieces there are",
+    "FACTORY_COUNT_NOT_ALLOWED": "There is no count for this description in {section}",
+    "FACTORY_KARAT_GROUP_REQUIRED": "Choose 18K, 21K or 24K for this karat",
+    "FACTORY_KARAT_GROUP_MISMATCH": "Karat {karat} belongs to {group}",
+    "FACTORY_KARAT_NOT_ALLOWED": "Gold inside the factory keeps the karat of its giver",
+    "FACTORY_FUTURE_DATE": "The date can't be in the future",
+    "FACTORY_ALREADY_REVERSED": "Entry {no} is already reversed",
+    "FACTORY_CANNOT_REVERSE": "A reversal can't be reversed. Enter the handover again.",
+    "EMPLOYEE_HAS_GOLD_HISTORY": "This employee has factory gold history. Mark them as inactive instead."
   }
 }

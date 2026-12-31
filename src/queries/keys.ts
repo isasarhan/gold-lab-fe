@@ -17,6 +17,7 @@ export const queryRoots = {
   dailyReports: ["daily-reports"],
   users: ["users"],
   expenses: ["expenses"],
+  factory: ["factory"],
   expenseCategories: ["expense-categories"],
 } as const;
 

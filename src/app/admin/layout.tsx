@@ -22,7 +22,8 @@ export default async function AdminLayout({
     return (
         <SidebarProvider defaultOpen={sidebarOpen}>
             <AdminSidebar initialUser={session?.user} />
-            <SidebarInset>
+            {/* min-w-0: a wide table scrolls inside its card instead of widening the page. */}
+            <SidebarInset className="min-w-0">
                 <MobileBar />
                 <div className="w-full p-7">
                     {children}

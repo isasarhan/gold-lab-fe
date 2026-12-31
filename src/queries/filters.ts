@@ -1,6 +1,5 @@
 import { monthRange } from "@/lib/dates";
 
-
 /** Next's `searchParams` page prop. */
 export type PageSearchParams = Record<string, string | string[] | undefined>;
 
@@ -89,5 +88,22 @@ export const expenseFilters = (params: PageSearchParams | URLSearchParams) => {
 };
 
 export type ExpenseFilters = ReturnType<typeof expenseFilters>;
+
+/** Filters of the factory's gold history. */
+export const goldMovementFilters = (params: PageSearchParams | URLSearchParams) => {
+  const get = reader(params);
+  return {
+    searchTerm: get("query"),
+    startDate: get("startDate"),
+    endDate: get("endDate"),
+    line: get("line"),
+    section: get("section"),
+    employee: get("employee"),
+    karatGroup: get("karatGroup"),
+    page: get("page"),
+  };
+};
+
+export type GoldMovementFilters = ReturnType<typeof goldMovementFilters>;
 
 export const userFilters = (params: PageSearchParams | URLSearchParams) => ({ searchTerm: reader(params)("query") });

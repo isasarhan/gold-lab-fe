@@ -17,13 +17,15 @@ import { useErrorMessage } from "@/lib/errors/use-error-message";
 export interface ConfirmDeleteDialogProps {
   title: ReactNode;
   description: ReactNode;
+  /** "Delete" when left out. */
+  confirmText?: string;
   /** If it fails, the error is shown and the dialog stays open. */
   onConfirm: () => unknown;
   onClose: () => void;
 }
 
 /** Keep the record to delete in the module, not in the table row: a refresh can put another record in that row. */
-const ConfirmDeleteDialog: FC<ConfirmDeleteDialogProps> = ({ title, description, onConfirm, onClose }) => {
+const ConfirmDeleteDialog: FC<ConfirmDeleteDialogProps> = ({ title, description, confirmText, onConfirm, onClose }) => {
   const t = useTranslations("common.table");
   const getErrorMessage = useErrorMessage();
   const [isPending, setIsPending] = useState(false);
@@ -49,7 +51,7 @@ const ConfirmDeleteDialog: FC<ConfirmDeleteDialogProps> = ({ title, description,
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>{t("cancel")}</AlertDialogCancel>
           <Button type="button" variant="destructive" loading={isPending} onClick={handleConfirm}>
-            {t("delete")}
+            {confirmText ?? t("delete")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

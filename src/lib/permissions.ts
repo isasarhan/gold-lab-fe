@@ -7,6 +7,7 @@ type Resource =
   | 'supply-payments'
   | 'salary-payment'
   | 'expenses'
+  | 'factory'
   | 'analytics'
   | 'customers'
   | 'suppliers'
@@ -30,6 +31,7 @@ export function canWrite(role: Role | string | undefined, resource: Resource): b
     case 'supply-payments':
     case 'salary-payment':
     case 'expenses':
+    case 'factory':
       return role === Role.Admin || role === Role.Manager;
 
     case 'analytics':
@@ -63,6 +65,7 @@ export function canRead(role: Role | string | undefined, resource: Resource): bo
     case 'supply-payments':
     case 'salary-payment':
     case 'expenses':
+    case 'factory':
       return role === Role.Admin || role === Role.Manager || role === Role.Moderator;
 
     case 'analytics':

@@ -1,8 +1,22 @@
 import type { AxiosInstance } from "axios";
 import axiosClient from "@/lib/axios-client";
-import { IFactorySection } from "@/types/factory";
+import { IFactoryLine, IFactorySection, IFactorySettings, IGoldBalance, IGoldMovement, ISaveMovement } from "@/types/factory";
+import { IPaginatedResponse } from "@/types/pagination";
 
 const get = async <T>(path: string, http: AxiosInstance = axiosClient, params?: object): Promise<T> =>
   (await http.get(`/api/factory/${path}`, { params })).data;
 
+export const getFactoryLines = (http?: AxiosInstance) => get<IFactoryLine[]>("lines", http);
 export const getFactorySections = (http?: AxiosInstance) => get<IFactorySection[]>("sections", http);
+export const getFactorySettings = (http?: AxiosInstance) => get<IFactorySettings>("settings", http);
+
+export const getGoldBalances = (line?: string, http?: AxiosInstance) => get<IGoldBalance[]>("balances", http, { line });
+
+export const getGoldMovements = (query: object, http?: AxiosInstance) =>
+  get<IPaginatedResponse<IGoldMovement>>("movements", http, query);
+
+export const addGoldMovement = async (movement: ISaveMovement): Promise<IGoldMovement> =>
+  (await axiosClient.post("/api/factory/movements/add", movement)).data;
+
+export const reverseGoldMovement = async (id: string, body: { requestId: string; note?: string }): Promise<IGoldMovement> =>
+  (await axiosClient.post(`/api/factory/movements/${id}/reverse`, body)).data;

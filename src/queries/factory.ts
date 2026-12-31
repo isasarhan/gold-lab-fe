@@ -1,10 +1,55 @@
 import type { AxiosInstance } from "axios";
-import { queryOptions } from "@tanstack/react-query";
-import { getFactorySections } from "@/network/external/factory";
+import { keepPreviousData, queryOptions, useMutation } from "@tanstack/react-query";
+import {
+  addGoldMovement, getFactoryLines, getFactorySections, getFactorySettings, getGoldBalances, getGoldMovements, reverseGoldMovement,
+} from "@/network/external/factory";
+import { ISaveMovement } from "@/types/factory";
+import { employeeListOptions } from "./employees";
+import type { GoldMovementFilters } from "./filters";
+import { useRefreshAfterSave } from "./helpers";
+import { queryRoots } from "./keys";
 
-/** The factory's setup rarely changes. */
+/** Lines, sections and settings rarely change. They aren't under `queryRoots.factory`, so saves don't reload them. */
 const SETUP = { staleTime: 5 * 60_000 };
 const setupKey = (name: string) => ["factory-setup", name] as const;
 
+export const factoryLinesOptions = (http?: AxiosInstance) =>
+  queryOptions({ queryKey: setupKey("lines"), queryFn: () => getFactoryLines(http), ...SETUP });
+
 export const factorySectionsOptions = (http?: AxiosInstance) =>
   queryOptions({ queryKey: setupKey("sections"), queryFn: () => getFactorySections(http), ...SETUP });
+
+export const factorySettingsOptions = (http?: AxiosInstance) =>
+  queryOptions({ queryKey: setupKey("settings"), queryFn: () => getFactorySettings(http), ...SETUP });
+
+/** Who holds what now; for one line, only the entries marked with it. */
+export const goldBalancesOptions = (line?: string, http?: AxiosInstance) =>
+  queryOptions({
+    queryKey: [...queryRoots.factory, "balances", line ?? null],
+    queryFn: () => getGoldBalances(line, http),
+    placeholderData: keepPreviousData,
+  });
+
+export const goldMovementsOptions = (filters: Partial<GoldMovementFilters> & { pageSize?: number; batchNo?: string }, http?: AxiosInstance) =>
+  queryOptions({
+    queryKey: [...queryRoots.factory, "movements", filters],
+    queryFn: () => getGoldMovements(filters, http),
+    placeholderData: keepPreviousData,
+  });
+
+/** The people who can receive gold in a section. */
+export const sectionWorkersOptions = (section: string) =>
+  employeeListOptions({ section, active: "true", pageSize: 100 });
+
+export const useAddGoldMovement = () => {
+  const refresh = useRefreshAfterSave(["factory"]);
+  return useMutation({ mutationFn: (movement: ISaveMovement) => addGoldMovement(movement), onSuccess: refresh });
+};
+
+export const useReverseGoldMovement = () => {
+  const refresh = useRefreshAfterSave(["factory"]);
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: string; requestId: string; note?: string }) => reverseGoldMovement(id, body),
+    onSuccess: refresh,
+  });
+};

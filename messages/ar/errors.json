@@ -37,5 +37,26 @@
     "phone": "رقم الهاتف",
     "name": "الاسم",
     "invoiceNb": "رقم الفاتورة"
+  },
+  "codes": {
+    "FACTORY_INSUFFICIENT_GOLD": "رصيد {section} من {karat} هو {held} غرام فقط",
+    "FACTORY_INSUFFICIENT_COUNT": "العدد الموجود في {section} من {karat} هو {held} فقط",
+    "FACTORY_ROUTE_NOT_ALLOWED": "لا يمكن نقل الذهب من {from} إلى {to}",
+    "FACTORY_LINE_NOT_ALLOWED": "قسم {section} غير مستخدم في خط {line}",
+    "FACTORY_LINE_NOT_READY": "لا يمكن إدخال عمل خط {line} كقيود من / إلى",
+    "FACTORY_UNKNOWN_SECTION": "القسم {section} غير موجود",
+    "FACTORY_UNKNOWN_VALUE": "{value} ليس من الخيارات",
+    "FACTORY_WORKER_REQUIRED": "اختر عاملًا في قسم {section}",
+    "FACTORY_WORKER_NOT_ALLOWED": "لا يوجد عمال في {section}",
+    "FACTORY_WORKER_NOT_IN_SECTION": "{name} لا يعمل في قسم {section}",
+    "FACTORY_COUNT_REQUIRED": "أدخل العدد",
+    "FACTORY_COUNT_NOT_ALLOWED": "لا يوجد عدد لهذا الوصف في {section}",
+    "FACTORY_KARAT_GROUP_REQUIRED": "اختر 18K أو 21K أو 24K لهذا العيار",
+    "FACTORY_KARAT_GROUP_MISMATCH": "العيار {karat} تابع لـ {group}",
+    "FACTORY_KARAT_NOT_ALLOWED": "الذهب داخل المعمل يحتفظ بعيار من سلّمه",
+    "FACTORY_FUTURE_DATE": "لا يمكن أن يكون التاريخ في المستقبل",
+    "FACTORY_ALREADY_REVERSED": "تم إلغاء القيد رقم {no} من قبل",
+    "FACTORY_CANNOT_REVERSE": "لا يمكن إلغاء قيد عكسي. أدخل القيد من جديد.",
+    "EMPLOYEE_HAS_GOLD_HISTORY": "لهذا الموظف سجل ذهب في المعمل. اجعله غير نشط بدلًا من حذفه."
   }
 }
