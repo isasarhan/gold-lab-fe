@@ -79,6 +79,7 @@ export interface IGoldMovement {
   /** Part of a melt or a closing count: only reversed together. */
   meltId: string | null;
   closingId: string | null;
+  recoveredFrom: string | null;
 }
 
 interface ISaveHolder {
@@ -183,6 +184,52 @@ export interface ISaveBroken {
   form: string;
   count: number;
   reason: string;
+}
+
+export interface ISaveRecovery {
+  requestId: string;
+  /** Where the dust came from. */
+  section: string;
+  line: string;
+  weight: number;
+  karatGroup?: Karat;
+  karat?: number;
+  note?: string;
+}
+
+interface IWeightPure {
+  weight: number;
+  pure: number;
+}
+
+export interface ILossTotals {
+  loss: IWeightPure;
+  recovered: IWeightPure;
+  /** Pure gold that is really gone: lost − recovered. */
+  net: number;
+  /** Broken or missing pieces. */
+  count: number;
+}
+
+export interface ISectionLoss extends ILossTotals {
+  section: string;
+  received: IWeightPure;
+  /** % of the pure gold received. Null when nothing was received. */
+  lossPct: number | null;
+  allowedLossPct: number | null;
+  overLimit: boolean;
+}
+
+export interface IHolderLoss extends ISectionLoss {
+  line: string;
+  employee: IPerson | null;
+}
+
+export interface ILossReport {
+  total: ILossTotals;
+  lines: (ILossTotals & { line: string })[];
+  sections: ISectionLoss[];
+  holders: IHolderLoss[];
 }
 
 /** Descriptions that are counted as well as weighed. The API has the same list in factory.constants.ts. */

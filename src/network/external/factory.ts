@@ -1,8 +1,8 @@
 import type { AxiosInstance } from "axios";
 import axiosClient from "@/lib/axios-client";
 import {
-  IFactoryLine, IFactorySection, IFactorySettings, IClosing, IGoldBalance, IGoldContent, IGoldMovement, ILatestClosing, IMelt,
-  ISaveBroken, ISaveClosing, ISaveMelt, ISaveMovement, ISaveOpening,
+  IFactoryLine, IFactorySection, IFactorySettings, IClosing, IGoldBalance, IGoldContent, IGoldMovement, ILatestClosing, ILossReport,
+  IMelt, ISaveBroken, ISaveClosing, ISaveMelt, ISaveMovement, ISaveOpening, ISaveRecovery,
 } from "@/types/factory";
 import { IPaginatedResponse } from "@/types/pagination";
 
@@ -48,3 +48,6 @@ export const addClosing = (closing: ISaveClosing) => post<IClosing>("closings/ad
 export const reverseClosing = (id: string, body: ReverseBody) => post<IClosing>(`closings/${id}/reverse`, body);
 
 export const addBroken = (broken: ISaveBroken) => post<{ no: number }>("movements/broken", broken);
+export const addRecovery = (recovery: ISaveRecovery) => post<IGoldMovement>("recoveries/add", recovery);
+
+export const getLossReport = (query: object, http?: AxiosInstance) => get<ILossReport>("reports/losses", http, query);

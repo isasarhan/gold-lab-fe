@@ -1,5 +1,6 @@
 import { monthRange } from "@/lib/dates";
 
+
 /** Next's `searchParams` page prop. */
 export type PageSearchParams = Record<string, string | string[] | undefined>;
 
@@ -110,5 +111,12 @@ export type GoldMovementFilters = ReturnType<typeof goldMovementFilters>;
 export const factoryRecordFilters = (params: PageSearchParams | URLSearchParams) => ({ page: reader(params)("page") });
 
 export type FactoryRecordFilters = ReturnType<typeof factoryRecordFilters>;
+
+export const lossFilters = (params: PageSearchParams | URLSearchParams) => {
+  const get = reader(params);
+  return { startDate: get("startDate"), endDate: get("endDate"), line: get("line") };
+};
+
+export type LossFilters = ReturnType<typeof lossFilters>;
 
 export const userFilters = (params: PageSearchParams | URLSearchParams) => ({ searchTerm: reader(params)("query") });

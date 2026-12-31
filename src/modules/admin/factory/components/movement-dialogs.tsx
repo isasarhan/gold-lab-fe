@@ -71,6 +71,7 @@ const MovementDialogs: FC<MovementDialogsProps> = ({ movement, canModify, onClos
             { label: t("fields.line"), value: name("lines", movement.line) },
             { label: t("fields.from"), value: <Holder holder={movement.from} kind={movement.kind} /> },
             { label: t("fields.to"), value: <Holder holder={movement.to} kind={movement.kind} /> },
+            ...(movement.recoveredFrom ? [{ label: t("losses.dustFrom"), value: name("sections", movement.recoveredFrom) }] : []),
             ...(record
               ? [{
                   label: t("movements.partOf"),

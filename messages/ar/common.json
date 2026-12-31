@@ -45,7 +45,8 @@
       "goldHistory": "سجل الذهب",
       "openingBalance": "الرصيد الافتتاحي",
       "melting": "تذويب",
-      "closing": "جرد"
+      "closing": "جرد",
+      "losses": "تقرير الخياس"
     }
   },
   "account": {

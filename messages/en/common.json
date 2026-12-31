@@ -45,7 +45,8 @@
       "goldHistory": "Gold history",
       "openingBalance": "Opening balance",
       "melting": "Melting",
-      "closing": "Closing count"
+      "closing": "Closing count",
+      "losses": "Loss report"
     }
   },
   "account": {
