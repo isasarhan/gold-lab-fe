@@ -1,0 +1,49 @@
+{
+  "lines": {
+    "wedding": "Wedding rings",
+    "laser": "Laser",
+    "gourmet": "Gourmet"
+  },
+  "sections": {
+    "receiving": "Receiving",
+    "vault": "Vault",
+    "melting": "Melting",
+    "rolling": "Rolling",
+    "bench": "Bench",
+    "engraving": "Engraving",
+    "setting": "Setting",
+    "laser-cut": "Laser cutting",
+    "sanding": "Sanding",
+    "gourmet": "Gourmet",
+    "gourmet-dust": "Gourmet filings",
+    "polishing": "Polishing",
+    "finished": "Finished goods",
+    "customer": "Customer",
+    "loss": "Loss"
+  },
+  "forms": {
+    "metal": "Metal",
+    "rings": "Rings",
+    "pieces": "Pieces",
+    "solder": "Solder",
+    "filings": "Filings",
+    "scrap": "Scrap",
+    "stones": "Stones",
+    "other": "Other"
+  },
+  "colors": {
+    "yellow": "Yellow",
+    "white": "White",
+    "pink": "Pink",
+    "multi": "Several colors"
+  },
+  "kinds": {
+    "transfer": "Handover",
+    "opening": "Opening balance",
+    "melt": "Melting",
+    "loss": "Loss",
+    "recovery": "Recovery",
+    "count-adjust": "Count change",
+    "reversal": "Reversal"
+  }
+}

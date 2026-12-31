@@ -10,6 +10,9 @@ export interface EmployeeFilters {
   searchTerm?: string;
   page?: string;
   pageSize?: number;
+  /** A factory section code: only the people who work there. */
+  section?: string;
+  active?: "true" | "false";
 }
 
 /** How many matches the employee picker shows at once. */

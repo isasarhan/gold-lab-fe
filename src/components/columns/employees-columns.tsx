@@ -7,6 +7,12 @@ export const createEmployeeColumns = (actions: RowActions<IEmployee>): ColumnDef
   {
     header: 'Full Name',
     accessorKey: 'name',
+    cell: ({ row }) => (
+      <span className={row.original.active === false ? 'text-muted-foreground' : undefined}>
+        {row.original.name}
+        {row.original.active === false && ' (inactive)'}
+      </span>
+    ),
   },
   {
     header: 'Email',
