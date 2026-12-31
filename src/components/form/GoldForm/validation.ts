@@ -6,7 +6,7 @@ import { COUNTED_FORMS, ISaveGold } from "@/types/factory";
 export const NONE = "none";
 
 /** Arabic digits (٣٫٥) become 3.5. Empty stays empty, so it isn't read as 0. */
-const toNumber = (value: unknown) => {
+export const toNumber = (value: unknown) => {
   if (typeof value !== "string") return value ?? undefined;
   const text = value
     .trim()
@@ -16,7 +16,7 @@ const toNumber = (value: unknown) => {
 };
 
 /** The inputs hold text until the form is checked; the cast lets the fields share one form type. */
-const number = <T,>(schema: z.ZodType<T>) => z.preprocess(toNumber, schema) as unknown as z.ZodType<T, T>;
+export const number = <T,>(schema: z.ZodType<T>) => z.preprocess(toNumber, schema) as unknown as z.ZodType<T, T>;
 
 /** An empty number field. */
 export const EMPTY = "" as unknown as number;

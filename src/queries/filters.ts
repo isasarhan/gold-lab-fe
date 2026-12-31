@@ -106,4 +106,9 @@ export const goldMovementFilters = (params: PageSearchParams | URLSearchParams) 
 
 export type GoldMovementFilters = ReturnType<typeof goldMovementFilters>;
 
+/** The list of melts: only pages. */
+export const factoryRecordFilters = (params: PageSearchParams | URLSearchParams) => ({ page: reader(params)("page") });
+
+export type FactoryRecordFilters = ReturnType<typeof factoryRecordFilters>;
+
 export const userFilters = (params: PageSearchParams | URLSearchParams) => ({ searchTerm: reader(params)("query") });

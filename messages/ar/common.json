@@ -43,7 +43,8 @@
       "factory": "ذهب المعمل",
       "handover": "من / إلى",
       "goldHistory": "سجل الذهب",
-      "openingBalance": "الرصيد الافتتاحي"
+      "openingBalance": "الرصيد الافتتاحي",
+      "melting": "تذويب"
     }
   },
   "account": {

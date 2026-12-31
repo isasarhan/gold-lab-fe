@@ -1,6 +1,7 @@
 "use client";
 import React, { FC, useState } from "react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { toast } from "sonner";
 import ConfirmDeleteDialog from "@/components/common/confirm-delete-dialog";
 import RecordDetailsDialog from "@/components/common/record-details-dialog";
@@ -49,6 +50,8 @@ const MovementDialogs: FC<MovementDialogsProps> = ({ movement, canModify, onClos
   const t = useTranslations("factory");
   const name = useFactoryName();
   const [reversing, setReversing] = useState<IGoldMovement | null>(null);
+  // Reversed as a whole, on the melting page.
+  const record = movement?.meltId ? "melting" : undefined;
 
   return (
     <>
@@ -68,6 +71,12 @@ const MovementDialogs: FC<MovementDialogsProps> = ({ movement, canModify, onClos
             { label: t("fields.line"), value: name("lines", movement.line) },
             { label: t("fields.from"), value: <Holder holder={movement.from} kind={movement.kind} /> },
             { label: t("fields.to"), value: <Holder holder={movement.to} kind={movement.kind} /> },
+            ...(record
+              ? [{
+                  label: t("movements.partOf"),
+                  value: <Link className="underline" href={`/admin/factory/${record}`}>{t(`${record}.title`)}</Link>,
+                }]
+              : []),
             { label: t("fields.weight"), value: <Grams value={movement.weight} /> },
             { label: t("fields.karat"), value: <Ltr>{`${movement.karatGroup} (${formatKarat(movement.karat)})`}</Ltr> },
             { label: t("fields.pure"), value: <Grams value={movement.pure} /> },
@@ -79,7 +88,7 @@ const MovementDialogs: FC<MovementDialogsProps> = ({ movement, canModify, onClos
             { label: t("fields.createdBy"), value: movement.createdBy?.name },
           ]}
           actions={[
-            ...(canModify && !movement.reversedBy && movement.kind !== "reversal"
+            ...(canModify && !movement.reversedBy && movement.kind !== "reversal" && !record
               ? [{ label: t("movements.reverse"), onClick: () => setReversing(movement) }]
               : []),
           ]}

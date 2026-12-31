@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import {
-  ArrowLeftRight, Banknote, CircleDollarSign, ClipboardList, Clock, CreditCard, Factory, History, IdCard, LayoutDashboard, Package,
-  ReceiptText, Scale, Tags, Truck, Upload, UserCog, UserPlus, Users, Wallet, Weight,
+  ArrowLeftRight, Banknote, CircleDollarSign, ClipboardList, Clock, CreditCard, Factory, Flame, History, IdCard, LayoutDashboard,
+  Package, ReceiptText, Scale, Tags, Truck, Upload, UserCog, UserPlus, Users, Wallet, Weight,
 } from "lucide-react"
 import type messages from "../../../../messages/en/common.json"
 import { Role } from "@/types/user"
@@ -149,6 +149,12 @@ export const generateSidebar = (pathName: string, role?: Role | string): { navMa
                         isActive: pathName === "/admin/factory/handover",
                         icon: <ArrowLeftRight />
                     }] satisfies NavLink[] : []),
+                    {
+                        page: "melting",
+                        url: "/admin/factory/melting",
+                        isActive: pathName === "/admin/factory/melting",
+                        icon: <Flame />
+                    },
                     {
                         page: "goldHistory",
                         url: "/admin/factory/movements",
