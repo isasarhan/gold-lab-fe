@@ -10,7 +10,7 @@ import Prefetch from "@/queries/prefetch";
 
 const HandoverPage = async () => {
   const [session, t] = await Promise.all([auth(), getTranslations("factory.handover")]);
-  if (!canWrite(session?.user?.role, "factory")) redirect("/admin/factory/movements");
+  if (!canWrite(session?.user?.role, "factory")) redirect("/admin/factory");
 
   return (
     <>

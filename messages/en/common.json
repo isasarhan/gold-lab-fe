@@ -40,8 +40,10 @@
       "salaryPayments": "Salary Payment",
       "attendances": "View Attendances",
       "uploadAttendances": "Upload Attendances",
+      "factory": "Overview",
       "handover": "Handover",
-      "goldHistory": "Gold history"
+      "goldHistory": "Gold history",
+      "openingBalance": "Opening balance"
     }
   },
   "account": {

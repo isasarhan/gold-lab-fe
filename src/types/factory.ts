@@ -44,6 +44,13 @@ export interface IGoldBalance extends IGoldAmounts {
   karatGroup: Karat;
 }
 
+export interface IGoldContent extends IGoldAmounts {
+  line: string;
+  karatGroup: Karat;
+  form: string;
+  color: string | null;
+}
+
 export interface IGoldHolder {
   section: string;
   employee: IPerson | null;
@@ -94,6 +101,12 @@ export interface ISaveMovement extends ISaveGold {
   date?: string;
   from: ISaveHolder;
   to: ISaveHolder;
+}
+
+export interface ISaveOpening {
+  requestId: string;
+  date?: string;
+  items: (ISaveGold & { to: ISaveHolder })[];
 }
 
 /** Descriptions that are counted as well as weighed. The API has the same list in factory.constants.ts. */
