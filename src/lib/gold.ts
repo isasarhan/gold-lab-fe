@@ -4,8 +4,11 @@ import { Karat } from "@/types/invoice";
 // Swiss pure gold is 999.9, so it converts to a little more than its weight.
 // The API has the same math in src/utils/gold.ts: change both together.
 
-/** The Swiss ounce standard. */
-const SWISS_KARAT = 999.9;
+/** The Swiss ounce standard, and the purest gold there is. */
+export const SWISS_KARAT = 999.9;
+
+/** What customers usually pay in. Any other karat is allowed, but the receipt form asks first. */
+export const USUAL_RECEIPT_KARATS = [740, 865, 910, 995, SWISS_KARAT];
 
 const INVOICE_KARATS: Record<Karat, number> = { [Karat.K18]: 750, [Karat.K21]: 875, [Karat.K24]: 995 };
 

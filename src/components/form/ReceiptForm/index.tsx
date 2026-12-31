@@ -7,6 +7,8 @@ import FormCustomerPicker from "@/components/common/form/customer-picker";
 import FormDate from "@/components/common/form/date";
 import FormActionBar from "@/components/common/form-action-bar";
 import FormTextArea from "@/components/common/form/textarea";
+import AddAnotherDialog from "@/components/common/add-another-dialog";
+import { receiptGold, USUAL_RECEIPT_KARATS } from "@/lib/gold";
 import { computeReceiptTotals } from "@/lib/invoiceTotals";
 import { UseFormReturn } from "react-hook-form";
 import { Currency } from "@/types/receipts";
@@ -49,8 +51,17 @@ const ReceiptForm: FC<ReceiptFormProps> = ({
 }) => {
   const { control, handleSubmit, reset } = form;
   const [saving, setSaving] = useState(false);
+  // An item with an unusual karat, waiting for the user to confirm it. Kept while the dialog closes.
+  const [unusual, setUnusual] = useState<ReceiptValues>();
+  const [askKarat, setAskKarat] = useState(false);
 
-  const addToReceipts = async (data: ReceiptValues) => {
+  const handleAdd = (data: ReceiptValues) => {
+    // Without a weight the karat changes nothing.
+    if (!data.weight || USUAL_RECEIPT_KARATS.includes(data.karat)) return addToReceipts(data);
+    setUnusual(data);
+    setAskKarat(true);
+  };
+  const addToReceipts = (data: ReceiptValues) => {
     reset({
       ...RECEIPT_ITEM_DEFAULTS,
       customer: data.customer,
@@ -84,7 +95,7 @@ const ReceiptForm: FC<ReceiptFormProps> = ({
   return (
     <>
       <form
-        onSubmit={handleSubmit(addToReceipts, onError)}
+        onSubmit={handleSubmit(handleAdd, onError)}
         className="space-y-3"
       >
         <FormActionBar
@@ -186,6 +197,16 @@ const ReceiptForm: FC<ReceiptFormProps> = ({
           onEdit={handleEditReceipt}
         />
       </form>
+      {unusual && (
+        <AddAnotherDialog
+          open={askKarat}
+          onOpenChange={setAskKarat}
+          onConfirm={() => addToReceipts(unusual)}
+          title={`Is karat ${unusual.karat} right?`}
+          description={`The usual karats are ${USUAL_RECEIPT_KARATS.join(", ")}. With ${unusual.karat}, ${unusual.weight} g counts as ${receiptGold(unusual.weight, unusual.karat).toFixed(2)} g of 24K.`}
+          confirmLabel={`Yes, it's ${unusual.karat}`}
+        />
+      )}
     </>
   );
 };
