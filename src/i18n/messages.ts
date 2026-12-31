@@ -5,5 +5,6 @@ import type { Locale } from "./config";
 export const loadMessages = async (locale: Locale) => ({
   common: (await import(`../../messages/${locale}/common.json`)).default,
   errors: (await import(`../../messages/${locale}/errors.json`)).default,
+  factory: (await import(`../../messages/${locale}/factory.json`)).default,
   print: (await import(`../../messages/${locale}/print.json`)).default,
 });

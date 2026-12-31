@@ -39,7 +39,7 @@ const EditEmployeeForm: FC<{ employee: IEmployee }> = ({ employee }) => {
   const employeeForm = useForm({
     mode: "onBlur",
     resolver: zodResolver(createEmployeeSchema()),
-    defaultValues: { ...employee },
+    defaultValues: { ...employee, sections: employee.sections ?? [], active: employee.active ?? true },
   });
 
   const handleError = (e: any) => {
@@ -49,8 +49,8 @@ const EditEmployeeForm: FC<{ employee: IEmployee }> = ({ employee }) => {
 
   const handleSubmit = async (data: EmployeeValues) => {
     try {
-      const { name, phone, position, salary, email } = data;
-      await updateEmployee({ id: employee._id!, employee: { name, phone, position, salary, email } });
+      const { name, phone, position, salary, email, sections, active } = data;
+      await updateEmployee({ id: employee._id!, employee: { name, phone, position, salary, email, sections, active } });
       toast.success("Employee updated successfully!");
     } catch (e: any) {
       toast.error(getErrorMessage(e));

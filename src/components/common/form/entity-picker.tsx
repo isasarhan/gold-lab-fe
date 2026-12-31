@@ -20,7 +20,7 @@ import { IPaginatedResponse } from "@/types/pagination";
 interface Entity {
   _id?: string;
   name: string;
-  phone?: string;
+  phone?: string | null;
 }
 
 export interface EntityPickerProps<E extends Entity> {

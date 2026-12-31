@@ -23,6 +23,7 @@ const AddEmployeeModule: FC<AddEmployeeModuleProps> = () => {
   const employeeForm = useForm({
     mode: "onBlur",
     resolver: zodResolver(createEmployeeSchema()),
+    defaultValues: { sections: [], active: true },
   });
 
   const handleError = (e: any) => {

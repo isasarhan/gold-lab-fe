@@ -3,6 +3,9 @@ import type { FC } from "react";
 import { CardContent } from "@/components/ui/card";
 import FormInput from "@/components/common/form/input";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Controller } from "react-hook-form";
+import SectionsField from "./sections-field";
 import { EmployeeValues } from "./validation";
 
 const EmployeeForm: FC<FormTypes<EmployeeValues>> = ({
@@ -31,14 +34,14 @@ const EmployeeForm: FC<FormTypes<EmployeeValues>> = ({
                 control={control}
                 name="email"
                 label="Email"
-                placeholder="Enter employee email"
+                placeholder="Optional"
               />
 
               <FormInput
                 control={control}
                 name="phone"
                 label="Phone"
-                placeholder="Enter employee phone"
+                placeholder="Optional"
               />
             </div>
             <div className="flex gap-3">
@@ -55,6 +58,20 @@ const EmployeeForm: FC<FormTypes<EmployeeValues>> = ({
                 placeholder="Enter employee salary"
               />
             </div>
+            <SectionsField control={control} />
+            <Controller
+              control={control}
+              name="active"
+              render={({ field }) => (
+                <label className="flex w-fit cursor-pointer items-center gap-3 text-sm">
+                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  <span>
+                    <span className="font-medium">Active</span>
+                    <span className="block text-xs text-muted-foreground">Inactive people can hand back factory gold, but not receive it.</span>
+                  </span>
+                </label>
+              )}
+            />
           </div>
           <Button type="submit" className="w-full" loading={isLoading}>
             Add

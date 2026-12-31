@@ -1,0 +1,49 @@
+{
+  "lines": {
+    "wedding": "محابس",
+    "laser": "ليزر",
+    "gourmet": "غورميت"
+  },
+  "sections": {
+    "receiving": "استلام",
+    "vault": "خزنة",
+    "melting": "تذويب",
+    "rolling": "سحب",
+    "bench": "طاولة",
+    "engraving": "نقش",
+    "setting": "تركيب",
+    "laser-cut": "قص ليزر",
+    "sanding": "تفريغ - ورق زجاج",
+    "gourmet": "غورميت",
+    "gourmet-dust": "برادة غورميت",
+    "polishing": "جلي",
+    "finished": "تسليم",
+    "customer": "الزبون",
+    "loss": "خياس"
+  },
+  "forms": {
+    "metal": "معدن",
+    "rings": "محابس",
+    "pieces": "قطع",
+    "solder": "لحام",
+    "filings": "برادة",
+    "scrap": "كسر",
+    "stones": "أحجار",
+    "other": "غير ذلك"
+  },
+  "colors": {
+    "yellow": "أصفر",
+    "white": "أبيض",
+    "pink": "زهري",
+    "multi": "عدة ألوان"
+  },
+  "kinds": {
+    "transfer": "تسليم من / إلى",
+    "opening": "رصيد افتتاحي",
+    "melt": "تذويب",
+    "loss": "خياس",
+    "recovery": "استرجاع",
+    "count-adjust": "تعديل العدد",
+    "reversal": "قيد عكسي"
+  }
+}
