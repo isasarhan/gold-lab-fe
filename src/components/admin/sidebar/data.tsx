@@ -1,8 +1,5 @@
 import type { ReactNode } from "react"
-import {
-  ArrowLeftRight, Banknote, CircleDollarSign, ClipboardCheck, ClipboardList, Clock, CreditCard, Factory, Flame, History, IdCard,
-  LayoutDashboard, Package, ReceiptText, Scale, Tags, TrendingDown, Truck, Upload, UserCog, UserPlus, Users, Wallet, Weight,
-} from "lucide-react"
+import { ArrowLeftRight, Banknote, CircleDollarSign, ClipboardCheck, ClipboardList, Clock, CreditCard, Factory, Flame, History, IdCard, LayoutDashboard, Package, ReceiptText, Scale, Settings, Tags, TrendingDown, Truck, Upload, UserCog, UserPlus, Users, Wallet, Weight } from "lucide-react"
 import type messages from "../../../../messages/en/common.json"
 import { Role } from "@/types/user"
 import { canRead, canWrite, isAdmin } from "@/lib/permissions"
@@ -178,6 +175,11 @@ export const generateSidebar = (pathName: string, role?: Role | string): { navMa
                         url: "/admin/factory/opening",
                         isActive: pathName === "/admin/factory/opening",
                         icon: <Scale />
+                    }, {
+                        page: "factorySettings",
+                        url: "/admin/factory/settings",
+                        isActive: pathName === "/admin/factory/settings",
+                        icon: <Settings />
                     }] satisfies NavLink[] : []),
                 ],
             }] satisfies NavGroup[] : []),

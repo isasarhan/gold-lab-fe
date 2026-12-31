@@ -15,6 +15,9 @@ export interface IFactorySection {
   countMode: "none" | "origin" | "balanced";
   routesTo: string[];
   needsWorker: boolean;
+  /** Loss above this % is highlighted. Missing or null: no limit. */
+  allowedLossPct?: number | null;
+  active: boolean;
 }
 
 export interface IFactorySettings {
@@ -231,6 +234,11 @@ export interface ILossReport {
   sections: ISectionLoss[];
   holders: IHolderLoss[];
 }
+
+export type ISaveSection = Pick<
+  IFactorySection,
+  "code" | "lines" | "countMode" | "needsWorker" | "routesTo" | "allowedLossPct"
+>;
 
 /** Descriptions that are counted as well as weighed. The API has the same list in factory.constants.ts. */
 export const COUNTED_FORMS = ["rings", "pieces"];

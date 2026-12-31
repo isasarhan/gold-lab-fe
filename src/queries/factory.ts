@@ -1,9 +1,9 @@
 import type { AxiosInstance } from "axios";
-import { keepPreviousData, queryOptions, useMutation } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  addBroken, addClosing, addGoldMovement, addMelt, addOpeningBalance, addRecovery, getClosings, getFactoryLines, getFactorySections,
-  getFactorySettings, getGoldBalances, getGoldMovements, getLatestClosings, getLossReport, getMelts, getSectionContents, reverseClosing,
-  reverseGoldMovement, reverseMelt,
+  addBroken, addClosing, addFactorySection, addGoldMovement, addMelt, addOpeningBalance, addRecovery, getAllFactorySections, getClosings,
+  getFactoryLines, getFactorySections, getFactorySettings, getGoldBalances, getGoldMovements, getLatestClosings, getLossReport, getMelts,
+  getSectionContents, reverseClosing, reverseGoldMovement, reverseMelt, updateFactorySection, updateFactorySettings,
 } from "@/network/external/factory";
 import { ISaveMovement, ISaveOpening } from "@/types/factory";
 import { employeeListOptions } from "./employees";
@@ -106,3 +106,23 @@ export const useAddClosing = () => useGoldMutation(addClosing);
 export const useReverseClosing = () => useGoldMutation(({ id, ...body }: Reversal) => reverseClosing(id, body));
 export const useAddBroken = () => useGoldMutation(addBroken);
 export const useAddRecovery = () => useGoldMutation(addRecovery);
+
+export const allFactorySectionsOptions = (http?: AxiosInstance) =>
+  queryOptions({ queryKey: setupKey("all-sections"), queryFn: () => getAllFactorySections(http) });
+
+const useSetupMutation = <Body, Result>(mutationFn: (body: Body) => Promise<Result>) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["factory-setup"] });
+      // The allowed loss is part of the report.
+      void queryClient.invalidateQueries({ queryKey: queryRoots.factory });
+    },
+  });
+};
+
+export const useAddFactorySection = () => useSetupMutation(addFactorySection);
+export const useUpdateFactorySection = () =>
+  useSetupMutation(({ code, ...changes }: { code: string } & Parameters<typeof updateFactorySection>[1]) => updateFactorySection(code, changes));
+export const useUpdateFactorySettings = () => useSetupMutation(updateFactorySettings);

@@ -218,5 +218,42 @@
     "reasonHint": "What happened",
     "save": "Save",
     "saved": "Count corrected"
+  },
+  "settings": {
+    "title": "Factory settings",
+    "adminOnly": "Only an admin can change the factory settings.",
+    "save": "Save",
+    "saved": "Saved",
+    "sections": "Sections",
+    "sectionsHint": "Where gold can go, and how much loss is normal.",
+    "addSection": "Add section",
+    "sectionHint": "Count rules and workers can only be changed while the section is empty.",
+    "newSectionHint": "The vault can send gold to it right away.",
+    "code": "Name in English",
+    "usedBy": "Used by",
+    "routes": "Can send gold to",
+    "allowedLoss": "Allowed loss (%)",
+    "noLimit": "No limit",
+    "countMode": "Pieces",
+    "countModes": {
+      "balanced": "Counted in and out",
+      "origin": "Made here: the count starts here",
+      "none": "Weight only"
+    },
+    "needsWorker": "Gold always belongs to a worker",
+    "active": "In use",
+    "off": "Off",
+    "goesTo": "Goes to: {sections}",
+    "goesNowhere": "Goes nowhere else",
+    "karats": "Karats",
+    "karatsHint": "Which exact karats count as 18K, 21K and 24K.",
+    "min": "From",
+    "max": "To",
+    "defaultKarat": "Usual",
+    "colors": "Colors",
+    "forms": "Descriptions",
+    "codesHint": "New ones are written in English and show in English until they're translated.",
+    "add": "Add",
+    "remove": "Remove {name}"
   }
 }

@@ -66,6 +66,11 @@
     "FACTORY_NOTHING_TO_CLOSE": "{section} holds no gold to count",
     "FACTORY_NOT_LATEST_CLOSING": "Only the last count of {section} can be reversed",
     "FACTORY_PART_OF_MELT": "This entry is part of a melt. Reverse the melt instead.",
-    "FACTORY_PART_OF_CLOSING": "This entry is part of a closing count. Reverse the count instead."
+    "FACTORY_PART_OF_CLOSING": "This entry is part of a closing count. Reverse the count instead.",
+    "FACTORY_SECTION_IN_USE": "{section} still holds gold. Empty it first.",
+    "FACTORY_SECTION_FIXED": "This can't be changed for {section}",
+    "FACTORY_SECTION_EXISTS": "There is already a section with this name",
+    "FACTORY_KARAT_RANGE_INVALID": "Check the numbers of {group}: the ranges can't overlap, and the usual karat must be inside its range",
+    "FACTORY_VALUE_FIXED": "This one can't be removed"
   }
 }
