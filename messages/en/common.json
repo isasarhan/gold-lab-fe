@@ -22,5 +22,32 @@
     "none": "No employee found",
     "more": "Showing the first matches. Type to narrow the list.",
     "unknown": "Couldn't load the employee's name"
+  },
+  "table": {
+    "actions": "Actions",
+    "view": "View",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "total": "Total",
+    "none": "No records found",
+    "filters": "Filters",
+    "activeFilters": "Filters, {count} applied",
+    "apply": "Apply",
+    "clear": "Clear",
+    "clearAll": "Clear all",
+    "clearSearch": "Clear search",
+    "removeFilter": "Remove filter: {label}",
+    "detailsHint": "All the details of this record.",
+    "search": {
+      "person": "Search by name, phone or email…",
+      "user": "Search by username, name, phone or email…",
+      "invoice": "Search by invoice number…",
+      "customer": "Search by customer name…",
+      "supplier": "Search by name or phone…",
+      "name": "Search by name…",
+      "salary": "Search by employee or description…",
+      "description": "Search the description…"
+    }
   }
 }

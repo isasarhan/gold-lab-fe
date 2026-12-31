@@ -17,25 +17,27 @@ import { useTranslations } from 'next-intl';
 
 export interface ViewInvoiceModuleProps {
   id: string;
+  canModify?: boolean;
 }
 
-const ViewInvoiceModule: FC<ViewInvoiceModuleProps> = ({ id }) => {
+const ViewInvoiceModule: FC<ViewInvoiceModuleProps> = ({ id, canModify = false }) => {
   const query = useQuery(invoiceOptions(id));
 
   return (
     <QueryContent query={query} skeleton={<InvoiceViewSkeleton />}>
-      {(invoice) => <InvoiceDetails invoice={invoice} updating={query.isFetching || query.isError} />}
+      {(invoice) => <InvoiceDetails invoice={invoice} canModify={canModify} updating={query.isFetching || query.isError} />}
     </QueryContent>
   );
 };
 
 interface InvoiceDetailsProps {
   invoice: IInvoice;
+  canModify: boolean;
   /** The invoice on screen may be out of date, so it can't be printed yet. */
   updating: boolean;
 }
 
-const InvoiceDetails: FC<InvoiceDetailsProps> = ({ invoice, updating }) => {
+const InvoiceDetails: FC<InvoiceDetailsProps> = ({ invoice, canModify, updating }) => {
   const getErrorMessage = useErrorMessage();
   const t = useTranslations('print.dialog');
   const { mutateAsync: deleteOrder } = useDeleteInvoiceOrder();
@@ -50,9 +52,6 @@ const InvoiceDetails: FC<InvoiceDetailsProps> = ({ invoice, updating }) => {
       }),
     [invoice],
   );
-  const handleEditOrder = async (data: IOrder, index: number) => {
-
-  }
   const handleDeleteOrder = async (index: number, value?: IOrder) => {
     try {
       await deleteOrder({ orderId: value?._id!, invoiceId: invoice._id });
@@ -107,7 +106,11 @@ const InvoiceDetails: FC<InvoiceDetailsProps> = ({ invoice, updating }) => {
           </CardContent>
         </Card>
       </div>
-      <OrderTable orders={invoice.orders} onDelete={handleDeleteOrder} onEdit={handleEditOrder} />
+      <OrderTable
+        orders={invoice.orders}
+        onDelete={canModify ? handleDeleteOrder : undefined}
+        deleteText="This can't be undone."
+      />
     </div>
   );
 };

@@ -3,16 +3,20 @@ import React, { FC, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createExpenseColumns } from "@/components/columns/expenses-columns";
 import QueryContent from "@/components/common/query-content";
+import RecordDetailsDialog from "@/components/common/record-details-dialog";
 import Table from "@/components/common/table";
+import TableToolbar from "@/components/common/table-toolbar";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import { formatUsd } from "@/lib/currency";
+import { dateFormatter } from "@/lib/dateFormatter";
+import { fromDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { expenseListOptions } from "@/queries/expenses";
 import { expenseFilters } from "@/queries/filters";
-import { IExpense } from "@/types/expense";
+import { EXPENSE_TYPE_LABELS, IExpense } from "@/types/expense";
 import DeleteExpenseDialog from "./components/delete-expense-dialog";
 import EditExpenseDialog from "./components/edit-expense-dialog";
-import ExpensesFilter from "./components/expenses-filter";
+import ExpensesFilter, { useAppliedExpenseFilters } from "./components/expenses-filter";
 import ExpensesSkeleton from "./skeleton";
 
 export interface ExpensesModuleProps {
@@ -21,21 +25,31 @@ export interface ExpensesModuleProps {
 
 const ExpensesModule: FC<ExpensesModuleProps> = ({ canModify = false }) => {
   const { searchParams } = useUrlFilters();
+  const applied = useAppliedExpenseFilters();
   const query = useQuery(expenseListOptions(expenseFilters(searchParams)));
-  // Kept here and not in the rows: a refresh can move another expense into the row of an open dialog.
+  // Kept here and not in the rows: a refresh can move another record into the row of an open dialog.
+  const [viewing, setViewing] = useState<IExpense | null>(null);
   const [editing, setEditing] = useState<IExpense | null>(null);
   const [deleting, setDeleting] = useState<IExpense | null>(null);
   const columns = useMemo(
-    () => createExpenseColumns(canModify ? { onEdit: setEditing, onDelete: setDeleting } : undefined),
+    () =>
+      createExpenseColumns({
+        view: setViewing,
+        edit: canModify ? setEditing : undefined,
+        delete: canModify ? setDeleting : undefined,
+      }),
     [canModify],
   );
 
   return (
     <div className="flex flex-col gap-3 pb-7">
-      {/* The key makes the form follow the URL, e.g. when going back. */}
-      <ExpensesFilter key={searchParams.toString()} />
+      <TableToolbar
+        search="description"
+        applied={applied}
+        filterForm={(close) => <ExpensesFilter onDone={close} />}
+      />
       <QueryContent query={query} skeleton={<ExpensesSkeleton columns={columns.length} />}>
-        {(expenses) => (
+        {(list) => (
           <>
             <div
               className={cn(
@@ -44,19 +58,34 @@ const ExpensesModule: FC<ExpensesModuleProps> = ({ canModify = false }) => {
               )}
             >
               <span className="text-sm text-muted-foreground">Total spent</span>
-              <span className="text-xl font-bold">{formatUsd(expenses.totalAmount)}</span>
+              <span className="text-xl font-bold">{formatUsd(list.totalAmount)}</span>
             </div>
             <Table
-              data={expenses.data}
+              data={list.data}
               columns={columns}
-              page={expenses.page}
-              pages={expenses.pages}
-              total={expenses.total}
+              page={list.page}
+              pages={list.pages}
+              total={list.total}
               isUpdating={query.isPlaceholderData}
+              onRowClick={setViewing}
             />
           </>
         )}
       </QueryContent>
+      {viewing && (
+        <RecordDetailsDialog
+          title={viewing.category?.name ?? "Expense"}
+          fields={[
+            { label: "Date", value: dateFormatter(fromDay(viewing.date).toString()) },
+            { label: "Type", value: EXPENSE_TYPE_LABELS[viewing.type] },
+            { label: "Amount", value: formatUsd(viewing.amount) },
+            { label: "Description", value: viewing.description },
+          ]}
+          edit={canModify ? () => setEditing(viewing) : undefined}
+          onDelete={canModify ? () => setDeleting(viewing) : undefined}
+          onClose={() => setViewing(null)}
+        />
+      )}
       {editing && <EditExpenseDialog expense={editing} onClose={() => setEditing(null)} />}
       {deleting && <DeleteExpenseDialog expense={deleting} onClose={() => setDeleting(null)} />}
     </div>

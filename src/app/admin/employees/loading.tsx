@@ -1,10 +1,14 @@
-import TableSkeleton from "@/components/common/skeletons/table-skeleton";
 import PageSkeleton from "@/components/common/skeletons/page-skeleton";
+import TableSkeleton from "@/components/common/skeletons/table-skeleton";
+import ToolbarSkeleton from "@/components/common/skeletons/toolbar-skeleton";
 
 export default function Loading() {
   return (
     <PageSkeleton>
-      <TableSkeleton columns={6} toolbar />
+      <div className="flex flex-col gap-3 pb-7">
+        <ToolbarSkeleton />
+        <TableSkeleton columns={6} pagination />
+      </div>
     </PageSkeleton>
   );
 }

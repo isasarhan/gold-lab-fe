@@ -1,10 +1,9 @@
 import { ColumnDef } from '@tanstack/react-table';
+import { createActionsColumn, RowActions } from '@/components/columns/actions-column';
 import { ISupplier } from '@/types/supplier';
-import { Pen } from 'lucide-react';
-import Link from 'next/link';
 import React from 'react';
 
-export const createSupplierColumns = (canModify: boolean = false): ColumnDef<ISupplier>[] => [
+export const createSupplierColumns = (actions: RowActions<ISupplier>): ColumnDef<ISupplier>[] => [
   {
     header: 'Full Name',
     accessorKey: 'name',
@@ -31,17 +30,5 @@ export const createSupplierColumns = (canModify: boolean = false): ColumnDef<ISu
     header: 'Description',
     accessorKey: 'description',
   },
-  ...(canModify ? [
-    {
-      id: 'edit',
-      header: 'Edit',
-      cell: ({ row }: { row: any }) => (
-        <div className="flex justify-center items-center w-full">
-          <Link href={`/admin/suppliers/${row.original._id}/edit`}>
-            <Pen size={20} />
-          </Link>
-        </div>
-      ),
-    } as ColumnDef<ISupplier>,
-  ] : []),
+  createActionsColumn(actions),
 ];

@@ -7,8 +7,8 @@ import { toast } from 'sonner';
 import { useErrorMessage } from "@/lib/errors/use-error-message";
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import Table from '@/components/common/table';
-import { createReceiptColumns } from '@/components/columns/receipts-columns';
+import ItemsTable from '@/components/common/items-table';
+import { receiptLineColumns } from '@/components/columns/receipts-columns';
 import BalanceSlipDialog from '@/components/print/balance-slip-dialog';
 import QueryContent from '@/components/common/query-content';
 import { dateFormatter } from '@/lib/dateFormatter';
@@ -68,7 +68,7 @@ const ReceiptDetails: FC<ReceiptDetailsProps> = ({ receipt, lines, canModify, up
     [receipt, lines],
   );
 
-  const handleDelete = async (item: IِReceipt) => {
+  const handleDelete = async (_index: number, item: IِReceipt) => {
     const isOpenedLine = item._id === receipt._id;
     if (isOpenedLine) onClosingChange(true);
     try {
@@ -81,12 +81,6 @@ const ReceiptDetails: FC<ReceiptDetailsProps> = ({ receipt, lines, canModify, up
       toast.error(getErrorMessage(e));
     }
   };
-
-  const columns = useMemo(
-    () => createReceiptColumns(handleDelete, canModify, { showView: false }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [canModify, receipt._id],
-  );
 
   return (
     <div>
@@ -134,7 +128,13 @@ const ReceiptDetails: FC<ReceiptDetailsProps> = ({ receipt, lines, canModify, up
           </CardContent>
         </Card>
       </div>
-      <Table data={lines} columns={columns} />
+      <ItemsTable
+        items={lines}
+        columns={receiptLineColumns}
+        itemName="receipt line"
+        deleteText="The customer's balance changes too. This can't be undone."
+        onDelete={canModify ? handleDelete : undefined}
+      />
     </div>
   );
 };

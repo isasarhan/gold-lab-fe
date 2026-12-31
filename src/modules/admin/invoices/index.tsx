@@ -1,60 +1,75 @@
 "use client";
-import Table from "@/components/common/table";
-import { createInvoiceColumns } from "@/components/columns/invoices-columns";
-import { IInvoice } from "@/types/invoice";
-import React, { FC, useMemo } from "react";
+import React, { FC, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { useErrorMessage } from "@/lib/errors/use-error-message";
-import CustomerDatesfilter from "@/components/common/customer-dates-filters";
+import { createInvoiceColumns } from "@/components/columns/invoices-columns";
+import ConfirmDeleteDialog from "@/components/common/confirm-delete-dialog";
+import CustomerDatesFilter, { useAppliedCustomerDates } from "@/components/common/customer-dates-filters";
 import QueryContent from "@/components/common/query-content";
 import TableSkeleton from "@/components/common/skeletons/table-skeleton";
+import Table from "@/components/common/table";
+import TableToolbar from "@/components/common/table-toolbar";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import { transactionFilters } from "@/queries/filters";
 import { invoiceListOptions, useDeleteInvoice } from "@/queries/invoices";
+import { IInvoice } from "@/types/invoice";
 
 export interface InvoicesModuleProps {
   canModify?: boolean;
 }
 
+const viewUrl = (invoice: IInvoice) => `/admin/invoices/${invoice._id}`;
+
 const InvoicesModule: FC<InvoicesModuleProps> = ({ canModify = false }) => {
-  const getErrorMessage = useErrorMessage();
+  const router = useRouter();
   const { searchParams } = useUrlFilters();
+  const applied = useAppliedCustomerDates();
+  const query = useQuery(invoiceListOptions(transactionFilters(searchParams)));
   const { mutateAsync: deleteInvoice } = useDeleteInvoice();
-
-  const filters = transactionFilters(searchParams);
-  const query = useQuery(invoiceListOptions(filters));
-
-  const handleDelete = async (item: IInvoice) => {
-    try {
-      await deleteInvoice(item?._id);
-      toast.success("invoice removed successfully!");
-    } catch (e: any) {
-      toast.error(getErrorMessage(e));
-    }
-  };
-
-  const columns = useMemo(() => createInvoiceColumns(handleDelete, canModify), [canModify]);
+  // Kept here and not in the rows: a refresh can move another record into the row of an open dialog.
+  const [deleting, setDeleting] = useState<IInvoice | null>(null);
+  const columns = useMemo(
+    () =>
+      createInvoiceColumns({
+        view: { href: viewUrl },
+        edit: canModify ? { href: (invoice) => `${viewUrl(invoice)}/edit` } : undefined,
+        delete: canModify ? setDeleting : undefined,
+      }),
+    [canModify],
+  );
 
   return (
     <div className="flex flex-col gap-3 pb-7">
-      <CustomerDatesfilter />
-      <QueryContent
-        query={query}
-        // The API only lists invoices once a customer is chosen, so there's no total bar before that.
-        skeleton={<TableSkeleton columns={columns.length} toolbar={!!filters.customer} />}
-      >
-        {(invoices) => (
+      <TableToolbar
+        search="invoice"
+        applied={applied}
+        filterForm={(close) => <CustomerDatesFilter onDone={close} />}
+      />
+      <QueryContent query={query} skeleton={<TableSkeleton columns={columns.length} pagination />}>
+        {(list) => (
           <Table
-            data={invoices.data}
+            data={list.data}
             columns={columns}
-            page={invoices.page}
-            pages={invoices.pages}
-            total={invoices.total}
+            page={list.page}
+            pages={list.pages}
+            total={list.total}
             isUpdating={query.isPlaceholderData}
+            onRowClick={(invoice) => router.push(viewUrl(invoice))}
           />
         )}
       </QueryContent>
+      {deleting && (
+        <ConfirmDeleteDialog
+          title="Delete this invoice?"
+          description={`Invoice #${deleting.invoiceNb}${deleting.customer?.name ? ` of ${deleting.customer.name}` : ""}. The customer's balance changes too. This can't be undone.`}
+          onConfirm={async () => {
+            await deleteInvoice(deleting._id!);
+            toast.success("Invoice deleted successfully!");
+          }}
+          onClose={() => setDeleting(null)}
+        />
+      )}
     </div>
   );
 };

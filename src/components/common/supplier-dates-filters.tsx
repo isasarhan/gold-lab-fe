@@ -1,95 +1,64 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { FC } from "react";
+import { useForm } from "react-hook-form";
 import FormDate from "@/components/common/form/date";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { useSupplierSelect } from "@/hooks/use-supplier-select";
 import { useUrlFilters } from "@/hooks/use-url-filters";
-import { endOfDay } from "date-fns";
-import { useForm } from "react-hook-form";
+import { appliedDateRange, DateRange, toDateRange, writeDateRange } from "./date-range-filter";
+import FilterForm from "./filter-form";
 import FormAutocomplete from "./form/autocomplete";
+import type { AppliedFilter } from "./table-toolbar";
 
-interface Filter {
+/** The dropdown can't hold an empty value. */
+const ALL = "all";
+
+interface Filter extends DateRange {
   supplier: string;
-  startDate: Date;
-  endDate: Date;
 }
 
-const toFilter = (supplier: string | null, startDate: string | null, endDate: string | null): Partial<Filter> => ({
-  supplier: supplier ?? undefined,
-  startDate: startDate ? new Date(startDate) : undefined,
-  endDate: endDate ? new Date(endDate) : new Date(),
-});
-
-const SupplierDatesfilter = () => {
-  const { searchParams, setFilters } = useUrlFilters();
-  const suppliers = useSupplierSelect();
+/** The labels of the supplier and dates in the URL. */
+export const useAppliedSupplierDates = (): AppliedFilter[] => {
+  const { searchParams } = useUrlFilters();
+  const { options } = useSupplierSelect();
   const supplier = searchParams.get("supplier");
-  const startDate = searchParams.get("startDate");
-  const endDate = searchParams.get("endDate");
-  const form = useForm<Filter>({
-    mode: "onBlur",
-    defaultValues: toFilter(supplier, startDate, endDate),
+
+  return [
+    ...(supplier
+      ? [{ label: `Supplier: ${options.find(({ value }) => value === supplier)?.label ?? "…"}`, keys: ["supplier"] }]
+      : []),
+    ...appliedDateRange(searchParams),
+  ];
+};
+
+const SupplierDatesFilter: FC<{ onDone: () => void }> = ({ onDone }) => {
+  const { searchParams, applyFilters } = useUrlFilters();
+  const suppliers = useSupplierSelect();
+  const { control, handleSubmit, setError } = useForm<Filter>({
+    defaultValues: { supplier: searchParams.get("supplier") ?? ALL, ...toDateRange(searchParams) },
   });
-  const { handleSubmit, reset, setError } = form;
 
-  // Follow the URL, e.g. when going back or after a reload.
-  useEffect(() => {
-    reset(toFilter(supplier, startDate, endDate));
-  }, [supplier, startDate, endDate, reset]);
-
-  const onSubmit = (data: Filter) => {
+  const onSubmit = ({ supplier, ...range }: Filter) => {
     const params = new URLSearchParams();
-    if (data.supplier) params.append("supplier", data.supplier);
-    if (data.startDate) {
-      // A half-typed date is still text.
-      for (const name of ["startDate", "endDate"] as const) {
-        if (!(data[name] instanceof Date)) return setError(name, { message: "Enter a full date (dd/mm/yyyy)" });
-      }
-      params.append("startDate", data.startDate.toISOString());
-      // The picked day is included, up to its last moment.
-      params.append("endDate", endOfDay(data.endDate).toISOString());
-    }
-    setFilters(params);
+    if (supplier && supplier !== ALL) params.set("supplier", supplier);
+    if (!writeDateRange(range, params, setError)) return;
+    applyFilters(params);
+    onDone();
   };
 
   return (
-    <Card className="p-5">
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="flex flex-col gap-3 w-full md:flex-row">
-          <div className="flex-1">
-            <FormAutocomplete
-              control={form.control}
-              name="supplier"
-              label="supplier"
-              placeholder="Select supplier"
-              options={suppliers.options}
-              emptyText={suppliers.emptyText}
-            />
-          </div>
-          <div className="flex-1">
-            <FormDate
-              control={form.control}
-              name="startDate"
-              label="Start Date"
-              placeholder="Pick a date"
-            />
-          </div>
-          <div className="flex-1">
-            <FormDate
-              control={form.control}
-              name="endDate"
-              label="End Date"
-              placeholder="Pick a date"
-            />
-          </div>
-          <div className="flex-1 flex flex-col justify-end">
-            <Button type="submit">View</Button>
-          </div>
-        </div>
-      </form>
-    </Card>
+    <FilterForm onSubmit={handleSubmit(onSubmit)} onDone={onDone}>
+      <FormAutocomplete
+        control={control}
+        name="supplier"
+        label="Supplier"
+        placeholder="Select supplier"
+        options={[{ value: ALL, label: "All suppliers" }, ...suppliers.options]}
+        emptyText={suppliers.emptyText}
+      />
+      <FormDate control={control} name="startDate" label="Start Date" placeholder="Pick a date" />
+      <FormDate control={control} name="endDate" label="End Date" placeholder="Pick a date" />
+    </FilterForm>
   );
 };
 
-export default SupplierDatesfilter;
+export default SupplierDatesFilter;

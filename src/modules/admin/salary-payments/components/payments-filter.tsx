@@ -3,13 +3,16 @@ import React, { FC } from "react";
 import FormDate from "@/components/common/form/date";
 import FormEmployeePicker from "@/components/common/form/employee-picker";
 import FormSelect from "@/components/common/form/select";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { formatRange } from "@/components/common/date-range-filter";
+import FilterForm from "@/components/common/filter-form";
+import type { AppliedFilter } from "@/components/common/table-toolbar";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import { fromDay, monthRange, months, toDay, years } from "@/lib/dates";
 import { salaryFilters } from "@/queries/filters";
-import { isValid } from "date-fns";
+import { format, isValid } from "date-fns";
 import { useForm } from "react-hook-form";
+import { useQuery } from "@tanstack/react-query";
+import { employeeOptions } from "@/queries/employees";
 
 interface Filter {
   employee?: string;
@@ -39,8 +42,23 @@ const toFilter = (params: URLSearchParams): Filter => {
   };
 };
 
-const PaymentsFilter: FC = () => {
-  const { searchParams, setFilters } = useUrlFilters();
+/** The labels of the filters in the URL, and of the current month without any. */
+export const useAppliedSalaryFilters = (): AppliedFilter[] => {
+  const { searchParams } = useUrlFilters();
+  const { employee, period, startDate, endDate } = toFilter(searchParams);
+  const { data } = useQuery({ ...employeeOptions(employee ?? ""), enabled: !!employee });
+  const [start, end] = [startDate, endDate] as (Date | null)[];
+  const dates = !start || !end ? "…" : period === "month" ? format(start, "MMMM yyyy") : formatRange(start, end);
+  const dateKeys = ["startDate", "endDate"].filter((key) => searchParams.has(key));
+
+  return [
+    { label: dates, keys: dateKeys.length ? dateKeys : undefined },
+    ...(employee ? [{ label: `Employee: ${data?.name ?? "…"}`, keys: ["employee"] }] : []),
+  ];
+};
+
+const PaymentsFilter: FC<{ onDone: () => void }> = ({ onDone }) => {
+  const { searchParams, applyFilters } = useUrlFilters();
   const { control, handleSubmit, setError, watch } = useForm<Filter>({ defaultValues: toFilter(searchParams) });
   const isMonth = watch("period") === "month";
 
@@ -55,71 +73,53 @@ const PaymentsFilter: FC = () => {
       range = { startDate: toDay(startDate), endDate: toDay(endDate) };
       if (range.startDate > range.endDate) return setError("endDate", { message: "Must be on or after the start date" });
     }
-    setFilters(new URLSearchParams({ ...(employee && { employee }), ...range }));
+    applyFilters(new URLSearchParams({ ...(employee && { employee }), ...range }));
+    onDone();
   };
 
   return (
-    <Card className="p-5">
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="flex flex-col gap-3 w-full md:flex-row">
-          <div className="flex-1 min-w-0">
-            <FormEmployeePicker
-              control={control}
-              name="employee"
-              label="Employee"
-              placeholder="All employees"
-              clearText="All employees"
-            />
-          </div>
-          <div className="flex-1">
-            <FormSelect
-              control={control}
-              name="period"
-              label="Period"
-              placeholder="Select period"
-              options={[
-                { value: "month", label: "Monthly" },
-                { value: "range", label: "From – To" },
-              ]}
-            />
-          </div>
-          {isMonth ? (
-            <>
-              <div className="flex-1">
-                <FormSelect
-                  control={control}
-                  name="year"
-                  label="Year"
-                  placeholder="Select year"
-                  options={years.map((year) => ({ value: `${year}`, label: `${year}` }))}
-                />
-              </div>
-              <div className="flex-1">
-                <FormSelect
-                  control={control}
-                  name="month"
-                  label="Month"
-                  placeholder="Select month"
-                  options={months.map((month, index) => ({ value: `${index}`, label: month }))}
-                />
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="flex-1">
-                <FormDate control={control} name="startDate" label="Start Date" placeholder="Pick a date" />
-              </div>
-              <div className="flex-1">
-                <FormDate control={control} name="endDate" label="End Date" placeholder="Pick a date" />
-              </div>
-            </>
-          )}
-          <div className="flex-1 flex flex-col justify-end">
-            <Button type="submit">View</Button>
-          </div>
-        </div>
-      </form>
-    </Card>
+    <FilterForm onSubmit={handleSubmit(onSubmit)} onDone={onDone}>
+      <FormEmployeePicker
+        control={control}
+        name="employee"
+        label="Employee"
+        placeholder="All employees"
+        clearText="All employees"
+      />
+      <FormSelect
+        control={control}
+        name="period"
+        label="Period"
+        placeholder="Select period"
+        options={[
+          { value: "month", label: "Monthly" },
+          { value: "range", label: "From – To" },
+        ]}
+      />
+      {isMonth ? (
+        <>
+          <FormSelect
+            control={control}
+            name="year"
+            label="Year"
+            placeholder="Select year"
+            options={years.map((year) => ({ value: `${year}`, label: `${year}` }))}
+          />
+          <FormSelect
+            control={control}
+            name="month"
+            label="Month"
+            placeholder="Select month"
+            options={months.map((month, index) => ({ value: `${index}`, label: month }))}
+          />
+        </>
+      ) : (
+        <>
+          <FormDate control={control} name="startDate" label="Start Date" placeholder="Pick a date" />
+          <FormDate control={control} name="endDate" label="End Date" placeholder="Pick a date" />
+        </>
+      )}
+    </FilterForm>
   );
 };
 
