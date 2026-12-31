@@ -2,11 +2,11 @@
 import React, { FC, useState } from "react";
 import { useTranslations } from "next-intl";
 import BalanceSlipDialog from "./balance-slip-dialog";
-import { SlipData } from "./print-slip";
+import { CustomerSlip } from "./print-slip";
 
 export interface SlipPreviewButtonProps {
   /** Called when the dialog opens, so the slip reflects the form at that moment. */
-  getSlip: () => { slip: SlipData; customerId?: string };
+  getSlip: () => { slip: CustomerSlip; customerId?: string };
   sign: 1 | -1;
   title: string;
   disabled?: boolean;
@@ -15,7 +15,7 @@ export interface SlipPreviewButtonProps {
 // Preview / print a document that is still being entered (not saved yet).
 const SlipPreviewButton: FC<SlipPreviewButtonProps> = ({ getSlip, sign, title, disabled }) => {
   const t = useTranslations("print.dialog");
-  const [draft, setDraft] = useState<{ slip: SlipData; customerId?: string } | null>(null);
+  const [draft, setDraft] = useState<{ slip: CustomerSlip; customerId?: string } | null>(null);
 
   return (
     <BalanceSlipDialog

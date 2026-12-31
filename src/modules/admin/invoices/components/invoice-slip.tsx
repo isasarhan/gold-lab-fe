@@ -2,7 +2,7 @@ import React from "react";
 import { IOrder, ItemType } from "@/types/invoice";
 import { invoiceGold } from "@/lib/gold";
 import { computeInvoiceTotals } from "@/lib/invoiceTotals";
-import { fmt, SlipData } from "@/components/print/print-slip";
+import { fmt, CustomerSlip } from "@/components/print/print-slip";
 import { ITEM_TYPE_KEYS } from "@/components/print/print-config";
 import { slipT } from "@/i18n/print-translator";
 
@@ -35,7 +35,7 @@ const feeLabel = (order: IOrder) => (
 );
 
 // Builds the printable slip for an invoice (balances are added by the caller).
-export const invoiceSlip = ({ invoiceNb, customerName, date, orders }: InvoiceSlipInput): SlipData => ({
+export const invoiceSlip = ({ invoiceNb, customerName, date, orders }: InvoiceSlipInput): CustomerSlip => ({
   number: invoiceNb,
   customerName,
   date,

@@ -1,17 +1,17 @@
 import { useReducer } from "react";
-import { SlipData } from "@/components/print/print-slip";
+import { CustomerSlip } from "@/components/print/print-slip";
 
 // After a save: print dialog -> "add another?" -> either a fresh form or the saved one kept on screen.
 type Step = "editing" | "printing" | "asking" | "kept";
 
 interface FlowState {
   step: Step;
-  slip: SlipData | null;
+  slip: CustomerSlip | null;
   savedId?: string;
 }
 
 type Action =
-  | { type: "saved"; slip: SlipData; savedId?: string }
+  | { type: "saved"; slip: CustomerSlip; savedId?: string }
   | { type: "printClosed" }
   | { type: "askClosed" }
   | { type: "startNew" }
@@ -44,7 +44,7 @@ export const useSavePrintFlow = () => {
     saved: state.step !== "editing",
     printOpen: state.step === "printing",
     askOpen: state.step === "asking",
-    onSaved: (slip: SlipData, savedId?: string) => dispatch({ type: "saved", slip, savedId }),
+    onSaved: (slip: CustomerSlip, savedId?: string) => dispatch({ type: "saved", slip, savedId }),
     onPrintOpenChange: (open: boolean) => !open && dispatch({ type: "printClosed" }),
     onAskOpenChange: (open: boolean) => !open && dispatch({ type: "askClosed" }),
     startNew: () => dispatch({ type: "startNew" }),

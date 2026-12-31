@@ -8,7 +8,8 @@
     "totalCash": "مجموع المبلغ",
     "previousBalance": "رصيد سابق",
     "currentBalance": "رصيد حالي",
-    "perItem": "قطعة"
+    "perItem": "قطعة",
+    "note": "شرح"
   },
   "invoiceColumns": {
     "item": "الصنف",
@@ -54,5 +55,17 @@
     "balanceLoading": "جارٍ تحميل الرصيد…",
     "balanceFailed": "تعذّر تحميل رصيد الزبون، لذلك لا يظهر على هذا السند.",
     "retryBalance": "حاول مجددًا"
+  },
+  "handover": {
+    "title": "تسليم ذهب - المعمل",
+    "from": "من",
+    "to": "إلى",
+    "form": "الوصف",
+    "color": "اللون",
+    "batchNo": "رقم الدفعة",
+    "karat": "العيار",
+    "weight": "الوزن",
+    "ramli": "الرملي",
+    "count": "العدد"
   }
 }
