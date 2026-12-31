@@ -40,8 +40,10 @@
       "salaryPayments": "دفع الرواتب",
       "attendances": "عرض الحضور",
       "uploadAttendances": "رفع ملف الحضور",
+      "factory": "ذهب المعمل",
       "handover": "من / إلى",
-      "goldHistory": "سجل الذهب"
+      "goldHistory": "سجل الذهب",
+      "openingBalance": "الرصيد الافتتاحي"
     }
   },
   "account": {

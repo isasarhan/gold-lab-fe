@@ -21,7 +21,7 @@ export interface GoldFieldsProps<T extends FieldValues> {
   onBatchBlur?: () => void;
 }
 
-/** Karat, weight, count and labels, for the handover. */
+/** Karat, weight, count and labels, for the handover and the opening balance. */
 const GoldFields = <T extends FieldValues>({ control, settings, withKarat, canCount, weightHint, onBatchBlur }: GoldFieldsProps<T>) => {
   const t = useTranslations("factory");
   const name = useFactoryName();

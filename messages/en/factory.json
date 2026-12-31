@@ -79,7 +79,20 @@
     "useAll": "Use all"
   },
   "overview": {
-    "pieces": "{count, plural, one {# piece} other {# pieces}}"
+    "title": "Factory gold",
+    "newHandover": "New handover",
+    "allLines": "All lines",
+    "totalPure": "Total pure gold",
+    "totalPureHint": "Everything in the factory, in 995",
+    "groupHint": "Average karat {karat}",
+    "empty": "No gold recorded",
+    "pieces": "{count, plural, one {# piece} other {# pieces}}",
+    "lineHint": "Entries marked {line} only. The vault is shared, so its amount per line can be below zero when gold moves between lines.",
+    "workers": "Who holds it",
+    "contents": "What it is made of",
+    "contentsHint": "Added up from the descriptions. A minus means gold went out under another description than it came in with. The totals are not affected.",
+    "details": "Details of {section}",
+    "history": "See its history"
   },
   "handover": {
     "title": "Handover",
@@ -105,5 +118,18 @@
     "startDate": "Start date",
     "endDate": "End date",
     "dateOrder": "Must be on or after the start date"
+  },
+  "opening": {
+    "title": "Opening balance",
+    "description": "Weigh all the gold on one day and enter it here: every worker, the vault and the finished goods. Everything is saved together.",
+    "add": "Add to the list",
+    "list": "To be saved",
+    "listEmpty": "Nothing added yet.",
+    "remove": "Remove",
+    "save": "Save opening balance",
+    "saved": "{count, plural, one {# entry saved} other {# entries saved}}",
+    "existing": "The factory already holds gold. What you add here is added on top of it.",
+    "live": "The factory is live since {date}, so the opening balance is closed.",
+    "adminOnly": "Only an admin can enter the opening balance."
   }
 }

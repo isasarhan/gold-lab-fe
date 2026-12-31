@@ -57,6 +57,7 @@
     "FACTORY_FUTURE_DATE": "The date can't be in the future",
     "FACTORY_ALREADY_REVERSED": "Entry {no} is already reversed",
     "FACTORY_CANNOT_REVERSE": "A reversal can't be reversed. Enter the handover again.",
+    "FACTORY_ALREADY_LIVE": "The opening balance is closed since go-live",
     "EMPLOYEE_HAS_GOLD_HISTORY": "This employee has factory gold history. Mark them as inactive instead."
   }
 }

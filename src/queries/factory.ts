@@ -1,9 +1,10 @@
 import type { AxiosInstance } from "axios";
 import { keepPreviousData, queryOptions, useMutation } from "@tanstack/react-query";
 import {
-  addGoldMovement, getFactoryLines, getFactorySections, getFactorySettings, getGoldBalances, getGoldMovements, reverseGoldMovement,
+  addGoldMovement, addOpeningBalance, getFactoryLines, getFactorySections, getFactorySettings, getGoldBalances, getGoldMovements,
+  getSectionContents, reverseGoldMovement,
 } from "@/network/external/factory";
-import { ISaveMovement } from "@/types/factory";
+import { ISaveMovement, ISaveOpening } from "@/types/factory";
 import { employeeListOptions } from "./employees";
 import type { GoldMovementFilters } from "./filters";
 import { useRefreshAfterSave } from "./helpers";
@@ -30,6 +31,12 @@ export const goldBalancesOptions = (line?: string, http?: AxiosInstance) =>
     placeholderData: keepPreviousData,
   });
 
+export const sectionContentsOptions = (section: string) =>
+  queryOptions({
+    queryKey: [...queryRoots.factory, "contents", section],
+    queryFn: () => getSectionContents(section),
+  });
+
 export const goldMovementsOptions = (filters: Partial<GoldMovementFilters> & { pageSize?: number; batchNo?: string }, http?: AxiosInstance) =>
   queryOptions({
     queryKey: [...queryRoots.factory, "movements", filters],
@@ -52,4 +59,9 @@ export const useReverseGoldMovement = () => {
     mutationFn: ({ id, ...body }: { id: string; requestId: string; note?: string }) => reverseGoldMovement(id, body),
     onSuccess: refresh,
   });
+};
+
+export const useAddOpeningBalance = () => {
+  const refresh = useRefreshAfterSave(["factory"]);
+  return useMutation({ mutationFn: (opening: ISaveOpening) => addOpeningBalance(opening), onSuccess: refresh });
 };
