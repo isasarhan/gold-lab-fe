@@ -55,7 +55,7 @@ export function AdminSidebar({ initialUser, ...props }: AdminSidebarProps) {
       <SidebarMenuButton
         asChild
         isActive={link.isActive}
-        tooltip={{ children: link.title, side: side === "right" ? "left" : "right" }}
+        tooltip={{ children: t(`pages.${link.page}`), side: side === "right" ? "left" : "right" }}
       >
         <Link
           href={link.url}
@@ -63,7 +63,7 @@ export function AdminSidebar({ initialUser, ...props }: AdminSidebarProps) {
           onClick={() => setOpenMobile(false)}
         >
           {link.icon}
-          <span>{link.title}</span>
+          <span>{t(`pages.${link.page}`)}</span>
         </Link>
       </SidebarMenuButton>
     </SidebarMenuItem>
@@ -96,7 +96,7 @@ export function AdminSidebar({ initialUser, ...props }: AdminSidebarProps) {
           // Dashboard: a page of its own, not a group.
           if (!("items" in item)) {
             return (
-              <SidebarGroup key={item.title} className="py-1">
+              <SidebarGroup key={item.page} className="py-1">
                 <SidebarMenu>{renderLink(item)}</SidebarMenu>
               </SidebarGroup>
             );
@@ -104,10 +104,10 @@ export function AdminSidebar({ initialUser, ...props }: AdminSidebarProps) {
 
           if (collapsed) {
             return (
-              <React.Fragment key={item.title}>
+              <React.Fragment key={item.group}>
                 {index > 0 && <SidebarSeparator className="data-[orientation=horizontal]:w-auto" />}
                 <SidebarGroup className="py-1">
-                  <SidebarMenu aria-label={item.title}>{item.items.map(renderLink)}</SidebarMenu>
+                  <SidebarMenu aria-label={t(`groups.${item.group}`)}>{item.items.map(renderLink)}</SidebarMenu>
                 </SidebarGroup>
               </React.Fragment>
             );
@@ -115,11 +115,11 @@ export function AdminSidebar({ initialUser, ...props }: AdminSidebarProps) {
 
           return (
             <Collapsible
-              key={item.title}
-              open={!closedGroups.includes(item.title)}
+              key={item.group}
+              open={!closedGroups.includes(item.group)}
               onOpenChange={(open) =>
                 setClosedGroups((closed) =>
-                  open ? closed.filter((title) => title !== item.title) : [...closed, item.title]
+                  open ? closed.filter((group) => group !== item.group) : [...closed, item.group]
                 )
               }
               className="group/collapsible"
@@ -130,7 +130,7 @@ export function AdminSidebar({ initialUser, ...props }: AdminSidebarProps) {
                   className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-sm"
                 >
                   <CollapsibleTrigger>
-                    {item.title}
+                    {t(`groups.${item.group}`)}
                     <ChevronRight className="ms-auto transition-transform group-data-[state=open]/collapsible:rotate-90 rtl:rotate-180 rtl:group-data-[state=open]/collapsible:rotate-90" />
                   </CollapsibleTrigger>
                 </SidebarGroupLabel>

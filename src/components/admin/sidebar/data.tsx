@@ -1,10 +1,14 @@
 import type { ReactNode } from "react"
 import { Banknote, CircleDollarSign, ClipboardList, Clock, CreditCard, IdCard, LayoutDashboard, Package, ReceiptText, Tags, Truck, Upload, UserCog, UserPlus, Users, Wallet, Weight } from "lucide-react"
+import type messages from "../../../../messages/en/common.json"
 import { Role } from "@/types/user"
 import { canRead, canWrite, isAdmin } from "@/lib/permissions"
 
+type SidebarMessages = typeof messages.sidebar
+
 export interface NavLink {
-    title: string
+    /** Key of the page's name in `common.sidebar.pages`. */
+    page: keyof SidebarMessages["pages"]
     url: string
     isActive: boolean
     /** Shown alone when the sidebar is collapsed, so give each page its own. */
@@ -12,7 +16,8 @@ export interface NavLink {
 }
 
 interface NavGroup {
-    title: string
+    /** Key of the group's name in `common.sidebar.groups`. */
+    group: keyof SidebarMessages["groups"]
     items: NavLink[]
 }
 
@@ -20,7 +25,7 @@ export const generateSidebar = (pathName: string, role?: Role | string): { navMa
     return {
         navMain: [
             {
-                title: "Dashboard",
+                page: "dashboard",
                 url: "/admin/dashboard",
                 isActive: pathName === "/admin/dashboard",
                 icon: <LayoutDashboard />
@@ -28,34 +33,34 @@ export const generateSidebar = (pathName: string, role?: Role | string): { navMa
 
             // Users — Admin only
             ...(isAdmin(role) ? [{
-                title: "Users",
+                group: "users",
                 items: [
                     {
-                        title: "View Users",
+                        page: "users",
                         url: "/admin/users",
                         isActive: pathName === "/admin/users",
                         icon: <UserCog />
                     },
                     {
-                        title: "New User",
+                        page: "newUser",
                         url: "/admin/users/add",
                         isActive: pathName === "/admin/users/add",
                         icon: <UserPlus />
                     },
                 ],
-            }] : []),
+            }] satisfies NavGroup[] : []),
 
             {
-                title: "Customers",
+                group: "customers",
                 items: [
                     {
-                        title: "View Customers",
+                        page: "customers",
                         url: "/admin/customers",
                         isActive: pathName === "/admin/customers",
                         icon: <Users />
                     },
                     {
-                        title: "View Balances",
+                        page: "balances",
                         url: "/admin/balances",
                         isActive: pathName === "/admin/balances",
                         icon: <Weight />
@@ -65,40 +70,40 @@ export const generateSidebar = (pathName: string, role?: Role | string): { navMa
 
             // Transactions — Admin, Manager, Moderator only
             ...(canRead(role, 'invoices') ? [{
-                title: "Transactions",
+                group: "transactions",
                 items: [
                     {
-                        title: "Invoices",
+                        page: "invoices",
                         url: "/admin/invoices",
                         isActive: pathName === "/admin/invoices",
                         icon: <ReceiptText />
                     },
                     {
-                        title: "Receipts",
+                        page: "receipts",
                         url: "/admin/receipts",
                         isActive: pathName === "/admin/receipts",
                         icon: <CreditCard />
                     }
                 ],
-            }] : []),
+            }] satisfies NavGroup[] : []),
 
             {
-                title: "Supplies",
+                group: "supplies",
                 items: [
                     {
-                        title: "View Suppliers",
+                        page: "suppliers",
                         url: "/admin/suppliers",
                         isActive: pathName === "/admin/suppliers",
                         icon: <Truck />
                     },
                     {
-                        title: "View Supplies",
+                        page: "supplies",
                         url: "/admin/supplies",
                         isActive: pathName === "/admin/supplies",
                         icon: <Package />
                     },
                     {
-                        title: "Payments",
+                        page: "supplierPayments",
                         url: "/admin/payments",
                         isActive: pathName === "/admin/payments",
                         icon: <Banknote />
@@ -108,28 +113,28 @@ export const generateSidebar = (pathName: string, role?: Role | string): { navMa
 
             // Expenses — Admin, Manager, Moderator only
             ...(canRead(role, 'expenses') ? [{
-                title: "Expenses",
+                group: "expenses",
                 items: [
                     {
-                        title: "View Expenses",
+                        page: "expenses",
                         url: "/admin/expenses",
                         isActive: pathName === "/admin/expenses",
                         icon: <Wallet />
                     },
                     {
-                        title: "Categories",
+                        page: "expenseCategories",
                         url: "/admin/expenses/categories",
                         isActive: pathName === "/admin/expenses/categories",
                         icon: <Tags />
                     },
                 ],
-            }] : []),
+            }] satisfies NavGroup[] : []),
 
             {
-                title: "Daily Workflow",
+                group: "dailyWorkflow",
                 items: [
                     {
-                        title: "View Daily Report",
+                        page: "dailyReport",
                         url: "/admin/daily-workflow",
                         isActive: pathName === "/admin/daily-workflow",
                         icon: <ClipboardList />
@@ -138,34 +143,34 @@ export const generateSidebar = (pathName: string, role?: Role | string): { navMa
             },
 
             {
-                title: "Employees",
+                group: "employees",
                 items: [
                     {
-                        title: "View Employees",
+                        page: "employees",
                         url: "/admin/employees",
                         isActive: pathName === "/admin/employees",
                         icon: <IdCard />
                     },
                     // Salary Payment — Admin and Manager only (financial)
                     ...(canRead(role, 'salary-payment') ? [{
-                        title: "Salary Payment",
+                        page: "salaryPayments",
                         url: "/admin/employees/payments",
                         isActive: pathName === "/admin/employees/payments",
                         icon: <CircleDollarSign />
-                    }] : []),
+                    }] satisfies NavLink[] : []),
                     {
-                        title: "View Attendences",
+                        page: "attendances",
                         url: "/admin/employees/attendence",
                         isActive: pathName === "/admin/employees/attendence",
                         icon: <Clock />
                     },
                     // Upload Attendances — write action, Admin and Manager only
                     ...(canWrite(role, 'attendances') ? [{
-                        title: "Upload Attendences",
+                        page: "uploadAttendances",
                         url: "/admin/employees/attendence/upload",
                         isActive: pathName === "/admin/employees/attendence/upload",
                         icon: <Upload />
-                    }] : []),
+                    }] satisfies NavLink[] : []),
                 ],
             },
 
