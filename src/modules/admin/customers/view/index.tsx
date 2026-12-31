@@ -163,7 +163,7 @@ const CustomerDetails: FC<{ customer: ICustomer }> = ({ customer }) => {
                   <Mail className="mr-2 h-4 w-4 text-muted-foreground" />
                   <div>
                     <p className="text-sm font-medium">Email</p>
-                    <p className="text-sm text-muted-foreground">{customer.email}</p>
+                    <p className="text-sm text-muted-foreground">{customer.email || "-"}</p>
                   </div>
                 </div>
                 <div className="flex items-center">

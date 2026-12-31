@@ -39,7 +39,7 @@ const CustomerForm: FC<FormTypes<CustomerValues>> = ({
             <FormInput
               control={control}
               name="email"
-              label="Email"
+              label="Email (optional)"
               placeholder="Enter customer email"
             />
 
