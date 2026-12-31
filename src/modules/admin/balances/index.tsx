@@ -2,6 +2,7 @@
 import React, { FC, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createBalanceColumns } from "@/components/columns/balances-columns";
+import MarketTotals from "@/components/common/market-totals";
 import QueryContent from "@/components/common/query-content";
 import RecordDetailsDialog from "@/components/common/record-details-dialog";
 import TableSkeleton from "@/components/common/skeletons/table-skeleton";
@@ -12,7 +13,6 @@ import { balanceListOptions } from "@/queries/balances";
 import { balanceFilters } from "@/queries/filters";
 import { IBalance } from "@/types/balance";
 import BalancesFilter, { appliedBalanceFilters } from "./components/balances-filter";
-import BalanceTotals from "./totals";
 
 export interface BalancesModuleProps {
   canModify?: boolean;
@@ -32,7 +32,7 @@ const BalancesModule: FC<BalancesModuleProps> = ({ canModify = false }) => {
 
   return (
     <div className="flex flex-col gap-3 pb-7">
-      <BalanceTotals />
+      <MarketTotals />
       <TableToolbar
         search="customer"
         applied={appliedBalanceFilters(searchParams)}

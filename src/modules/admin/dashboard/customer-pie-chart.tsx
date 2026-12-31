@@ -55,24 +55,28 @@ const chartConfig = {
         label: "Government",
         color: "#F44336",
     },
+    none: {
+        label: "No type",
+        color: "#9E9E9E",
+    },
 } satisfies ChartConfig
 
 export interface CustomerPieChartProps {
-    customersAnalytics: { _id: string, count: number }[]
+    customersAnalytics: { _id: string | null, count: number }[]
 }
 const CustomerTypesPie: React.FC<CustomerPieChartProps> = ({ customersAnalytics }) => {
 
-    const chartData = customersAnalytics.map((analytics)=>({
-        type: analytics._id, count:analytics.count,  fill: chartConfig[analytics._id as keyof typeof chartConfig]?.color ?? "#CCCCCC",
-
-    }))
-    // [{ browser: "chrome", visitors: 275, fill: "var(--color-chrome)" },]
+    const chartData = customersAnalytics.map(({ _id, count }) => {
+        const type = _id && _id in chartConfig ? (_id as keyof typeof chartConfig) : "none"
+        return { type, count, label: chartConfig[type].label, fill: chartConfig[type].color }
+    })
 
     const totalVisitors = React.useMemo(() => {
         return customersAnalytics.reduce((acc, curr) => acc + curr.count, 0)
     }, [customersAnalytics])
 
     return (
+        <>
         <ChartContainer
             config={chartConfig}
             className="mx-auto aspect-square max-h-[250px]"
@@ -121,6 +125,16 @@ const CustomerTypesPie: React.FC<CustomerPieChartProps> = ({ customersAnalytics 
                 </Pie>
             </PieChart>
         </ChartContainer>
+        <ul className="mx-auto mt-2 w-fit space-y-1 text-sm">
+            {chartData.map(({ type, label, count, fill }) => (
+                <li key={type} className="flex items-center gap-2">
+                    <span className="size-2.5 rounded-[2px]" style={{ backgroundColor: fill }} />
+                    <span className="text-muted-foreground">{label}</span>
+                    <span className="ms-auto ps-4 font-medium tabular-nums">{count}</span>
+                </li>
+            ))}
+        </ul>
+        </>
     )
 }
 
