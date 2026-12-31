@@ -60,6 +60,12 @@
     "FACTORY_ALREADY_LIVE": "أُقفل الرصيد الافتتاحي منذ بدء العمل بالنظام",
     "EMPLOYEE_HAS_GOLD_HISTORY": "لهذا الموظف سجل ذهب في المعمل. اجعله غير نشط بدلًا من حذفه.",
     "FACTORY_REASON_REQUIRED": "اكتب سبب الفرق",
-    "FACTORY_PART_OF_MELT": "هذا القيد تابع لتذويب. ألغِ التذويب كله."
+    "FACTORY_BEFORE_CLOSING": "تم جرد {section} بعد هذا التاريخ، لذلك لا يمكن إدخال قيد قبل الجرد",
+    "FACTORY_CLOSED": "تم جرد {section} بعد هذا القيد. ألغِ الجرد أولًا.",
+    "FACTORY_CLOSING_STALE": "تغيّر رصيد {section}. راجع الأرقام الجديدة وأعد الجرد.",
+    "FACTORY_NOTHING_TO_CLOSE": "لا يوجد في {section} ذهب للجرد",
+    "FACTORY_NOT_LATEST_CLOSING": "يمكن إلغاء آخر جرد فقط في {section}",
+    "FACTORY_PART_OF_MELT": "هذا القيد تابع لتذويب. ألغِ التذويب كله.",
+    "FACTORY_PART_OF_CLOSING": "هذا القيد تابع لجرد. ألغِ الجرد كله."
   }
 }

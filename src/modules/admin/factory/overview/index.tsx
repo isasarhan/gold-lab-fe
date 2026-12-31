@@ -92,7 +92,7 @@ const SectionCard: FC<{ section: IFactorySection; balances: IGoldBalance[]; onOp
 };
 
 /** All the gold in the factory now, by section. */
-const FactoryOverviewModule: FC = () => {
+const FactoryOverviewModule: FC<{ canModify: boolean }> = ({ canModify }) => {
   const t = useTranslations("factory.overview");
   const name = useFactoryName();
   const { searchParams, setFilter, removeFilters } = useUrlFilters();
@@ -135,7 +135,7 @@ const FactoryOverviewModule: FC = () => {
                       <SectionCard key={section.code} section={section} balances={of(section)} onOpen={() => setOpen(section)} />
                     ))}
                   </div>
-                  {open && <SectionDialog section={open} balances={of(open)} onClose={() => setOpen(null)} />}
+                  {open && <SectionDialog section={open} balances={of(open)} canModify={canModify && !line} onClose={() => setOpen(null)} />}
                 </div>
               );
             }}

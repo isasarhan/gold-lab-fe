@@ -31,7 +31,7 @@ const FactoryPage = async ({ searchParams }: { searchParams: Promise<PageSearchP
             : []
         }
       >
-        <FactoryOverviewModule />
+        <FactoryOverviewModule canModify={canAdd} />
       </Prefetch>
     </>
   );

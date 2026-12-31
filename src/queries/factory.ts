@@ -1,8 +1,9 @@
 import type { AxiosInstance } from "axios";
 import { keepPreviousData, queryOptions, useMutation } from "@tanstack/react-query";
 import {
-  addGoldMovement, addMelt, addOpeningBalance, getFactoryLines, getFactorySections, getFactorySettings, getGoldBalances,
-  getGoldMovements, getMelts, getSectionContents, reverseGoldMovement, reverseMelt,
+  addBroken, addClosing, addGoldMovement, addMelt, addOpeningBalance, getClosings, getFactoryLines, getFactorySections,
+  getFactorySettings, getGoldBalances, getGoldMovements, getLatestClosings, getMelts, getSectionContents, reverseClosing,
+  reverseGoldMovement, reverseMelt,
 } from "@/network/external/factory";
 import { ISaveMovement, ISaveOpening } from "@/types/factory";
 import { employeeListOptions } from "./employees";
@@ -81,5 +82,19 @@ export const meltsOptions = (filters: FactoryRecordFilters, http?: AxiosInstance
     placeholderData: keepPreviousData,
   });
 
+export const closingsOptions = (filters: FactoryRecordFilters, http?: AxiosInstance) =>
+  queryOptions({
+    queryKey: [...queryRoots.factory, "closings", filters],
+    queryFn: () => getClosings(filters, http),
+    placeholderData: keepPreviousData,
+  });
+
+/** When each holder was last counted. */
+export const latestClosingsOptions = (http?: AxiosInstance) =>
+  queryOptions({ queryKey: [...queryRoots.factory, "closings-latest"], queryFn: () => getLatestClosings(http) });
+
 export const useAddMelt = () => useGoldMutation(addMelt);
 export const useReverseMelt = () => useGoldMutation(({ id, ...body }: Reversal) => reverseMelt(id, body));
+export const useAddClosing = () => useGoldMutation(addClosing);
+export const useReverseClosing = () => useGoldMutation(({ id, ...body }: Reversal) => reverseClosing(id, body));
+export const useAddBroken = () => useGoldMutation(addBroken);

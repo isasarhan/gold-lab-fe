@@ -60,6 +60,12 @@
     "FACTORY_ALREADY_LIVE": "The opening balance is closed since go-live",
     "EMPLOYEE_HAS_GOLD_HISTORY": "This employee has factory gold history. Mark them as inactive instead.",
     "FACTORY_REASON_REQUIRED": "Write the reason for the difference",
-    "FACTORY_PART_OF_MELT": "This entry is part of a melt. Reverse the melt instead."
+    "FACTORY_BEFORE_CLOSING": "{section} was counted after this date, so nothing can be entered before the count",
+    "FACTORY_CLOSED": "{section} was counted after this entry. Reverse the count first.",
+    "FACTORY_CLOSING_STALE": "The balance of {section} changed. Check the new amounts and count again.",
+    "FACTORY_NOTHING_TO_CLOSE": "{section} holds no gold to count",
+    "FACTORY_NOT_LATEST_CLOSING": "Only the last count of {section} can be reversed",
+    "FACTORY_PART_OF_MELT": "This entry is part of a melt. Reverse the melt instead.",
+    "FACTORY_PART_OF_CLOSING": "This entry is part of a closing count. Reverse the count instead."
   }
 }
