@@ -158,7 +158,39 @@
     "reversed": "Melt {no} reversed"
   },
   "closing": {
+    "title": "Closing count",
+    "hint": "Before counting, hand back the filings and anything finished, so only what's really there is weighed.",
+    "section": "Section",
+    "holder": "Who",
+    "last": "Last count:",
+    "never": "Never counted before",
+    "expected": "Should have",
+    "weighed": "Weighed",
+    "weighedWeight": "Weighed (g)",
+    "weighedCount": "Counted",
     "loss": "Loss",
-    "lossPure": "Loss in pure gold"
+    "gain": "Gain",
+    "lossPure": "Loss in pure gold",
+    "missing": "{count, plural, one {# piece} other {# pieces}} missing",
+    "extra": "{count, plural, one {# piece} other {# pieces}} too many",
+    "found": "Found {karat}",
+    "empty": "No gold is recorded here.",
+    "reason": "Reason",
+    "reasonNeeded": "Needed for a gain, or for missing or extra pieces",
+    "effect": "What you weighed becomes the new balance and the difference is recorded as loss. Entries before this count can't be changed afterwards.",
+    "save": "Save count",
+    "saved": "Count {no} saved",
+    "list": "Counts",
+    "entry": "Count {no}",
+    "reverseTitle": "Reverse count {no}?",
+    "reverseText": "The loss goes back to the holder's balance. The count stays in the list.",
+    "reversed": "Count {no} reversed"
+  },
+  "broken": {
+    "title": "Broken pieces",
+    "hint": "{holder} has {count, plural, one {# piece} other {# pieces}} of {karat}. Broken ones leave the count; their weight stays until it's handed back as scrap.",
+    "reasonHint": "What happened",
+    "save": "Save",
+    "saved": "Count corrected"
   }
 }

@@ -44,7 +44,8 @@
       "handover": "من / إلى",
       "goldHistory": "سجل الذهب",
       "openingBalance": "الرصيد الافتتاحي",
-      "melting": "تذويب"
+      "melting": "تذويب",
+      "closing": "جرد"
     }
   },
   "account": {

@@ -50,8 +50,8 @@ const MovementDialogs: FC<MovementDialogsProps> = ({ movement, canModify, onClos
   const t = useTranslations("factory");
   const name = useFactoryName();
   const [reversing, setReversing] = useState<IGoldMovement | null>(null);
-  // Reversed as a whole, on the melting page.
-  const record = movement?.meltId ? "melting" : undefined;
+  // Reversed as a whole, on their own page.
+  const record = movement?.meltId ? "melting" : movement?.closingId ? "closing" : undefined;
 
   return (
     <>

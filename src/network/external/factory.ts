@@ -1,8 +1,8 @@
 import type { AxiosInstance } from "axios";
 import axiosClient from "@/lib/axios-client";
 import {
-  IFactoryLine, IFactorySection, IFactorySettings, IGoldBalance, IGoldContent, IGoldMovement, IMelt, ISaveMelt, ISaveMovement,
-  ISaveOpening,
+  IFactoryLine, IFactorySection, IFactorySettings, IClosing, IGoldBalance, IGoldContent, IGoldMovement, ILatestClosing, IMelt,
+  ISaveBroken, ISaveClosing, ISaveMelt, ISaveMovement, ISaveOpening,
 } from "@/types/factory";
 import { IPaginatedResponse } from "@/types/pagination";
 
@@ -41,3 +41,10 @@ export interface ReverseBody {
 export const getMelts = (query: object, http?: AxiosInstance) => get<IPaginatedResponse<IMelt>>("melts", http, query);
 export const addMelt = (melt: ISaveMelt) => post<IMelt>("melts/add", melt);
 export const reverseMelt = (id: string, body: ReverseBody) => post<IMelt>(`melts/${id}/reverse`, body);
+
+export const getClosings = (query: object, http?: AxiosInstance) => get<IPaginatedResponse<IClosing>>("closings", http, query);
+export const getLatestClosings = (http?: AxiosInstance) => get<ILatestClosing[]>("closings/latest", http);
+export const addClosing = (closing: ISaveClosing) => post<IClosing>("closings/add", closing);
+export const reverseClosing = (id: string, body: ReverseBody) => post<IClosing>(`closings/${id}/reverse`, body);
+
+export const addBroken = (broken: ISaveBroken) => post<{ no: number }>("movements/broken", broken);

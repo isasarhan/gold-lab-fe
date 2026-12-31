@@ -1,5 +1,5 @@
 "use client";
-import { FC, ReactNode } from "react";
+import React, { FC, ReactNode, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -10,15 +10,17 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatKarat } from "@/lib/currency";
 import { useFactoryName } from "@/lib/factory-names";
-import { sectionContentsOptions } from "@/queries/factory";
+import { latestClosingsOptions, sectionContentsOptions } from "@/queries/factory";
 import { IFactorySection, IGoldBalance } from "@/types/factory";
-import { Grams, Ltr, Pieces } from "../components/gold-text";
+import { DateTime, Grams, Ltr, Pieces } from "../components/gold-text";
+import BrokenDialog from "./broken-dialog";
 
-const Row: FC<{ title: ReactNode; detail: ReactNode; weight: number; count: number }> = ({ title, detail, weight, count }) => (
+const Row: FC<{ title: ReactNode; detail: ReactNode; weight: number; count: number; action?: ReactNode }> = ({ title, detail, weight, count, action }) => (
   <li className="flex items-center justify-between gap-4 py-2.5 text-sm">
     <span>
       <span className="font-medium">{title}</span>
       <span className="block text-xs text-muted-foreground">{detail}</span>
+      {action}
     </span>
     <span className="text-end font-medium">
       <Grams value={weight} />
@@ -68,14 +70,18 @@ const Contents: FC<{ section: string }> = ({ section }) => {
 export interface SectionDialogProps {
   section: IFactorySection;
   balances: IGoldBalance[];
+  canModify: boolean;
   onClose: () => void;
 }
 
 /** Who holds the gold of one section, and for the vault and finished goods what it's made of. */
-const SectionDialog: FC<SectionDialogProps> = ({ section, balances, onClose }) => {
+const SectionDialog: FC<SectionDialogProps> = ({ section, balances, canModify, onClose }) => {
   const t = useTranslations("factory");
   const name = useFactoryName();
   const sectionName = name("sections", section.code);
+  const [broken, setBroken] = useState<IGoldBalance | null>(null);
+  const { data: latest = [] } = useQuery(latestClosingsOptions());
+  const lastCount = (employee?: string) => latest.find((row) => row.section === section.code && (row.employee ?? undefined) === employee);
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -88,7 +94,10 @@ const SectionDialog: FC<SectionDialogProps> = ({ section, balances, onClose }) =
           {section.kind === "production" && <h3 className="text-sm font-semibold">{t("overview.workers")}</h3>}
           {balances.length ? (
             <ul className="divide-y">
-              {balances.map(({ employee, karatGroup, weight, karat, count }) => (
+              {balances.map((balance) => {
+                const { employee, karatGroup, weight, karat, count } = balance;
+                const counted = lastCount(employee?._id);
+                return (
                 <Row
                   key={`${employee?._id}-${karatGroup}`}
                   title={employee?.name ?? (section.kind === "production" ? t("form.sectionItself") : <Ltr>{karatGroup}</Ltr>)}
@@ -96,12 +105,21 @@ const SectionDialog: FC<SectionDialogProps> = ({ section, balances, onClose }) =
                     <>
                       {section.kind === "production" && <><Ltr>{karatGroup}</Ltr> · </>}
                       {t("overview.groupHint", { karat: formatKarat(karat) })}
+                      {counted && <> · {t("closing.last")} <DateTime value={counted.date} /></>}
                     </>
                   }
                   weight={weight}
                   count={count}
+                  action={
+                    canModify && count > 0 && (
+                      <Button type="button" variant="link" size="sm" className="h-auto p-0 text-xs" onClick={() => setBroken(balance)}>
+                        {t("broken.title")}
+                      </Button>
+                    )
+                  }
                 />
-              ))}
+                );
+              })}
             </ul>
           ) : (
             <p className="py-3 text-sm text-muted-foreground">{t("overview.empty")}</p>
@@ -109,10 +127,16 @@ const SectionDialog: FC<SectionDialogProps> = ({ section, balances, onClose }) =
         </section>
         {section.kind !== "production" && balances.length > 0 && <Contents section={section.code} />}
         <DialogFooter>
+          {canModify && (
+            <Button asChild variant="outline">
+              <Link href={`/admin/factory/closing?section=${section.code}`}>{t("closing.title")}</Link>
+            </Button>
+          )}
           <Button asChild variant="outline">
             <Link href={`/admin/factory/movements?section=${section.code}`}>{t("overview.history")}</Link>
           </Button>
         </DialogFooter>
+        {broken && <BrokenDialog section={section} balance={broken} onClose={() => setBroken(null)} />}
       </DialogContent>
     </Dialog>
   );

@@ -44,7 +44,8 @@
       "handover": "Handover",
       "goldHistory": "Gold history",
       "openingBalance": "Opening balance",
-      "melting": "Melting"
+      "melting": "Melting",
+      "closing": "Closing count"
     }
   },
   "account": {

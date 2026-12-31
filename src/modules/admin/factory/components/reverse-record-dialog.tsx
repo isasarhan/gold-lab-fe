@@ -14,7 +14,7 @@ export interface ReverseRecordDialogProps {
   onClose: () => void;
 }
 
-/** The question before reversing a whole melt. */
+/** The question before reversing a whole melt or closing count. */
 const ReverseRecordDialog: FC<ReverseRecordDialogProps> = ({ id, title, description, success, reverse, onClose }) => {
   const t = useTranslations("factory.movements");
   const { idFor } = useRequestId();
