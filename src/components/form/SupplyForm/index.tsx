@@ -7,7 +7,7 @@ import FormDate from "@/components/common/form/date";
 import FormSelect from "@/components/common/form/select";
 import ConfirmDialog from "@/components/common/discard-dialog";
 import FormTextArea from "@/components/common/form/textarea";
-import { parseInvoiceKarat } from "@/lib/parseKarat";
+import { invoiceGold } from "@/lib/gold";
 import { UseFormReturn } from "react-hook-form";
 import { useSupplierSelect } from "@/hooks/use-supplier-select";
 import { ItemType, Karat } from "@/types/invoice";
@@ -64,7 +64,7 @@ const SupplyForm: FC<SupplyFormProps> = ({
         return {
           gold:
             total.gold +
-            (supply.weight * parseInvoiceKarat(supply.karat!)) / 995,
+            invoiceGold(supply.weight, supply.karat),
           cash: total.cash + supply.weight * supply.perGram,
         };
       },

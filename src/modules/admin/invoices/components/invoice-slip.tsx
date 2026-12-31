@@ -1,6 +1,6 @@
 import React from "react";
 import { IOrder, ItemType } from "@/types/invoice";
-import { parseInvoiceKarat } from "@/lib/parseKarat";
+import { invoiceGold } from "@/lib/gold";
 import { computeInvoiceTotals } from "@/lib/invoiceTotals";
 import { fmt, SlipData } from "@/components/print/print-slip";
 import { ITEM_TYPE_KEYS } from "@/components/print/print-config";
@@ -12,9 +12,6 @@ interface InvoiceSlipInput {
   date: Date | string;
   orders: IOrder[];
 }
-
-const orderRamli = (order: IOrder) =>
-  order.karat ? (order.weight * parseInvoiceKarat(order.karat)) / 995 : 0;
 
 const orderAmount = (order: IOrder) =>
   order.weight * order.perGram + (order.perItem ?? 0) * (order.quantity ?? 0);
@@ -52,7 +49,7 @@ export const invoiceSlip = ({ invoiceNb, customerName, date, orders }: InvoiceSl
   ],
   rows: orders.map((order) => [
     itemLabel(order),
-    fmt(orderRamli(order)),
+    fmt(invoiceGold(order.weight, order.karat)),
     order.karat ?? "",
     fmt(order.weight),
     feeLabel(order),

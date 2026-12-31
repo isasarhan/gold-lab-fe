@@ -1,53 +1,31 @@
-"use client"
+"use client";
 
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
+import React, { FC } from "react";
 
-import {
-    ChartConfig,
-    ChartContainer,
-    ChartTooltip,
-    ChartTooltipContent,
-} from "@/components/ui/chart"
-import React, { FC } from 'react';
-import { ICustomerRevenuePoint } from "@/types/analytics"
-import { cn } from "@/lib/utils"
+import { ICustomerRevenuePoint } from "@/types/analytics";
+import MonthlyChart from "./monthly-chart";
 
-const chartConfig = {
-    totalWeight: {
-        label: "Weight",
-        color: "hsl(var(--chart-1))",
-    },
-    totalCash: {
-        label: "Cash",
-        color: "hsl(var(--chart-2))",
-    },
-} satisfies ChartConfig
-
-export interface CustomerAnalyticsProps {
-    chartData: ICustomerRevenuePoint[];
-    className?: string
+export interface CustomerInvoiceAnalyticsProps {
+  chartData: ICustomerRevenuePoint[];
 }
-const CustomerInvoiceAnalytics: FC<CustomerAnalyticsProps> = ({ chartData, className }) => {
 
-    return (
-        <ChartContainer config={chartConfig} className={cn("h-[300] md:h-[400] lg:h-[450] w-full", className)}>
-            <BarChart accessibilityLayer data={chartData}>
-                <CartesianGrid vertical={false} />
-                <XAxis
-                    dataKey="month"
-                    tickLine={false}
-                    tickMargin={10}
-                    axisLine={false}
-                    tickFormatter={(value) => value.slice(0, 3)}
-                />
-                <ChartTooltip
-                    cursor={false}
-                    content={<ChartTooltipContent indicator="dashed" />}
-                />
-                <Bar dataKey="totalWeight" fill="#FFD700" radius={4} />
-                <Bar dataKey="totalCash" fill="#85BB65" radius={4} />
-            </BarChart>
-        </ChartContainer>
-    )
-}
+const CustomerInvoiceAnalytics: FC<CustomerInvoiceAnalyticsProps> = ({ chartData }) => (
+  <div className="grid gap-8 lg:grid-cols-2">
+    <MonthlyChart
+      title="Gold taken"
+      description="Converted to 24K (995)"
+      unit="gold"
+      data={chartData}
+      series={[{ key: "totalWeight", label: "Gold", color: "var(--chart-1)" }]}
+    />
+    <MonthlyChart
+      title="Cash charged"
+      description="Fees on the invoices, not money received"
+      unit="cash"
+      data={chartData}
+      series={[{ key: "totalCash", label: "Cash", color: "var(--series-3)" }]}
+    />
+  </div>
+);
+
 export default CustomerInvoiceAnalytics;

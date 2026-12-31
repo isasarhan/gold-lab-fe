@@ -5,7 +5,6 @@ import FormInput from "@/components/common/form/input";
 import { Button } from "@/components/ui/button";
 import FormCustomerPicker from "@/components/common/form/customer-picker";
 import FormDate from "@/components/common/form/date";
-import FormSelect from "@/components/common/form/select";
 import FormActionBar from "@/components/common/form-action-bar";
 import FormTextArea from "@/components/common/form/textarea";
 import { computeReceiptTotals } from "@/lib/invoiceTotals";
@@ -162,22 +161,9 @@ const ReceiptForm: FC<ReceiptFormProps> = ({
               <FormInput
                 control={control}
                 name="cash"
-                label="Cash"
+                label="Cash ($)"
                 defaultValue={0}
                 placeholder="Enter quantity"
-              />
-            </div>
-            <div className="flex items-end lg:w-1/6">
-              <FormSelect
-                control={control}
-                name="currency"
-                label="Currency"
-                defaultValue={Currency.Usd}
-                placeholder="Select Type"
-                options={Object.values(Currency).map((currency) => ({
-                  label: currency,
-                  value: currency,
-                }))}
               />
             </div>
           </div>

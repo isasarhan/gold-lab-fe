@@ -1,6 +1,6 @@
 "use client";
 
-import React, { FC, ReactNode } from "react";
+import React, { FC, ReactNode, useState } from "react";
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
 
 import { Card, CardContent } from "@/components/ui/card";
@@ -46,6 +46,7 @@ export interface CustomerAnalyticsSectionProps {
 const CustomerAnalytics: FC<CustomerAnalyticsSectionProps> = ({ customerId }) => {
   const { searchParams } = useUrlFilters();
   const filters = analyticsFilters(searchParams);
+  const [tab, setTab] = useState("invoices");
   const revenue = useQuery(customerRevenueOptions(customerId, filters.year));
   const receipts = useQuery(customerReceiptsOptions(customerId, filters.year));
   const orderTypes = useQuery(customerOrderTypesOptions(customerId, filters));
@@ -54,14 +55,14 @@ const CustomerAnalytics: FC<CustomerAnalyticsSectionProps> = ({ customerId }) =>
     <Card className="mt-4">
       <CardContent>
         {/* The key makes the form follow the URL, e.g. when going back. */}
-        <CustomerAnalyticsFilter key={searchParams.toString()} className="mb-4" />
-        <Tabs defaultValue="revenue">
+        <CustomerAnalyticsFilter key={searchParams.toString()} yearOnly={tab !== "order-types"} className="mb-4" />
+        <Tabs value={tab} onValueChange={setTab}>
           <TabsList>
-            <TabsTrigger value="revenue">Revenue</TabsTrigger>
+            <TabsTrigger value="invoices">Invoices</TabsTrigger>
             <TabsTrigger value="receipts">Receipts</TabsTrigger>
             <TabsTrigger value="order-types">Order Types</TabsTrigger>
           </TabsList>
-          <TabsContent value="revenue">
+          <TabsContent value="invoices">
             <Chart query={revenue} skeletonClassName={CHART_SIZE}>{(data) => <CustomerInvoiceAnalytics chartData={data} />}</Chart>
           </TabsContent>
           <TabsContent value="receipts">

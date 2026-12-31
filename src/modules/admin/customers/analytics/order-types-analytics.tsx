@@ -63,7 +63,11 @@ const OrderTypesAnalytics: FC<OrderTypesAnalyticsProps> = ({
 
   return (
     <div className="space-y-3">
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h3 className="font-semibold">Order types</h3>
+          <p className="text-muted-foreground text-sm">Actual weight in grams, not converted</p>
+        </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm">

@@ -77,6 +77,12 @@
   --chart-3: oklch(0.45 0.09 35);
   --chart-4: oklch(0.78 0.13 92);
   --chart-5: oklch(0.7 0.13 65);
+  /* Series compared in one chart: this order stays readable for colour-blind people */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
   /* Sidebar: dark rich velvet/ebony with gold accents */
   --sidebar: oklch(0.16 0.03 72);
   --sidebar-foreground: oklch(0.92 0.04 84);
@@ -118,6 +124,12 @@
   --chart-3: oklch(0.78 0.13 95);
   --chart-4: oklch(0.58 0.16 40);
   --chart-5: oklch(0.68 0.15 70);
+  /* Series compared in one chart: this order stays readable for colour-blind people */
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
   /* Sidebar: deeper ebony with bright gold */
   --sidebar: oklch(0.12 0.03 65);
   --sidebar-foreground: oklch(0.93 0.03 84);
