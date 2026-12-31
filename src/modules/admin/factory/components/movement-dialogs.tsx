@@ -5,12 +5,14 @@ import Link from "next/link";
 import { toast } from "sonner";
 import ConfirmDeleteDialog from "@/components/common/confirm-delete-dialog";
 import RecordDetailsDialog from "@/components/common/record-details-dialog";
+import PrintSlipDialog from "@/components/print/print-slip-dialog";
 import { formatExactGrams, formatKarat } from "@/lib/currency";
 import { useFactoryName } from "@/lib/factory-names";
 import { useRequestId } from "@/lib/request-id";
 import { useReverseGoldMovement } from "@/queries/factory";
 import { IGoldMovement } from "@/types/factory";
 import { DateTime, Grams, Holder, Ltr, useHolderText } from "./gold-text";
+import { handoverSlip } from "./handover-slip";
 
 const ReverseDialog: FC<{ movement: IGoldMovement; onClose: () => void }> = ({ movement, onClose }) => {
   const t = useTranslations("factory.movements");
@@ -50,6 +52,7 @@ const MovementDialogs: FC<MovementDialogsProps> = ({ movement, canModify, onClos
   const t = useTranslations("factory");
   const name = useFactoryName();
   const [reversing, setReversing] = useState<IGoldMovement | null>(null);
+  const [printing, setPrinting] = useState<IGoldMovement | null>(null);
   // Reversed as a whole, on their own page.
   const record = movement?.meltId ? "melting" : movement?.closingId ? "closing" : undefined;
 
@@ -89,11 +92,20 @@ const MovementDialogs: FC<MovementDialogsProps> = ({ movement, canModify, onClos
             { label: t("fields.createdBy"), value: movement.createdBy?.name },
           ]}
           actions={[
+            ...(movement.kind === "transfer" ? [{ label: t("movements.print"), onClick: () => setPrinting(movement) }] : []),
             ...(canModify && !movement.reversedBy && movement.kind !== "reversal" && !record
               ? [{ label: t("movements.reverse"), onClick: () => setReversing(movement) }]
               : []),
           ]}
           onClose={onClose}
+        />
+      )}
+      {printing && (
+        <PrintSlipDialog
+          open
+          onOpenChange={(open) => !open && setPrinting(null)}
+          slip={handoverSlip(printing)}
+          title={t("movements.slip", { no: printing.no })}
         />
       )}
       {reversing && <ReverseDialog movement={reversing} onClose={() => setReversing(null)} />}

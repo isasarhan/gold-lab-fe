@@ -8,7 +8,8 @@
     "totalCash": "Total amount",
     "previousBalance": "Previous balance",
     "currentBalance": "Current balance",
-    "perItem": "per item"
+    "perItem": "per item",
+    "note": "Note"
   },
   "invoiceColumns": {
     "item": "Item",
@@ -54,5 +55,17 @@
     "balanceLoading": "Loading the balance…",
     "balanceFailed": "Couldn't load the customer's balance, so it isn't on this slip.",
     "retryBalance": "Try again"
+  },
+  "handover": {
+    "title": "Gold handover - factory",
+    "from": "From",
+    "to": "To",
+    "form": "Description",
+    "color": "Color",
+    "batchNo": "Batch no.",
+    "karat": "Karat",
+    "weight": "Weight",
+    "ramli": "Pure gold",
+    "count": "Count"
   }
 }

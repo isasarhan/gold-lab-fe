@@ -118,6 +118,8 @@
     "startDate": "Start date",
     "endDate": "End date",
     "dateOrder": "Must be on or after the start date",
+    "print": "Print slip",
+    "slip": "Slip {no}",
     "partOf": "Part of"
   },
   "opening": {

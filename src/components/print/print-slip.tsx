@@ -13,17 +13,28 @@ export interface SlipColumn {
   align?: "start" | "center";
 }
 
-// Everything a printed slip needs; built by the invoice / receipt adapters.
+// Everything a printed slip needs; built by the invoice, receipt and handover adapters.
 export interface SlipData {
+  /** "تسليم / استلام بضاعة" when left out. */
+  title?: string;
   number: string;
-  customerName: string;
+  customerName?: string;
+  /** Instead of the customer: who gave and who received. */
+  parties?: { label: string; value: string }[];
   date: Date | string;
   columns: SlipColumn[];
   rows: ReactNode[][];
-  totals: BalanceAmounts;
+  /** Without totals there's no gold and cash footer. */
+  totals?: BalanceAmounts;
   previous?: BalanceAmounts | null;
   current?: BalanceAmounts | null;
+  /** Blank rows are added up to this many. The paper size decides when left out. */
+  minRows?: number;
+  note?: string;
 }
+
+/** An invoice's or receipt's slip: always for a customer, with totals. */
+export type CustomerSlip = SlipData & { customerName: string; totals: BalanceAmounts };
 
 export interface PrintSlipProps {
   slip: SlipData;
@@ -42,7 +53,8 @@ const formatDate = (value: Date | string) => {
 
 const PrintSlip: FC<PrintSlipProps> = ({ slip, size, ref }) => {
   const { columns, rows, totals, previous, current } = slip;
-  const fillers = Math.max(0, PRINT_SIZES[size].minRows - rows.length);
+  const parties = slip.parties ?? [{ label: slipT("slip.customer"), value: slip.customerName ?? "" }];
+  const fillers = Math.max(0, (slip.minRows ?? PRINT_SIZES[size].minRows) - rows.length);
   // Footer: gold value | two label cells | cash value, spread over the table width.
   const side = Math.max(1, Math.floor((columns.length - 2) / 2));
   const rightSpan = columns.length - 2 - side;
@@ -75,14 +87,16 @@ const PrintSlip: FC<PrintSlipProps> = ({ slip, size, ref }) => {
 
       <div className="ps-head">
         <span />
-        <span className="ps-title">{slipT("slip.title")}</span>
+        <span className="ps-title">{slip.title ?? slipT("slip.title")}</span>
         <span className="ps-nr">{slipT("slip.number")} {slip.number}</span>
       </div>
 
       <div className="ps-meta">
-        <div>
-          {slipT("slip.customer")}: <span className="value">{slip.customerName}</span>
-        </div>
+        {parties.map(({ label, value }) => (
+          <div key={label}>
+            {label}: <span className="value">{value}</span>
+          </div>
+        ))}
         <div>
           {slipT("slip.date")}: <span className="value" dir="ltr">{formatDate(slip.date)}</span>
         </div>
@@ -116,7 +130,7 @@ const PrintSlip: FC<PrintSlipProps> = ({ slip, size, ref }) => {
             </tr>
           ))}
         </tbody>
-        <tbody className="ps-foot">
+        {totals && <tbody className="ps-foot">
           <tr>
             <td colSpan={side}>{fmt(totals.gold)}</td>
             <td className="label">{slipT("slip.totalGold")}</td>
@@ -133,8 +147,9 @@ const PrintSlip: FC<PrintSlipProps> = ({ slip, size, ref }) => {
             <td colSpan={2} className="label">{slipT("slip.currentBalance")}</td>
             <td colSpan={rightSpan}>{fmt(current?.cash)}</td>
           </tr>
-        </tbody>
+        </tbody>}
       </table>
+      {slip.note && <p style={{ marginTop: "3mm" }}>{slipT("slip.note")}: {slip.note}</p>}
     </div>
   );
 };

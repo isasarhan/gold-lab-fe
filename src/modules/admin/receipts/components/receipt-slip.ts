@@ -1,6 +1,6 @@
 import { receiptGold } from "@/lib/gold";
 import { computeReceiptTotals } from "@/lib/invoiceTotals";
-import { fmt, SlipData } from "@/components/print/print-slip";
+import { fmt, CustomerSlip } from "@/components/print/print-slip";
 import { slipT } from "@/i18n/print-translator";
 import { Currency } from "@/types/receipts";
 
@@ -21,7 +21,7 @@ interface ReceiptSlipLine {
 }
 
 // Builds the printable slip for a receipt batch (balances are added by the caller).
-export const receiptSlip = ({ invoiceNb, customerName, date, receipts }: ReceiptSlipInput): SlipData => ({
+export const receiptSlip = ({ invoiceNb, customerName, date, receipts }: ReceiptSlipInput): CustomerSlip => ({
   number: invoiceNb,
   customerName,
   date,

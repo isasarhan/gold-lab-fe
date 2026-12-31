@@ -3,10 +3,12 @@ import React, { FC, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { slipBalanceOptions } from "@/queries/balances";
 import PrintSlipDialog, { PrintSlipDialogProps } from "./print-slip-dialog";
+import { CustomerSlip } from "./print-slip";
 import { slipBalances } from "./slip-balances";
 
-export interface BalanceSlipDialogProps extends Omit<PrintSlipDialogProps, "balanceStatus" | "onRetryBalance"> {
+export interface BalanceSlipDialogProps extends Omit<PrintSlipDialogProps, "slip" | "balanceStatus" | "onRetryBalance"> {
   /** The slip without its balance rows; this dialog adds them. */
+  slip: CustomerSlip | null;
   customerId?: string;
   /** true when the customer's balance already includes this document. */
   saved: boolean;
