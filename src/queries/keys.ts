@@ -16,6 +16,8 @@ export const queryRoots = {
   salaries: ["salaries"],
   dailyReports: ["daily-reports"],
   users: ["users"],
+  expenses: ["expenses"],
+  expenseCategories: ["expense-categories"],
 } as const;
 
 export type QueryRoot = keyof typeof queryRoots;
