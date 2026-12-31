@@ -11,7 +11,7 @@ export enum CustomerType {
 export interface ICustomer {
     _id?: string
     name: string
-    email: string
+    email?: string | null
     phone: string
     location: string
     type: CustomerType;
