@@ -45,5 +45,65 @@
     "recovery": "استرجاع",
     "count-adjust": "تعديل العدد",
     "reversal": "قيد عكسي"
+  },
+  "fields": {
+    "no": "الرقم",
+    "date": "التاريخ",
+    "kind": "النوع",
+    "line": "الخط",
+    "from": "من",
+    "to": "إلى",
+    "worker": "العامل",
+    "weight": "الوزن (غرام)",
+    "karat": "العيار",
+    "exactKarat": "العيار الدقيق",
+    "pure": "الرملي (995)",
+    "count": "العدد",
+    "form": "الوصف",
+    "color": "اللون",
+    "batchNo": "رقم الدفعة",
+    "note": "شرح",
+    "createdBy": "أدخله"
+  },
+  "form": {
+    "chooseSection": "اختر القسم",
+    "chooseWorker": "اختر العامل",
+    "noWorkers": "لا يوجد عمال في قسم {section} بعد. أضفهم من صفحة الموظفين.",
+    "nobodyHolds": "لا أحد في قسم {section} لديه ذهب عيار {karat}.",
+    "sectionItself": "القسم نفسه",
+    "noColor": "غير محدد",
+    "optional": "اختياري",
+    "exactKaratHint": "عادةً {karat}",
+    "holds": "الرصيد",
+    "holdsCount": "العدد {count}",
+    "useAll": "الكل"
+  },
+  "overview": {
+    "pieces": "العدد {count}"
+  },
+  "handover": {
+    "title": "من / إلى",
+    "new": "قيد جديد",
+    "save": "حفظ القيد",
+    "saved": "تم حفظ القيد رقم {no}",
+    "entriesOn": "قيود يوم {date}",
+    "allHistory": "السجل الكامل",
+    "batchFilled": "تمت التعبئة من الدفعة {batch}",
+    "jobLines": "سيكون لليزر والغورميت شاشات خاصة. حتى ذلك الحين يمكن هنا إدخال الذهب الداخل والخارج فقط."
+  },
+  "movements": {
+    "title": "سجل الذهب",
+    "entry": "القيد رقم {no}",
+    "reversed": "ملغى بقيد عكسي",
+    "reversalOf": "يلغي قيدًا آخر",
+    "reverse": "إلغاء بقيد عكسي",
+    "reverseTitle": "إلغاء القيد رقم {no}؟",
+    "reverseText": "يعود {weight} من {to} إلى {from}. يبقى القيدان في السجل.",
+    "reversedToast": "تم إلغاء القيد رقم {no}",
+    "all": "الكل",
+    "allWorkers": "كل العمال",
+    "startDate": "من تاريخ",
+    "endDate": "إلى تاريخ",
+    "dateOrder": "يجب ألا يسبق تاريخ البداية"
   }
 }

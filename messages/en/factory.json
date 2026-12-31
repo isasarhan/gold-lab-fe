@@ -45,5 +45,65 @@
     "recovery": "Recovery",
     "count-adjust": "Count change",
     "reversal": "Reversal"
+  },
+  "fields": {
+    "no": "No.",
+    "date": "Date",
+    "kind": "Type",
+    "line": "Line",
+    "from": "From",
+    "to": "To",
+    "worker": "Worker",
+    "weight": "Weight (g)",
+    "karat": "Karat",
+    "exactKarat": "Exact karat",
+    "pure": "Pure gold (995)",
+    "count": "Count",
+    "form": "Description",
+    "color": "Color",
+    "batchNo": "Batch no.",
+    "note": "Note",
+    "createdBy": "Entered by"
+  },
+  "form": {
+    "chooseSection": "Choose a section",
+    "chooseWorker": "Choose a worker",
+    "noWorkers": "Nobody works in {section} yet. Add workers in Employees.",
+    "nobodyHolds": "Nobody in {section} holds {karat} gold.",
+    "sectionItself": "The section itself",
+    "noColor": "Not specified",
+    "optional": "Optional",
+    "exactKaratHint": "Usually {karat}",
+    "holds": "Holds",
+    "holdsCount": "{count, plural, one {# piece} other {# pieces}}",
+    "useAll": "Use all"
+  },
+  "overview": {
+    "pieces": "{count, plural, one {# piece} other {# pieces}}"
+  },
+  "handover": {
+    "title": "Handover",
+    "new": "New entry",
+    "save": "Save handover",
+    "saved": "Handover {no} saved",
+    "entriesOn": "Entries on {date}",
+    "allHistory": "Full history",
+    "batchFilled": "Filled in from batch {batch}",
+    "jobLines": "Laser and Gourmet work gets its own screens. Until then, only their gold coming in and going out can be entered here."
+  },
+  "movements": {
+    "title": "Gold history",
+    "entry": "Entry {no}",
+    "reversed": "Reversed",
+    "reversalOf": "Cancels another entry",
+    "reverse": "Reverse",
+    "reverseTitle": "Reverse entry {no}?",
+    "reverseText": "{weight} goes back from {to} to {from}. Both entries stay in the history.",
+    "reversedToast": "Entry {no} reversed",
+    "all": "All",
+    "allWorkers": "All workers",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "dateOrder": "Must be on or after the start date"
   }
 }

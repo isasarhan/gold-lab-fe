@@ -18,13 +18,15 @@ export interface RecordDetailsDialogProps {
   /** The edit page, or what opens the edit dialog. */
   edit?: string | (() => void);
   onDelete?: () => void;
+  /** Other buttons, for records with their own kinds of change. */
+  actions?: { label: string; onClick: () => void }[];
   onClose: () => void;
 }
 
 const isEmpty = (value: ReactNode) => value === undefined || value === null || value === "";
 
 /** Read-only details, for records that don't have a page of their own. */
-const RecordDetailsDialog: FC<RecordDetailsDialogProps> = ({ title, fields, edit, onDelete, onClose }) => {
+const RecordDetailsDialog: FC<RecordDetailsDialogProps> = ({ title, fields, edit, onDelete, actions = [], onClose }) => {
   const t = useTranslations("common.table");
 
   /** Closes this popup first, so there's only one on screen. */
@@ -55,13 +57,18 @@ const RecordDetailsDialog: FC<RecordDetailsDialogProps> = ({ title, fields, edit
             </div>
           ))}
         </dl>
-        {(edit || onDelete) && (
+        {(edit || onDelete || actions.length > 0) && (
           <DialogFooter>
             {onDelete && (
               <Button type="button" variant="destructive" onClick={closeThen(onDelete)}>
                 {t("delete")}
               </Button>
             )}
+            {actions.map(({ label, onClick }) => (
+              <Button key={label} type="button" variant="outline" onClick={closeThen(onClick)}>
+                {label}
+              </Button>
+            ))}
             {typeof edit === "string" ? (
               <Button asChild>
                 <Link href={edit}>{t("edit")}</Link>

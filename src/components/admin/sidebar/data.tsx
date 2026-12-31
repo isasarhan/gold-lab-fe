@@ -1,5 +1,8 @@
 import type { ReactNode } from "react"
-import { Banknote, CircleDollarSign, ClipboardList, Clock, CreditCard, IdCard, LayoutDashboard, Package, ReceiptText, Tags, Truck, Upload, UserCog, UserPlus, Users, Wallet, Weight } from "lucide-react"
+import {
+  ArrowLeftRight, Banknote, CircleDollarSign, ClipboardList, Clock, CreditCard, History, IdCard, LayoutDashboard, Package,
+  ReceiptText, Tags, Truck, Upload, UserCog, UserPlus, Users, Wallet, Weight,
+} from "lucide-react"
 import type messages from "../../../../messages/en/common.json"
 import { Role } from "@/types/user"
 import { canRead, canWrite, isAdmin } from "@/lib/permissions"
@@ -126,6 +129,25 @@ export const generateSidebar = (pathName: string, role?: Role | string): { navMa
                         url: "/admin/expenses/categories",
                         isActive: pathName === "/admin/expenses/categories",
                         icon: <Tags />
+                    },
+                ],
+            }] satisfies NavGroup[] : []),
+
+            // Factory gold — Admin, Manager (the accountant), Moderator (read-only)
+            ...(canRead(role, 'factory') ? [{
+                group: "factory",
+                items: [
+                    ...(canWrite(role, 'factory') ? [{
+                        page: "handover",
+                        url: "/admin/factory/handover",
+                        isActive: pathName === "/admin/factory/handover",
+                        icon: <ArrowLeftRight />
+                    }] satisfies NavLink[] : []),
+                    {
+                        page: "goldHistory",
+                        url: "/admin/factory/movements",
+                        isActive: pathName === "/admin/factory/movements",
+                        icon: <History />
                     },
                 ],
             }] satisfies NavGroup[] : []),

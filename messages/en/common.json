@@ -19,7 +19,8 @@
       "supplies": "Supplies",
       "expenses": "Expenses",
       "dailyWorkflow": "Daily Workflow",
-      "employees": "Employees"
+      "employees": "Employees",
+      "factory": "Factory"
     },
     "pages": {
       "dashboard": "Dashboard",
@@ -38,7 +39,9 @@
       "employees": "View Employees",
       "salaryPayments": "Salary Payment",
       "attendances": "View Attendances",
-      "uploadAttendances": "Upload Attendances"
+      "uploadAttendances": "Upload Attendances",
+      "handover": "Handover",
+      "goldHistory": "Gold history"
     }
   },
   "account": {
@@ -94,7 +97,8 @@
       "supplier": "Search by name or phone…",
       "name": "Search by name…",
       "salary": "Search by employee or description…",
-      "description": "Search the description…"
+      "description": "Search the description…",
+      "gold": "Search by batch no., note or entry no…"
     }
   }
 }
