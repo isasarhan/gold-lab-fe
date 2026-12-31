@@ -1,5 +1,5 @@
 import { Karat } from "@/types/invoice";
-import { parseInvoiceKarat, parseReceiptKarat } from "./parseKarat";
+import { invoiceGold, receiptGold } from "./gold";
 
 interface TotalsOrder {
   weight: number;
@@ -9,11 +9,11 @@ interface TotalsOrder {
   quantity: number;
 }
 
-// Mirrors the API's computeTotals: gold is the ramli (995) equivalent weight.
+// Mirrors the API's computeTotals.
 export const computeInvoiceTotals = (orders: TotalsOrder[]) =>
   orders.reduce(
     (total, order) => ({
-      gold: total.gold + (order.weight * parseInvoiceKarat(order.karat!)) / 995,
+      gold: total.gold + invoiceGold(order.weight, order.karat),
       cash: total.cash + (order.weight * order.perGram + order.quantity * order.perItem),
     }),
     { gold: 0, cash: 0 },
@@ -25,11 +25,10 @@ interface TotalsReceipt {
   cash?: number;
 }
 
-// Mirrors the API's receipt parseWeight: 995 counts as pure, otherwise weight * karat / 1000.
 export const computeReceiptTotals = (receipts: TotalsReceipt[]) =>
   receipts.reduce<{ gold: number; cash: number }>(
     (total, receipt) => ({
-      gold: total.gold + (receipt.weight ? receipt.weight * parseReceiptKarat(receipt.karat!) : 0),
+      gold: total.gold + receiptGold(receipt.weight, receipt.karat),
       cash: total.cash + (receipt.cash || 0),
     }),
     { gold: 0, cash: 0 },

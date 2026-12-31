@@ -8,7 +8,7 @@ import FormDate from "@/components/common/form/date";
 import FormSelect from "@/components/common/form/select";
 import ConfirmDialog from "@/components/common/discard-dialog";
 import FormTextArea from "@/components/common/form/textarea";
-import { parseReceiptKarat } from "@/lib/parseKarat";
+import { receiptGold } from "@/lib/gold";
 import { UseFormReturn } from "react-hook-form";
 import PaymentsTable from "@/modules/admin/payments/components/payments-table";
 import { Currency } from "@/types/receipts";
@@ -68,9 +68,7 @@ const SupplyPaymentForm: FC<SupplyPaymentFormProps> = ({
         return {
           gold:
             total.gold +
-            (payment?.weight
-              ? payment?.weight * parseReceiptKarat(payment.karat!)
-              : 0),
+            receiptGold(payment.weight, payment.karat),
           cash: total.cash + (payment?.cash || 0),
         };
       },

@@ -1,98 +1,44 @@
-"use client"
+"use client";
 
-import { CartesianGrid, Line, LineChart, XAxis } from "recharts"
-import React, { FC } from 'react';
+import React, { FC } from "react";
 
-import {
-    ChartConfig,
-    ChartContainer,
-    ChartTooltip,
-    ChartTooltipContent,
-} from "@/components/ui/chart"
 import { ICustomerReceiptsPoint } from "@/types/analytics";
-import { cn } from "@/lib/utils";
+import MonthlyChart, { MonthlySeries } from "./monthly-chart";
 
-const chartConfig = {
-    totalCash: {
-        label: "$",
-        color: "#000000",
-    },
-    totalWeight18k: {
-        label: "740",
-        color: "#FFD700",
-    },
-    totalWeight21k: {
-        label: "865",
-        color: "#FFC000",
-    },
-    totalWeight995: {
-        label: "995",
-        color: "#FCF55F",
-    },
-    totalWeight999: {
-        label: "999.9",
-        color: "#FAFA33",
-    },
-} satisfies ChartConfig
+type KaratKey = Exclude<keyof ICustomerReceiptsPoint, "month" | "totalCash" | "totalGold">;
+
+const KARATS: MonthlySeries<KaratKey>[] = [
+  { key: "totalWeight18k", label: "18K (740, 750)", color: "var(--series-1)" },
+  { key: "totalWeight21k", label: "21K (860, 865, 875)", color: "var(--series-2)" },
+  { key: "totalWeight995", label: "995", color: "var(--series-3)" },
+  { key: "totalWeight999", label: "999.9", color: "var(--series-4)" },
+  { key: "totalWeightOther", label: "Other", color: "var(--series-5)" },
+];
 
 export interface CustomerReceiptsAnalyticsProps {
-    className?: string
-    chartData: ICustomerReceiptsPoint[];
+  chartData: ICustomerReceiptsPoint[];
 }
 
-const CustomerReceiptsAnalytics: FC<CustomerReceiptsAnalyticsProps> = ({ chartData, className }) => {
+const CustomerReceiptsAnalytics: FC<CustomerReceiptsAnalyticsProps> = ({ chartData }) => (
+  <div className="grid gap-8 lg:grid-cols-2">
+    <MonthlyChart
+      title="Gold paid"
+      description="Converted to 24K (995)"
+      unit="gold"
+      data={chartData}
+      series={[{ key: "totalGold", label: "Gold", color: "var(--chart-1)" }]}
+    />
+    <MonthlyChart
+      title="Cash paid"
+      description="Money received"
+      unit="cash"
+      data={chartData}
+      series={[{ key: "totalCash", label: "Cash", color: "var(--series-3)" }]}
+    />
+    <div className="lg:col-span-2">
+      <MonthlyChart title="Gold paid by karat" description="Actual weight, not converted" unit="gold" data={chartData} series={KARATS} />
+    </div>
+  </div>
+);
 
-    return (
-        <ChartContainer config={chartConfig} className={cn("h-[300] md:h-[400] lg:h-[450] w-full", className)}>
-            <LineChart
-                accessibilityLayer
-                data={chartData}
-                margin={{
-                    left: 12,
-                    right: 12,
-                }}
-            >
-                <CartesianGrid vertical={false} />
-                <XAxis
-                    dataKey="month"
-                    tickLine={false}
-                    axisLine={false}
-                    tickMargin={8}
-                    tickFormatter={(value) => value.slice(0, 3)}
-                />
-                <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-
-                <Line
-                    dataKey="totalWeight18k"
-                    type="monotone"
-                    stroke="#F0E68C"
-                    strokeWidth={2}
-                    dot={false}
-                />
-                <Line
-                    dataKey="totalWeight21k"
-                    type="monotone"
-                    stroke="#DAA520"
-                    strokeWidth={2}
-                    dot={false}
-                />
-                <Line
-                    dataKey="totalWeight995"
-                    type="monotone"
-                    stroke="#FFFF00"
-                    strokeWidth={2}
-                    dot={false}
-                />
-                <Line
-                    dataKey="totalWeight999"
-                    type="monotone"
-                    stroke="#FFAA33"
-                    strokeWidth={2}
-                    dot={false}
-                />
-
-            </LineChart>
-        </ChartContainer>
-    )
-}
 export default CustomerReceiptsAnalytics;

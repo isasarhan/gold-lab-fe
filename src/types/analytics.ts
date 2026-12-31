@@ -21,4 +21,7 @@ export interface ICustomerReceiptsPoint {
   totalWeight21k: number;
   totalWeight995: number;
   totalWeight999: number;
+  totalWeightOther: number;
+  /** 24K gold, as taken off the balance. */
+  totalGold: number;
 }

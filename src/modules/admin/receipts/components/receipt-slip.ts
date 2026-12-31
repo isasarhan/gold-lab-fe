@@ -1,4 +1,4 @@
-import { parseReceiptKarat } from "@/lib/parseKarat";
+import { receiptGold } from "@/lib/gold";
 import { computeReceiptTotals } from "@/lib/invoiceTotals";
 import { fmt, SlipData } from "@/components/print/print-slip";
 import { slipT } from "@/i18n/print-translator";
@@ -37,7 +37,7 @@ export const receiptSlip = ({ invoiceNb, customerName, date, receipts }: Receipt
     receipt.description ?? "",
     receipt.weight ? fmt(receipt.weight) : "",
     receipt.weight ? String(receipt.karat ?? "") : "",
-    receipt.weight ? fmt(receipt.weight * parseReceiptKarat(receipt.karat ?? 995)) : "",
+    receipt.weight ? fmt(receiptGold(receipt.weight, receipt.karat)) : "",
     receipt.cash ? fmt(receipt.cash) : "",
     receipt.cash ? receipt.currency ?? "" : "",
   ]),
