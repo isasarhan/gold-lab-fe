@@ -46,7 +46,8 @@
       "openingBalance": "Opening balance",
       "melting": "Melting",
       "closing": "Closing count",
-      "losses": "Loss report"
+      "losses": "Loss report",
+      "factorySettings": "Factory settings"
     }
   },
   "account": {

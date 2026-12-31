@@ -1,8 +1,8 @@
 import type { AxiosInstance } from "axios";
 import axiosClient from "@/lib/axios-client";
 import {
-  IFactoryLine, IFactorySection, IFactorySettings, IClosing, IGoldBalance, IGoldContent, IGoldMovement, ILatestClosing, ILossReport,
-  IMelt, ISaveBroken, ISaveClosing, ISaveMelt, ISaveMovement, ISaveOpening, ISaveRecovery,
+  IFactoryLine, IFactorySection, IFactorySettings, IClosing, IGoldBalance, IGoldContent, IGoldMovement, ILatestClosing, ILossReport, IMelt, ISaveBroken,
+  ISaveClosing, ISaveMelt, ISaveMovement, ISaveOpening, ISaveRecovery, ISaveSection,
 } from "@/types/factory";
 import { IPaginatedResponse } from "@/types/pagination";
 
@@ -31,6 +31,7 @@ export const addOpeningBalance = async (opening: ISaveOpening): Promise<{ count:
   (await axiosClient.post("/api/factory/opening", opening)).data;
 
 const post = async <T>(path: string, body: object): Promise<T> => (await axiosClient.post(`/api/factory/${path}`, body)).data;
+const patch = async <T>(path: string, body: object): Promise<T> => (await axiosClient.patch(`/api/factory/${path}`, body)).data;
 
 /** What reversing any factory record needs. */
 export interface ReverseBody {
@@ -51,3 +52,11 @@ export const addBroken = (broken: ISaveBroken) => post<{ no: number }>("movement
 export const addRecovery = (recovery: ISaveRecovery) => post<IGoldMovement>("recoveries/add", recovery);
 
 export const getLossReport = (query: object, http?: AxiosInstance) => get<ILossReport>("reports/losses", http, query);
+
+/** The switched-off sections too. */
+export const getAllFactorySections = (http?: AxiosInstance) => get<IFactorySection[]>("sections", http, { all: true });
+export const addFactorySection = (section: ISaveSection) => post<IFactorySection>("sections/add", section);
+export const updateFactorySection = (code: string, changes: Partial<ISaveSection> & { active?: boolean }) =>
+  patch<IFactorySection>(`sections/${code}`, changes);
+export const updateFactorySettings = (changes: Partial<Pick<IFactorySettings, "karatRanges" | "colors" | "forms">>) =>
+  patch<IFactorySettings>("settings", changes);

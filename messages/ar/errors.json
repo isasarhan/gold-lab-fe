@@ -66,6 +66,11 @@
     "FACTORY_NOTHING_TO_CLOSE": "لا يوجد في {section} ذهب للجرد",
     "FACTORY_NOT_LATEST_CLOSING": "يمكن إلغاء آخر جرد فقط في {section}",
     "FACTORY_PART_OF_MELT": "هذا القيد تابع لتذويب. ألغِ التذويب كله.",
-    "FACTORY_PART_OF_CLOSING": "هذا القيد تابع لجرد. ألغِ الجرد كله."
+    "FACTORY_PART_OF_CLOSING": "هذا القيد تابع لجرد. ألغِ الجرد كله.",
+    "FACTORY_SECTION_IN_USE": "ما زال في {section} ذهب. يجب إفراغه أولًا.",
+    "FACTORY_SECTION_FIXED": "لا يمكن تغيير هذا في {section}",
+    "FACTORY_SECTION_EXISTS": "يوجد قسم بهذا الاسم",
+    "FACTORY_KARAT_RANGE_INVALID": "راجع أرقام {group}: لا يمكن أن تتداخل العيارات، ويجب أن يكون المعتاد ضمنها",
+    "FACTORY_VALUE_FIXED": "لا يمكن إزالة هذا الخيار"
   }
 }

@@ -46,7 +46,8 @@
       "openingBalance": "الرصيد الافتتاحي",
       "melting": "تذويب",
       "closing": "جرد",
-      "losses": "تقرير الخياس"
+      "losses": "تقرير الخياس",
+      "factorySettings": "إعدادات المعمل"
     }
   },
   "account": {
