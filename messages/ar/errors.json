@@ -58,6 +58,8 @@
     "FACTORY_ALREADY_REVERSED": "تم إلغاء القيد رقم {no} من قبل",
     "FACTORY_CANNOT_REVERSE": "لا يمكن إلغاء قيد عكسي. أدخل القيد من جديد.",
     "FACTORY_ALREADY_LIVE": "أُقفل الرصيد الافتتاحي منذ بدء العمل بالنظام",
-    "EMPLOYEE_HAS_GOLD_HISTORY": "لهذا الموظف سجل ذهب في المعمل. اجعله غير نشط بدلًا من حذفه."
+    "EMPLOYEE_HAS_GOLD_HISTORY": "لهذا الموظف سجل ذهب في المعمل. اجعله غير نشط بدلًا من حذفه.",
+    "FACTORY_REASON_REQUIRED": "اكتب سبب الفرق",
+    "FACTORY_PART_OF_MELT": "هذا القيد تابع لتذويب. ألغِ التذويب كله."
   }
 }

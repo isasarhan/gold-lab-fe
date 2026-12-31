@@ -43,7 +43,8 @@
       "factory": "Overview",
       "handover": "Handover",
       "goldHistory": "Gold history",
-      "openingBalance": "Opening balance"
+      "openingBalance": "Opening balance",
+      "melting": "Melting"
     }
   },
   "account": {

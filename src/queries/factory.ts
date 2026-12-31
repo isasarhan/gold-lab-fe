@@ -1,12 +1,12 @@
 import type { AxiosInstance } from "axios";
 import { keepPreviousData, queryOptions, useMutation } from "@tanstack/react-query";
 import {
-  addGoldMovement, addOpeningBalance, getFactoryLines, getFactorySections, getFactorySettings, getGoldBalances, getGoldMovements,
-  getSectionContents, reverseGoldMovement,
+  addGoldMovement, addMelt, addOpeningBalance, getFactoryLines, getFactorySections, getFactorySettings, getGoldBalances,
+  getGoldMovements, getMelts, getSectionContents, reverseGoldMovement, reverseMelt,
 } from "@/network/external/factory";
 import { ISaveMovement, ISaveOpening } from "@/types/factory";
 import { employeeListOptions } from "./employees";
-import type { GoldMovementFilters } from "./filters";
+import type { FactoryRecordFilters, GoldMovementFilters } from "./filters";
 import { useRefreshAfterSave } from "./helpers";
 import { queryRoots } from "./keys";
 
@@ -65,3 +65,21 @@ export const useAddOpeningBalance = () => {
   const refresh = useRefreshAfterSave(["factory"]);
   return useMutation({ mutationFn: (opening: ISaveOpening) => addOpeningBalance(opening), onSuccess: refresh });
 };
+
+type Reversal = { id: string; requestId: string; note?: string };
+
+/** Everything that changes gold refreshes everything that shows it. */
+const useGoldMutation = <Body, Result>(mutationFn: (body: Body) => Promise<Result>) => {
+  const refresh = useRefreshAfterSave(["factory"]);
+  return useMutation({ mutationFn, onSuccess: refresh });
+};
+
+export const meltsOptions = (filters: FactoryRecordFilters, http?: AxiosInstance) =>
+  queryOptions({
+    queryKey: [...queryRoots.factory, "melts", filters],
+    queryFn: () => getMelts(filters, http),
+    placeholderData: keepPreviousData,
+  });
+
+export const useAddMelt = () => useGoldMutation(addMelt);
+export const useReverseMelt = () => useGoldMutation(({ id, ...body }: Reversal) => reverseMelt(id, body));

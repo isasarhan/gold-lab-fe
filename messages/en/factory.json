@@ -117,7 +117,8 @@
     "allWorkers": "All workers",
     "startDate": "Start date",
     "endDate": "End date",
-    "dateOrder": "Must be on or after the start date"
+    "dateOrder": "Must be on or after the start date",
+    "partOf": "Part of"
   },
   "opening": {
     "title": "Opening balance",
@@ -131,5 +132,33 @@
     "existing": "The factory already holds gold. What you add here is added on top of it.",
     "live": "The factory is live since {date}, so the opening balance is closed.",
     "adminOnly": "Only an admin can enter the opening balance."
+  },
+  "melting": {
+    "title": "Melting",
+    "melter": "Melted by",
+    "in": "What went in",
+    "out": "What came out",
+    "source": "Taken from",
+    "chooseSource": "Choose the gold",
+    "noGold": "There is no gold in the vault or in melting.",
+    "addInput": "Add another",
+    "alloy": "Alloy added (g)",
+    "weightIn": "Gold in",
+    "expectedKarat": "Expected karat",
+    "karatOff": "The expected karat is {expected}, but {chosen} is entered. Check the weights and the alloy.",
+    "mixedColors": "Different colors are melted together: {colors}.",
+    "gain": "More gold came out than went in. Check the numbers, or write the reason in the note.",
+    "reasonNeeded": "Write the reason",
+    "save": "Save melt",
+    "saved": "Melt {no} saved",
+    "list": "Melts",
+    "entry": "Melt {no}",
+    "reverseTitle": "Reverse melt {no}?",
+    "reverseText": "Everything goes back to how it was before this melt. It stays in the history.",
+    "reversed": "Melt {no} reversed"
+  },
+  "closing": {
+    "loss": "Loss",
+    "lossPure": "Loss in pure gold"
   }
 }

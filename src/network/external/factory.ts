@@ -1,7 +1,8 @@
 import type { AxiosInstance } from "axios";
 import axiosClient from "@/lib/axios-client";
 import {
-  IFactoryLine, IFactorySection, IFactorySettings, IGoldBalance, IGoldContent, IGoldMovement, ISaveMovement, ISaveOpening,
+  IFactoryLine, IFactorySection, IFactorySettings, IGoldBalance, IGoldContent, IGoldMovement, IMelt, ISaveMelt, ISaveMovement,
+  ISaveOpening,
 } from "@/types/factory";
 import { IPaginatedResponse } from "@/types/pagination";
 
@@ -28,3 +29,15 @@ export const reverseGoldMovement = async (id: string, body: { requestId: string;
 
 export const addOpeningBalance = async (opening: ISaveOpening): Promise<{ count: number }> =>
   (await axiosClient.post("/api/factory/opening", opening)).data;
+
+const post = async <T>(path: string, body: object): Promise<T> => (await axiosClient.post(`/api/factory/${path}`, body)).data;
+
+/** What reversing any factory record needs. */
+export interface ReverseBody {
+  requestId: string;
+  note?: string;
+}
+
+export const getMelts = (query: object, http?: AxiosInstance) => get<IPaginatedResponse<IMelt>>("melts", http, query);
+export const addMelt = (melt: ISaveMelt) => post<IMelt>("melts/add", melt);
+export const reverseMelt = (id: string, body: ReverseBody) => post<IMelt>(`melts/${id}/reverse`, body);

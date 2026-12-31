@@ -76,6 +76,8 @@ export interface IGoldMovement {
   createdBy: IPerson | null;
   reversalOf: string | null;
   reversedBy: string | null;
+  /** Part of a melt: only reversed together. */
+  meltId: string | null;
 }
 
 interface ISaveHolder {
@@ -107,6 +109,39 @@ export interface ISaveOpening {
   requestId: string;
   date?: string;
   items: (ISaveGold & { to: ISaveHolder })[];
+}
+
+export interface IMelt {
+  _id: string;
+  no: number;
+  date: string;
+  line: string;
+  employee: IPerson | null;
+  inputs: {
+    section: string; karatGroup: Karat; form: string; color: string | null; weight: number; pure: number; karat: number; count: number | null;
+  }[];
+  weightIn: number;
+  alloy: number;
+  expectedKarat: number;
+  output: IGoldHolder & { karatGroup: Karat; karat: number; color: string | null; weight: number; pure: number };
+  loss: number;
+  lossPure: number;
+  batchNo: string | null;
+  note: string | null;
+  createdBy: IPerson | null;
+  reversedAt: string | null;
+}
+
+export interface ISaveMelt {
+  requestId: string;
+  date?: string;
+  line: string;
+  employee?: string;
+  inputs: (Pick<ISaveGold, "karatGroup" | "weight" | "form" | "color" | "count"> & { from: ISaveHolder })[];
+  alloy: number;
+  output: Pick<ISaveGold, "karatGroup" | "karat" | "weight" | "color"> & { to: ISaveHolder };
+  batchNo?: string;
+  note?: string;
 }
 
 /** Descriptions that are counted as well as weighed. The API has the same list in factory.constants.ts. */
