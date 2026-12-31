@@ -4,6 +4,25 @@
     "en": "English",
     "ar": "العربية"
   },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "sidebar": {
+    "toggle": "Toggle sidebar"
+  },
+  "account": {
+    "menu": "Account menu",
+    "logout": "Log out"
+  },
+  "roles": {
+    "admin": "Admin",
+    "manager": "Manager",
+    "moderator": "Moderator",
+    "user": "User"
+  },
   "data": {
     "loading": "Loading…",
     "retry": "Try again",
