@@ -1,8 +1,8 @@
 "use client";
 import { IReport } from "@/types/daily-workflow";
-import React, { FC, useMemo } from "react";
-import Table from "@/components/common/table";
-import { createReportItemColumns } from "@/components/columns/report-items-columns";
+import React, { FC } from "react";
+import ItemsTable from "@/components/common/items-table";
+import { reportItemColumns } from "@/components/columns/report-items-columns";
 
 export interface ReportTableProps {
   reports: IReport[];
@@ -10,13 +10,8 @@ export interface ReportTableProps {
   onDelete(id: number, value?: IReport): void;
 }
 
-const ReportTable: FC<ReportTableProps> = ({ reports, onEdit, onDelete }) => {
-  const columns = useMemo(
-    () => createReportItemColumns(onEdit, onDelete),
-    [onEdit, onDelete],
-  );
-
-  return <Table columns={columns} data={reports} />;
-};
+const ReportTable: FC<ReportTableProps> = ({ reports, ...actions }) => (
+  <ItemsTable items={reports} columns={reportItemColumns} itemName="report line" {...actions} />
+);
 
 export default ReportTable;

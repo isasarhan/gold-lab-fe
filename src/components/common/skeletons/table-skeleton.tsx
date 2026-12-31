@@ -8,22 +8,14 @@ export interface TableSkeletonProps {
   columns?: number;
   rows?: number;
   /** Also reserve space for the total / pagination bar. */
-  toolbar?: boolean;
+  pagination?: boolean;
 }
 
 const range = (length: number) => Array.from({ length }, (_, i) => i);
 
 // Same boxes and heights as common/table.tsx, so nothing jumps when the rows arrive.
-const TableSkeleton: FC<TableSkeletonProps> = ({ columns = 5, rows = 8, toolbar = false }) => (
+const TableSkeleton: FC<TableSkeletonProps> = ({ columns = 5, rows = 8, pagination = false }) => (
   <LoadingRegion className="space-y-3">
-    {toolbar && (
-      <div className="flex h-15 items-center justify-between rounded-xl border bg-card px-4 shadow-sm">
-        <Skeleton className="h-6 w-20" />
-        <Skeleton className="h-8 w-48" />
-        <div className="hidden sm:block" />
-      </div>
-    )}
-
     <Card className="hidden gap-0 overflow-hidden rounded-xl py-0 shadow-sm sm:block">
       <div className="flex h-11 items-center border-b border-primary/20 bg-primary/10">
         {range(columns).map((column) => (
@@ -61,6 +53,13 @@ const TableSkeleton: FC<TableSkeletonProps> = ({ columns = 5, rows = 8, toolbar 
         </Card>
       ))}
     </div>
+
+    {pagination && (
+      <div className="flex h-15 items-center justify-between rounded-xl border bg-card px-4 shadow-sm">
+        <Skeleton className="h-6 w-20" />
+        <Skeleton className="h-8 w-48" />
+      </div>
+    )}
   </LoadingRegion>
 );
 

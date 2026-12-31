@@ -33,7 +33,7 @@ const fetchInvoice = async (id: string, http?: AxiosInstance): Promise<IInvoice>
 export const invoiceListOptions = (filters: InvoiceFilters, http?: AxiosInstance) =>
   queryOptions({
     queryKey: invoiceKeys.list(filters),
-    queryFn: (): Promise<IPaginatedResponse<IِAddInvoice>> => getAllInvoices(filters, http),
+    queryFn: (): Promise<IPaginatedResponse<IInvoice>> => getAllInvoices(filters, http),
     placeholderData: keepPreviousData,
   });
 

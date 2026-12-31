@@ -1,8 +1,8 @@
 "use client";
-import React, { FC, useMemo } from "react";
-import Table from "@/components/common/table";
 import { ISupplyPayment } from "@/types/supply-payments";
-import { createPaymentItemColumns } from "@/components/columns/payment-items-columns";
+import React, { FC } from "react";
+import ItemsTable from "@/components/common/items-table";
+import { paymentItemColumns } from "@/components/columns/payment-items-columns";
 
 export interface PaymentsTableProps {
   payments: ISupplyPayment[];
@@ -10,17 +10,8 @@ export interface PaymentsTableProps {
   onDelete(id: number, value?: ISupplyPayment): void;
 }
 
-const PaymentsTable: FC<PaymentsTableProps> = ({
-  payments,
-  onEdit,
-  onDelete,
-}) => {
-  const columns = useMemo(
-    () => createPaymentItemColumns(onEdit, onDelete),
-    [onEdit, onDelete],
-  );
-
-  return <Table columns={columns} data={payments} />;
-};
+const PaymentsTable: FC<PaymentsTableProps> = ({ payments, ...actions }) => (
+  <ItemsTable items={payments} columns={paymentItemColumns} itemName="payment" {...actions} />
+);
 
 export default PaymentsTable;

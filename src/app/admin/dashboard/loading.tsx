@@ -1,5 +1,6 @@
 import ChartSkeleton from "@/components/common/skeletons/chart-skeleton";
 import TableSkeleton from "@/components/common/skeletons/table-skeleton";
+import ToolbarSkeleton from "@/components/common/skeletons/toolbar-skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { DashboardTotalsSkeleton } from "@/modules/admin/dashboard/totals";
 
@@ -14,7 +15,10 @@ export default function Loading() {
           </CardContent>
         </Card>
         <div className="lg:col-span-3">
-          <TableSkeleton columns={6} rows={10} toolbar />
+          <div className="flex flex-col gap-3 pb-7">
+            <ToolbarSkeleton />
+            <TableSkeleton columns={6} rows={10} pagination />
+          </div>
         </div>
       </div>
     </div>

@@ -1,10 +1,9 @@
 import { ColumnDef } from '@tanstack/react-table';
+import { createActionsColumn, RowActions } from '@/components/columns/actions-column';
 import { IBalance } from '@/types/balance';
-import { Pen } from 'lucide-react';
-import Link from 'next/link';
 import React from 'react';
 
-export const createBalanceColumns = (canModify: boolean = false): ColumnDef<IBalance>[] => [
+export const createBalanceColumns = (actions: RowActions<IBalance>): ColumnDef<IBalance>[] => [
   {
     id: 'customer',
     header: 'Customer',
@@ -24,17 +23,5 @@ export const createBalanceColumns = (canModify: boolean = false): ColumnDef<IBal
     header: 'Cash',
     cell: ({ row }) => <span>{row.original.cash.toFixed(2)}</span>,
   },
-  ...(canModify ? [
-    {
-      id: 'edit',
-      header: 'Edit',
-      cell: ({ row }: { row: any }) => (
-        <div className="flex justify-center items-center w-full">
-          <Link href={`/admin/balances/${row.original._id}/edit`}>
-            <Pen size={20} />
-          </Link>
-        </div>
-      ),
-    } as ColumnDef<IBalance>,
-  ] : []),
+  createActionsColumn(actions),
 ];

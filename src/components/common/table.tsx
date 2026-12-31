@@ -17,8 +17,8 @@ import {
 import { Card, CardContent, CardHeader } from "../ui/card";
 import PaginationComp from "./pagination";
 import { cn } from "@/lib/utils";
-import SortFilter from "./filter";
 import { Inbox } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export type Column<TData = any> = ColumnDef<TData>;
 
@@ -30,10 +30,22 @@ export interface TablePropsComp<TData, TValue> {
   total?: number;
   page?: number;
   pages?: number;
-  sortOptions?: { label: string; value: string }[];
   /** The rows are from the previous filters or page while the new ones load. */
   isUpdating?: boolean;
+  /** Opens the record. The view icon does the same for the keyboard. */
+  onRowClick?: (item: TData) => void;
 }
+
+/** Clicks on these do their own thing instead of opening the row. */
+const INTERACTIVE = "a, button, input, label, [role=switch]";
+
+const isRowClick = ({ target, currentTarget }: React.MouseEvent) =>
+  target instanceof Element &&
+  // React also sends clicks from dialogs opened in the row, which are elsewhere on the page.
+  currentTarget.contains(target) &&
+  !target.closest(INTERACTIVE) &&
+  // Selecting text to copy it ends with a click.
+  !window.getSelection()?.toString();
 
 const TableComp = <TData, TValue>({
   data,
@@ -43,9 +55,10 @@ const TableComp = <TData, TValue>({
   page,
   pages,
   total,
-  sortOptions,
   isUpdating = false,
+  onRowClick,
 }: TablePropsComp<TData, TValue>) => {
+  const t = useTranslations("common.table");
   const table = useReactTable({
     data,
     columns,
@@ -53,6 +66,9 @@ const TableComp = <TData, TValue>({
   });
 
   const hasPagination = page && pages && total;
+
+  const rowProps = (item: TData) =>
+    onRowClick && { onClick: (e: React.MouseEvent) => isRowClick(e) && onRowClick(item) };
 
   return (
     <div
@@ -63,30 +79,9 @@ const TableComp = <TData, TValue>({
         className,
       )}
     >
-      {/* Toolbar */}
-      {hasPagination ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border bg-card px-4 py-2.5 shadow-sm sm:flex-row sm:justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Total</span>
-            <span className="rounded-md bg-primary/10 px-2.5 py-0.5 text-sm font-semibold text-primary">
-              {total}
-            </span>
-          </div>
-          <PaginationComp page={page} pages={pages} total={total} />
-          {sortOptions ? (
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Sort</span>
-              <SortFilter options={sortOptions} />
-            </div>
-          ) : (
-            <div className="hidden sm:block" />
-          )}
-        </div>
-      ) : null}
-
       {/* Desktop / Tablet */}
       <div className="hidden sm:block">
-        <Card className="overflow-hidden rounded-xl border border-border shadow-sm">
+        <Card className="gap-0 overflow-hidden rounded-xl border border-border py-0 shadow-sm">
           {caption && (
             <CardHeader className="border-b border-primary/20 bg-primary/8 px-6 py-3">
               <p className="text-sm font-medium text-primary">
@@ -123,7 +118,9 @@ const TableComp = <TData, TValue>({
                   table.getRowModel().rows.map((row, index) => (
                     <TableRow
                       key={row.id}
+                      {...rowProps(row.original)}
                       className={cn(
+                        onRowClick && "cursor-pointer",
                         "transition-colors hover:bg-accent/60",
                         index % 2 === 0 ? "bg-card" : "bg-primary/5",
                       )}
@@ -149,7 +146,7 @@ const TableComp = <TData, TValue>({
                     >
                       <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
                         <Inbox className="h-10 w-10 opacity-30" />
-                        <p className="text-sm">No records found</p>
+                        <p className="text-sm">{t("none")}</p>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -166,7 +163,11 @@ const TableComp = <TData, TValue>({
           table.getRowModel().rows.map((row) => (
             <Card
               key={row.id}
-              className="overflow-hidden rounded-xl border shadow-sm transition-shadow hover:shadow-md"
+              {...rowProps(row.original)}
+              className={cn(
+                "gap-0 overflow-hidden rounded-xl border py-0 shadow-sm transition-shadow hover:shadow-md",
+                onRowClick && "cursor-pointer",
+              )}
             >
               <div className="h-1 w-full bg-primary/60" />
               <div className="space-y-2.5 p-4">
@@ -181,7 +182,7 @@ const TableComp = <TData, TValue>({
                         cell.getContext() as any,
                       )}
                     </span>
-                    <span className="text-right font-medium text-foreground">
+                    <span className="text-end font-medium text-foreground">
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext(),
@@ -195,10 +196,24 @@ const TableComp = <TData, TValue>({
         ) : (
           <Card className="flex h-40 flex-col items-center justify-center gap-2 rounded-xl border text-muted-foreground shadow-sm">
             <Inbox className="h-8 w-8 opacity-30" />
-            <p className="text-sm">No records found</p>
+            <p className="text-sm">{t("none")}</p>
           </Card>
         )}
       </div>
+
+      {hasPagination ? (
+        <div className="flex flex-col items-center gap-3 rounded-xl border bg-card px-4 py-2.5 shadow-sm sm:flex-row sm:justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">{t("total")}</span>
+            <span className="rounded-md bg-primary/10 px-2.5 py-0.5 text-sm font-semibold text-primary">
+              {total}
+            </span>
+          </div>
+          <div>
+            <PaginationComp page={page} pages={pages} total={total} />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };

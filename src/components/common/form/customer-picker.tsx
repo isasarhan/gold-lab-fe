@@ -12,6 +12,8 @@ export interface FormCustomerPickerProps<T extends FieldValues> {
   id?: string;
   label: string;
   placeholder: string;
+  /** For optional fields: a button with this text that empties the field. */
+  clearText?: string;
   /** Called with the whole customer, e.g. to keep the name for a printed slip. */
   onPick?: (customer: ICustomer) => void;
 }
@@ -22,6 +24,7 @@ const FormCustomerPicker = <T extends FieldValues>({
   id,
   label,
   placeholder,
+  clearText,
   onPick,
 }: FormCustomerPickerProps<T>) => {
   const formId = id ?? name;
@@ -40,6 +43,7 @@ const FormCustomerPicker = <T extends FieldValues>({
               onChange={field.onChange}
               onPick={onPick}
               placeholder={placeholder}
+              clearText={clearText}
               invalid={fieldState.invalid}
               searchOptions={(search) => customerPickerOptions(search)}
               detailOptions={(id) => customerOptions(id)}

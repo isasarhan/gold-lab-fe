@@ -1,96 +1,58 @@
 "use client";
-import React, { useEffect } from "react";
-import FormDate from "@/components/common/form/date";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { useUrlFilters } from "@/hooks/use-url-filters";
-import { endOfDay } from "date-fns";
+import React, { FC } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
+import FormDate from "@/components/common/form/date";
+import { useUrlFilters } from "@/hooks/use-url-filters";
+import { customerOptions } from "@/queries/customers";
+import { appliedDateRange, DateRange, toDateRange, writeDateRange } from "./date-range-filter";
+import FilterForm from "./filter-form";
 import FormCustomerPicker from "./form/customer-picker";
+import type { AppliedFilter } from "./table-toolbar";
 
-interface Filter {
-  customer: string;
-  startDate: Date;
-  endDate: Date;
+interface Filter extends DateRange {
+  customer?: string;
 }
 
-const toFilter = (customer: string | null, startDate: string | null, endDate: string | null): Partial<Filter> => ({
-  customer: customer ?? undefined,
-  startDate: startDate ? new Date(startDate) : undefined,
-  endDate: endDate ? new Date(endDate) : new Date(),
-});
-
-const CustomerDatesfilter = () => {
-  const { searchParams, setFilters } = useUrlFilters();
+/** The labels of the customer and dates in the URL. */
+export const useAppliedCustomerDates = (): AppliedFilter[] => {
+  const { searchParams } = useUrlFilters();
   const customer = searchParams.get("customer");
-  const startDate = searchParams.get("startDate");
-  const endDate = searchParams.get("endDate");
-  const form = useForm<Filter>({
-    mode: "onBlur",
-    defaultValues: toFilter(customer, startDate, endDate),
+  const { data } = useQuery({ ...customerOptions(customer ?? ""), enabled: !!customer });
+
+  return [
+    ...(customer ? [{ label: `Customer: ${data?.name ?? "…"}`, keys: ["customer"] }] : []),
+    ...appliedDateRange(searchParams),
+  ];
+};
+
+const CustomerDatesFilter: FC<{ onDone: () => void }> = ({ onDone }) => {
+  const { searchParams, applyFilters } = useUrlFilters();
+  const { control, handleSubmit, setError } = useForm<Filter>({
+    defaultValues: { customer: searchParams.get("customer") ?? undefined, ...toDateRange(searchParams) },
   });
-  const { handleSubmit, reset, setError } = form;
 
-  // Follow the URL, e.g. when going back or after a reload.
-  useEffect(() => {
-    reset(toFilter(customer, startDate, endDate));
-  }, [customer, startDate, endDate, reset]);
-
-  const onSubmit = async (data: Filter) => {
-    if (!data.customer) {
-      toast.error("choose a customer");
-      return;
-    }
+  const onSubmit = ({ customer, ...range }: Filter) => {
     const params = new URLSearchParams();
-    if (data.customer) params.append("customer", data.customer);
-    if (data.startDate) {
-      // A half-typed date is still text.
-      for (const name of ["startDate", "endDate"] as const) {
-        if (!(data[name] instanceof Date)) return setError(name, { message: "Enter a full date (dd/mm/yyyy)" });
-      }
-      params.append("startDate", data.startDate.toISOString());
-      // The picked day is included, up to its last moment.
-      params.append("endDate", endOfDay(data.endDate).toISOString());
-    }
-    setFilters(params);
+    if (customer) params.set("customer", customer);
+    if (!writeDateRange(range, params, setError)) return;
+    applyFilters(params);
+    onDone();
   };
 
   return (
-    <Card className="p-5">
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="flex flex-col gap-3 w-full md:flex-row">
-          <div className="flex-1">
-            <FormCustomerPicker
-              control={form.control}
-              name="customer"
-              label="Customer"
-              placeholder="Select customer"
-            />
-          </div>
-          <div className="flex-1">
-            <FormDate
-              control={form.control}
-              name="startDate"
-              label="Start Date"
-              placeholder="Pick a date"
-            />
-          </div>
-          <div className="flex-1">
-            <FormDate
-              control={form.control}
-              name="endDate"
-              label="End Date"
-              placeholder="Pick a date"
-            />
-          </div>
-          <div className="flex-1 flex flex-col justify-end">
-            <Button type="submit">View</Button>
-          </div>
-        </div>
-      </form>
-    </Card>
+    <FilterForm onSubmit={handleSubmit(onSubmit)} onDone={onDone}>
+      <FormCustomerPicker
+        control={control}
+        name="customer"
+        label="Customer"
+        placeholder="All customers"
+        clearText="All customers"
+      />
+      <FormDate control={control} name="startDate" label="Start Date" placeholder="Pick a date" />
+      <FormDate control={control} name="endDate" label="End Date" placeholder="Pick a date" />
+    </FilterForm>
   );
 };
 
-export default CustomerDatesfilter;
+export default CustomerDatesFilter;

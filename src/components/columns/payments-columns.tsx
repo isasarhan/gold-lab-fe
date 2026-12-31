@@ -1,14 +1,10 @@
 import { ColumnDef } from '@tanstack/react-table';
+import { createActionsColumn, RowActions } from '@/components/columns/actions-column';
 import { ISupplyPayment } from '@/types/supply-payments';
 import { dateFormatter } from '@/lib/dateFormatter';
-import ConfirmDialog from '@/components/common/discard-dialog';
-import { Trash } from 'lucide-react';
 import React from 'react';
 
-export const createPaymentColumns = (
-  onDelete: (item: ISupplyPayment) => void,
-  canModify: boolean = false,
-): ColumnDef<ISupplyPayment>[] => [
+export const createPaymentColumns = (actions: RowActions<ISupplyPayment>): ColumnDef<ISupplyPayment>[] => [
   {
     id: 'supplier',
     header: 'Supplier',
@@ -37,22 +33,5 @@ export const createPaymentColumns = (
     header: 'Cash',
     cell: ({ row }) => <div>{row.original.cash?.toFixed(2)}</div>,
   },
-  ...(canModify ? [
-    {
-      id: 'delete',
-      header: 'Delete',
-      cell: ({ row }: { row: any }) => (
-        <div className="flex justify-center">
-          <ConfirmDialog
-            onConfirm={() => onDelete(row.original)}
-            text="Delete Order"
-            title="Delete Order"
-            description="Are you sure you want to delete order?"
-          >
-            <Trash size={20} />
-          </ConfirmDialog>
-        </div>
-      ),
-    } as ColumnDef<ISupplyPayment>,
-  ] : []),
+  createActionsColumn(actions),
 ];
