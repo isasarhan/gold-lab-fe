@@ -44,7 +44,7 @@ export const customerEditOptions = (id: string) =>
 export const customerTypesOptions = (http?: AxiosInstance) =>
   queryOptions({
     queryKey: [...queryRoots.customers, "types"],
-    queryFn: (): Promise<{ _id: string; count: number }[]> => getCustomerTypesAnalytics(http),
+    queryFn: (): Promise<{ _id: string | null; count: number }[]> => getCustomerTypesAnalytics(http),
   });
 
 /** The customer's name is also shown on balances, invoices and receipts. */
